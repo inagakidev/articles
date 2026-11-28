@@ -1,7 +1,8 @@
 import { router } from '@inertiajs/react';
 import { Bookmark } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import ActionTip from '@/components/interactions/action-tip';
+import IconTip from '@/components/ui/icon-tip';
+import ActionCount from '@/components/interactions/action-count';
 import SignInPrompt from '@/components/interactions/sign-in-prompt';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -33,20 +34,20 @@ export default function FavoriteButton({
     useEffect(() => setState({ count, favorited }), [count, favorited]);
 
     const base =
-        'inline-flex size-10 flex-col items-center justify-center gap-0.5 rounded-full text-xs leading-3 font-bold [&_svg]:size-5';
+        'inline-flex min-h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-full py-2 text-xs leading-3 font-bold [&_svg]:size-5';
     const interactive =
-        'outline-none transition-colors hover:bg-surface-hover active:bg-surface-selected focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
+        'action-press outline-none hover:bg-surface-hover active:bg-surface-selected focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
     const label = t('favorites.save');
     const buttonLabel = t(
         state.count === 1 ? 'favorites.button_one' : 'favorites.button',
         { label, count: state.count },
     );
-    const countText = <span aria-hidden="true">{state.count}</span>;
+    const countText = <ActionCount value={state.count} />;
 
     if (guest) {
         return (
             <>
-                <ActionTip label={label}>
+                <IconTip label={label}>
                     <button
                         type="button"
                         aria-label={buttonLabel}
@@ -61,7 +62,7 @@ export default function FavoriteButton({
                         <Bookmark aria-hidden="true" className="size-5" />
                         {countText}
                     </button>
-                </ActionTip>
+                </IconTip>
                 <SignInPrompt
                     action="favorite"
                     open={prompt}
@@ -108,7 +109,7 @@ export default function FavoriteButton({
     }
 
     return (
-        <ActionTip label={label}>
+        <IconTip label={label}>
             <button
                 type="button"
                 aria-pressed={state.favorited}
@@ -128,6 +129,6 @@ export default function FavoriteButton({
                 />
                 {countText}
             </button>
-        </ActionTip>
+        </IconTip>
     );
 }

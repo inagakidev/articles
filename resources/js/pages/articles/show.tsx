@@ -1,19 +1,20 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { MessageCircle } from 'lucide-react';
-import ArticleView from '@/components/articles/article-view';
+import ArticleView, { ActionDivider } from '@/components/articles/article-view';
+import ReadingMoreMenu from '@/components/articles/reading-more-menu';
 import CommentSection from '@/components/interactions/comment-section';
-import ActionTip from '@/components/interactions/action-tip';
+import ActionCount from '@/components/interactions/action-count';
 import FavoriteButton from '@/components/interactions/favorite-button';
 import type { CommentsData } from '@/components/interactions/comment-section';
 import LikeButton from '@/components/interactions/like-button';
-import ModerationMenu from '@/components/moderation/moderation-menu';
 import type { PolicyItem } from '@/components/moderation/decision-fields';
-import ReportButton from '@/components/reports/report-button';
 import ShareButton from '@/components/share/share-button';
 import Mascot from '@/components/ui/mascot';
+import IconTip from '@/components/ui/icon-tip';
 import MascotStage from '@/components/ui/mascot-stage';
 import { formatShortDate } from '@/lib/format';
 import { useTranslation } from '@/lib/i18n';
+import { scrollToAnchor } from '@/lib/scroll';
 import { index as articles } from '@/routes/articles';
 import { store as likeArticle } from '@/routes/likes/article';
 import type { ReadableArticle } from '@/types';
@@ -95,23 +96,23 @@ export default function Show({
                             }
                             guest={!auth.user}
                         />
-                        <ActionTip label={t('comments.title')}>
+                        <IconTip label={t('comments.title')}>
                             <a
                                 href="#comentarios"
                                 aria-label={t('comments.go_to', {
                                     count: comments.total,
                                 })}
-                                className="inline-flex size-10 flex-col items-center justify-center gap-0.5 rounded-full text-xs leading-3 font-bold text-text-secondary transition-colors outline-none hover:bg-surface-hover hover:text-text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:bg-surface-selected"
+                                onClick={scrollToAnchor}
+                                className="action-press inline-flex min-h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-full py-2 text-xs leading-3 font-bold text-text-secondary outline-none hover:bg-surface-hover hover:text-text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:bg-surface-selected"
                             >
                                 <MessageCircle
                                     aria-hidden="true"
                                     className="size-5"
                                 />
-                                <span aria-hidden="true" className="leading-3">
-                                    {comments.total}
-                                </span>
+                                <ActionCount value={comments.total} />
                             </a>
-                        </ActionTip>
+                        </IconTip>
+                        <ActionDivider />
                         <FavoriteButton
                             articleId={likes.articleId}
                             count={favorites.count}
@@ -126,33 +127,17 @@ export default function Show({
                             text={article.title ?? ''}
                             iconOnly
                         />
-                        {(report.canReport || !auth.user) && (
-                            <div className="relative flex size-10 items-center justify-center">
-                                <span
-                                    aria-hidden="true"
-                                    className="absolute inset-x-2 top-0 border-t border-border"
-                                />
-                                <ReportButton
-                                    target="article"
-                                    id={likes.articleId}
-                                    subject={t('reports.subject.article', {
-                                        title: article.title ?? '',
-                                        author: article.author.username ?? '',
-                                    })}
-                                    canReport={report.canReport}
-                                    guest={!auth.user}
-                                    reported={report.reported}
-                                    iconOnly
-                                    className="relative"
-                                />
-                            </div>
-                        )}
-                        {moderation && (
-                            <ModerationMenu
-                                articleId={moderation.articleId}
-                                policyItems={moderation.policyItems}
-                            />
-                        )}
+                        <ReadingMoreMenu
+                            articleId={likes.articleId}
+                            reportSubject={t('reports.subject.article', {
+                                title: article.title ?? '',
+                                author: article.author.username ?? '',
+                            })}
+                            canReport={report.canReport}
+                            reported={report.reported}
+                            guest={!auth.user}
+                            policyItems={moderation?.policyItems ?? null}
+                        />
                     </>
                 }
                 after={

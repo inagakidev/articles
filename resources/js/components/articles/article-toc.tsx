@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ListTree } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
+import { scrollToAnchor } from '@/lib/scroll';
 import { cn } from '@/lib/utils';
 import type { TocItem } from '@/types';
 
@@ -91,7 +92,10 @@ export default function ArticleToc({
                     <li key={item.id}>
                         <a
                             href={`#${item.id}`}
-                            onClick={onNavigate}
+                            onClick={(event) => {
+                                scrollToAnchor(event);
+                                onNavigate?.();
+                            }}
                             aria-current={
                                 item.id === active ? 'location' : undefined
                             }

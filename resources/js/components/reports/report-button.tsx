@@ -1,6 +1,6 @@
 import { Flag } from 'lucide-react';
 import { useState } from 'react';
-import ActionTip from '@/components/interactions/action-tip';
+import IconTip from '@/components/ui/icon-tip';
 import SignInPrompt from '@/components/interactions/sign-in-prompt';
 import ReportDialog from '@/components/reports/report-dialog';
 import type { ReportTarget } from '@/components/reports/report-dialog';
@@ -52,7 +52,7 @@ export default function ReportButton({
     return (
         <>
             {iconOnly ? (
-                <ActionTip label={label}>
+                <IconTip label={label}>
                     <Button
                         type="button"
                         variant="ghost"
@@ -66,7 +66,7 @@ export default function ReportButton({
                     >
                         <Flag aria-hidden="true" className="size-5" />
                     </Button>
-                </ActionTip>
+                </IconTip>
             ) : (
                 <Button
                     type="button"

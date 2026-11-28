@@ -6,6 +6,7 @@ import type { PolicyItem } from '@/components/moderation/decision-fields';
 import Mascot from '@/components/ui/mascot';
 import Pagination from '@/components/ui/pagination';
 import { useTranslation } from '@/lib/i18n';
+import { scrollToElement } from '@/lib/scroll';
 import CommentForm from '@/components/interactions/comments/comment-form';
 import CommentItem from '@/components/interactions/comments/comment-item';
 import DeleteDialog from '@/components/interactions/comments/delete-dialog';
@@ -66,11 +67,10 @@ export default function CommentSection({
             return;
         }
 
-        const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-        document.getElementById(`comentario-${fresh}`)?.scrollIntoView({
-            block: 'center',
-            behavior: calm.matches ? 'auto' : 'smooth',
-        });
+        scrollToElement(
+            document.getElementById(`comentario-${fresh}`),
+            'center',
+        );
         const timer = window.setTimeout(() => setFresh(null), FRESH_MS);
 
         return () => window.clearTimeout(timer);
@@ -79,7 +79,7 @@ export default function CommentSection({
     // Trocar de página leva a leitura e o foco ao começo da conversa
     function toTop() {
         const title = document.getElementById('comentarios-titulo');
-        title?.scrollIntoView({ block: 'start' });
+        scrollToElement(title);
         title?.focus({ preventScroll: true });
     }
 
