@@ -5,12 +5,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { VariantProps } from 'class-variance-authority';
 import type { buttonVariants } from '@/components/ui/button';
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from '@/components/ui/tooltip';
+import IconTip from '@/components/ui/icon-tip';
 
 /**
  * Botão "Compartilhar" que abre o diálogo com o endereço desta página. O
@@ -51,25 +46,20 @@ export default function ShareButton({
     return (
         <>
             {iconOnly ? (
-                <TooltipProvider>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                aria-label={label}
-                                onClick={share}
-                                className={cn(
-                                    'size-10 gap-0 rounded-full p-0 text-text-secondary transition-colors outline-none hover:bg-surface-hover hover:text-text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:bg-surface-selected has-[>svg]:px-0 [&_svg]:size-5',
-                                    className,
-                                )}
-                            >
-                                <Share2 aria-hidden="true" className="size-5" />
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent side="left">{label}</TooltipContent>
-                    </Tooltip>
-                </TooltipProvider>
+                <IconTip label={label}>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        aria-label={label}
+                        onClick={share}
+                        className={cn(
+                            'action-press size-10 gap-0 rounded-full p-0 text-text-secondary outline-none hover:bg-surface-hover hover:text-text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:bg-surface-selected has-[>svg]:px-0 [&_svg]:size-5',
+                            className,
+                        )}
+                    >
+                        <Share2 aria-hidden="true" className="size-5" />
+                    </Button>
+                </IconTip>
             ) : (
                 <Button
                     type="button"

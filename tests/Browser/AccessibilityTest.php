@@ -375,7 +375,7 @@ it('não tem problemas de acessibilidade na moderação pela leitura', function 
 
     visit('/artigos/'.$article->slug)
         ->withLocale('pt-BR')
-        ->click('button[aria-label="Moderação"]:visible')
+        ->click('button[aria-label="Mais ações"]:visible')
         ->click('Despublicar')
         ->wait(ENTRANCE_SECONDS)
         ->assertSee('Despublicar o artigo')
@@ -485,7 +485,8 @@ it('não tem problemas de acessibilidade nas denúncias', function (string $mode
     // página para no meio delas. Pausar as animações as mostra inteiras.
     $reading->wait(ENTRANCE_SECONDS)
         ->script("document.documentElement.classList.add('motion-paused')");
-    $reading->click('button[aria-label="Denunciar artigo"]:visible')
+    $reading->click('button[aria-label="Mais ações"]:visible')
+        ->click('Denunciar artigo')
         ->wait(0.5)
         ->click('Outro')
         // O botão de enviar troca de cor ao ficar ativo; espera a transição

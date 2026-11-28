@@ -30,3 +30,11 @@ export function formatShortDate(locale: Locale, isoDate: string): string {
         .replace(/ de /g, ' ')
         .replace('.', '');
 }
+
+/** "1,2 mil" e "1.2K": contagens curtas para as ações da leitura. */
+export function compactNumber(value: number, locale: Locale): string {
+    return new Intl.NumberFormat(locale.replace('_', '-'), {
+        notation: 'compact',
+        maximumFractionDigits: 1,
+    }).format(value);
+}
