@@ -42,4 +42,12 @@
             animation: none;
         }
     }
+    .motion-paused .count-roll {
+        animation: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .count-roll {
+            animation: none;
+        }
+    }
 }

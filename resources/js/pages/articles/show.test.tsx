@@ -255,11 +255,11 @@ describe('leitura do artigo', () => {
             name: 'Curtir, 48 curtidas',
         })[0];
         expect(likeButton).toHaveAttribute('aria-pressed', 'false');
-        expect(likeButton).toHaveClass('size-10', 'flex-col', 'gap-0.5');
+        expect(likeButton).toHaveClass('w-10', 'flex-col', 'gap-1.5');
         expect(
             screen.getByRole('complementary', { name: 'Ações do artigo' })
                 .firstElementChild,
-        ).toHaveClass('gap-0.5', 'p-1.5', 'rounded-2xl');
+        ).toHaveClass('gap-2', 'py-3', 'rounded-full');
         expect(
             screen.getByRole('complementary', { name: 'Ações do artigo' })
                 .parentElement,
@@ -267,7 +267,7 @@ describe('leitura do artigo', () => {
         expect(likeButton.querySelector('svg')).toHaveClass('size-5');
         expect(
             screen.getAllByRole('link', { name: 'Ver os comentários (3)' })[0],
-        ).toHaveClass('size-10', 'flex-col', 'gap-0.5');
+        ).toHaveClass('w-10', 'flex-col', 'gap-1.5');
         expect(
             screen.getByLabelText('Escreva um comentário'),
         ).toBeInTheDocument();
@@ -482,18 +482,83 @@ describe('leitura do artigo', () => {
             })[0],
             screen.getAllByRole('button', { name: /^Favoritar, / })[0],
             screen.getAllByRole('button', { name: 'Compartilhar' })[0],
-            screen.getAllByRole('button', { name: 'Denunciar artigo' })[0],
-            screen.getAllByRole('button', { name: 'Moderação' })[0],
+            screen.getAllByRole('button', { name: 'Mais ações' })[0],
         ];
 
         for (const control of controls) {
-            expect(control).toHaveClass('size-10');
+            expect(control.className).toMatch(/\b(size|w)-10\b/);
             expect(control.querySelector('svg')).toHaveClass('size-5');
         }
 
-        fireEvent.pointerDown(controls[5], { button: 0, ctrlKey: false });
+        fireEvent.pointerDown(controls[4], { button: 0, ctrlKey: false });
         expect(
             screen.getByRole('menuitem', { name: 'Despublicar' }),
         ).toBeInTheDocument();
+    });
+
+    it('denunciar fica no "Mais ações"; visitante é convidada a entrar', () => {
+        render(<Show article={article} {...social} />);
+
+        expect(
+            screen.queryByRole('button', { name: 'Denunciar artigo' }),
+        ).toBeNull();
+
+        fireEvent.pointerDown(
+            screen.getAllByRole('button', { name: 'Mais ações' })[0],
+            { button: 0, ctrlKey: false },
+        );
+        fireEvent.click(
+            screen.getByRole('menuitem', { name: 'Denunciar artigo' }),
+        );
+        expect(
+            screen.getByRole('dialog', { name: 'Entre para denunciar' }),
+        ).toBeInTheDocument();
+    });
+
+    it('quem já denunciou vê o item desativado', () => {
+        Object.assign(testPage.props, { auth: { user: { id: 1 } } });
+        render(
+            <Show
+                article={article}
+                {...social}
+                report={{ canReport: true, reported: true }}
+            />,
+        );
+
+        fireEvent.pointerDown(
+            screen.getAllByRole('button', { name: 'Mais ações' })[0],
+            { button: 0, ctrlKey: false },
+        );
+        expect(
+            screen.getByRole('menuitem', { name: 'Denúncia em análise' }),
+        ).toHaveAttribute('aria-disabled', 'true');
+    });
+
+    it('sem nada para oferecer, o "Mais ações" não aparece', () => {
+        Object.assign(testPage.props, { auth: { user: { id: 1 } } });
+        render(<Show article={article} {...social} />);
+
+        expect(screen.queryByRole('button', { name: 'Mais ações' })).toBeNull();
+    });
+
+    it('as contagens usam o formato curto e somem quando são zero', () => {
+        const { container } = render(
+            <Show
+                article={article}
+                {...social}
+                likes={{ ...social.likes, count: 1234 }}
+            />,
+        );
+        const rail = container.querySelector('aside')!;
+
+        expect(
+            within(rail).getByRole('button', { name: /^Curtir, / }),
+        ).toHaveTextContent('1,2 mil');
+        // Comentários: zero, sem número
+        expect(
+            within(rail)
+                .getByRole('link', { name: 'Ver os comentários (0)' })
+                .querySelector('.count-roll'),
+        ).toBeNull();
     });
 });

@@ -916,3 +916,15 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - Quem tem conta e não pode participar (e-mail sem confirmar, o próprio conteúdo) continua vendo só a contagem, que não é um botão nem para no teclado.
     - As contagens públicas de curtidas e favoritos continuam visíveis para todos (RF-152, RF-161).
 - **Alternativas descartadas:** manter só contagens (parecia defeito); convidar só no curtir (cada ação com uma regra); levar ao login sem voltar (a pessoa perdia o artigo).
+
+### D95 — Barra de ações da leitura
+
+- **Status:** Aprovada (28/11/2026).
+- **Contexto:** a barra lateral da leitura tinha sete controles com o mesmo peso (curtir, comentários, favoritar, compartilhar, denunciar e, para a administradora, moderação), números em cores diferentes, o zero à mostra e a dica sempre à esquerda, por cima do texto.
+- **Decisão:**
+    - **Por frequência de uso:** curtir, comentários, favoritar e compartilhar ficam à vista; denunciar e, para a administradora, despublicar e excluir vão para "Mais ações" (⋯). Sem nada para oferecer, o botão não aparece. Visitantes continuam sendo convidados a entrar ao denunciar (D94).
+    - **Contagens:** na cor do ícone, com algarismos de largura fixa, no formato curto do idioma ("1,2 mil") e escondidas quando são zero; o nome acessível do botão continua dizendo o número. Ao mudar, só os algarismos novos sobem para o lugar, acesos por um instante (desligado com movimento reduzido ou pausado).
+    - **Movimento:** cor e fundo dos botões mudam com transição, e o clique afunda o botão um pouco. Os links para outra parte da página (comentários, sumário) e a troca de página da conversa deslizam até o destino, sem criar entrada nova no histórico; com "reduzir movimento" ou animações pausadas, vão direto.
+    - **Dicas:** o lado vem de quem monta a barra (`IconTipSide`): à direita na barra lateral, em cima na linha do celular.
+    - **Visual:** a barra lateral é uma pílula, com uma linha entre a conversa (curtir, comentários) e o guardar e espalhar (favoritar, compartilhar). Ícone e número têm espaço entre si: os botões com contagem crescem na altura, sem apertar o número contra o ícone.
+- **Alternativas descartadas:** esconder o compartilhar no menu (é uma ação frequente); manter a moderação como botão próprio (pesa a barra só para uma pessoa).

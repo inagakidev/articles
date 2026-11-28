@@ -85,4 +85,36 @@
             animation: none;
         }
     }
+
+    /* Botões da barra de ações: cor e fundo mudam com calma, e o clique
+       afunda um pouco o botão */
+    .action-press {
+        transition-property: color, background-color, transform;
+        transition-duration: 0.2s;
+        transition-timing-function: var(--ease-emphasized);
+    }
+    .action-press:active {
+        transform: scale(0.9);
+    }
+
+    /* Contagem que muda: o algarismo novo sobe para o lugar, aceso por um
+       instante (curtir, favoritar) */
+    .count-roll {
+        display: inline-block;
+        animation:
+            count-roll 0.25s var(--ease-emphasized),
+            count-glow 1.2s ease-out;
+    }
+    @keyframes count-roll {
+        from {
+            opacity: 0;
+            transform: translateY(0.35rem);
+        }
+    }
+    @keyframes count-glow {
+        0%,
+        40% {
+            color: var(--color-warning-fg);
+        }
+    }
 }

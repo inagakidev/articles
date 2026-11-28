@@ -2,7 +2,8 @@ import { router } from '@inertiajs/react';
 import { Heart } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import ActionTip from '@/components/interactions/action-tip';
+import IconTip from '@/components/ui/icon-tip';
+import ActionCount from '@/components/interactions/action-count';
 import SignInPrompt from '@/components/interactions/sign-in-prompt';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -71,19 +72,19 @@ export default function LikeButton({
     const sizes =
         size === 'sm'
             ? 'h-8 gap-1 rounded-full px-2 text-caption [&_svg]:size-4'
-            : 'size-10 flex-col gap-0.5 rounded-full text-xs leading-3 [&_svg]:size-5';
+            : 'min-h-10 w-10 flex-col gap-1.5 rounded-full py-2 text-xs leading-3 [&_svg]:size-5';
     const interactive =
-        'inline-flex items-center justify-center font-bold transition-colors outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:bg-surface-selected';
+        'action-press inline-flex items-center justify-center font-bold outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:bg-surface-selected';
     const buttonLabel = t(
         state.count === 1 ? 'likes.button_one' : 'likes.button',
         { label, count: state.count },
     );
-    const countText = <span aria-hidden="true">{state.count}</span>;
+    const countText = <ActionCount value={state.count} />;
 
     if (guest) {
         return (
             <>
-                <ActionTip label={label}>
+                <IconTip label={label}>
                     <button
                         type="button"
                         aria-label={buttonLabel}
@@ -102,7 +103,7 @@ export default function LikeButton({
                         />
                         {countText}
                     </button>
-                </ActionTip>
+                </IconTip>
                 <SignInPrompt
                     action="like"
                     open={prompt}
@@ -168,7 +169,7 @@ export default function LikeButton({
     }
 
     return (
-        <ActionTip label={label}>
+        <IconTip label={label}>
             <button
                 type="button"
                 aria-pressed={state.liked}
@@ -217,6 +218,6 @@ export default function LikeButton({
                 </span>
                 {countText}
             </button>
-        </ActionTip>
+        </IconTip>
     );
 }

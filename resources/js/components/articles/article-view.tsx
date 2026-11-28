@@ -3,6 +3,7 @@ import { Clock } from 'lucide-react';
 import type { ReactNode } from 'react';
 import ArticleBody from '@/components/articles/article-body';
 import ArticleToc from '@/components/articles/article-toc';
+import { IconTipSide } from '@/components/ui/icon-tip';
 import Pill from '@/components/ui/pill';
 import UserAvatar from '@/components/ui/user-avatar';
 import { useTranslation } from '@/lib/i18n';
@@ -99,8 +100,11 @@ export default function ArticleView({
                         aria-label={t('article.actions')}
                         className="hidden w-14 shrink-0 xl:block"
                     >
-                        <div className="sticky top-24 flex flex-col items-center gap-0.5 rounded-2xl border border-border bg-surface p-1.5 shadow-sm">
-                            {actions}
+                        <div
+                            data-orientation="vertical"
+                            className="group/actions sticky top-24 flex flex-col items-center gap-2 rounded-full border border-border bg-surface px-1.5 py-3 shadow-sm"
+                        >
+                            <IconTipSide side="right">{actions}</IconTipSide>
                         </div>
                     </aside>
                 )}
@@ -137,8 +141,11 @@ export default function ArticleView({
                     )}
 
                     {actions && (
-                        <div className="mt-8 flex flex-wrap items-center gap-1 border-y border-border px-1.5 py-1 xl:hidden">
-                            {actions}
+                        <div
+                            data-orientation="horizontal"
+                            className="group/actions mt-8 flex flex-wrap items-center gap-1 border-y border-border px-1.5 py-1 xl:hidden"
+                        >
+                            <IconTipSide side="top">{actions}</IconTipSide>
                         </div>
                     )}
 
@@ -187,5 +194,18 @@ export default function ArticleView({
                 </aside>
             </div>
         </article>
+    );
+}
+
+/**
+ * Separa os grupos da barra de ações (conversa | guardar e espalhar): uma
+ * linha deitada na barra lateral e em pé na linha do celular.
+ */
+export function ActionDivider() {
+    return (
+        <span
+            role="separator"
+            className="my-1 h-px w-6 bg-border group-data-[orientation=horizontal]/actions:mx-1 group-data-[orientation=horizontal]/actions:my-0 group-data-[orientation=horizontal]/actions:h-6 group-data-[orientation=horizontal]/actions:w-px"
+        />
     );
 }
