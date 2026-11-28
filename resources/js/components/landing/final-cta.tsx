@@ -1,17 +1,15 @@
 import { Link, usePage } from '@inertiajs/react';
 import { PenLine } from 'lucide-react';
+import DraftPreview from '@/components/landing/draft-preview';
 import { Button } from '@/components/ui/button';
-import Mascot from '@/components/ui/mascot';
-import MascotStage from '@/components/ui/mascot-stage';
 import { useWriteHref } from '@/hooks/use-write-href';
 import { useTranslation } from '@/lib/i18n';
 import { index as articles } from '@/routes/articles';
 
-const ripples = [260, 360, 460, 560];
-
 /**
  * Chamada final num cartão sempre escuro (a classe "dark" aplica os tokens
- * do tema escuro só aqui), com ondas atrás do mascote.
+ * do tema escuro só aqui). Ao lado, um artigo de exemplo que vai de
+ * rascunho a publicado, como diz o título (D96).
  */
 export default function FinalCta() {
     const { t } = useTranslation();
@@ -42,7 +40,7 @@ export default function FinalCta() {
                         {t('landing.final.text')}
                     </p>
                     <div className="flex flex-wrap gap-3">
-                        <Button asChild size="xl">
+                        <Button asChild size="xl" className="cta-glow">
                             <Link href={writeHref}>
                                 <PenLine
                                     aria-hidden="true"
@@ -60,19 +58,9 @@ export default function FinalCta() {
                         </Button>
                     </div>
                 </div>
-                <MascotStage
-                    ripples={ripples}
-                    step={0.6}
-                    className="min-h-80 flex-[1_1_280px]"
-                >
-                    <Mascot
-                        art="comemorando"
-                        size={220}
-                        float
-                        grounded
-                        className="relative"
-                    />
-                </MascotStage>
+                <div className="relative flex min-h-80 flex-[1_1_280px] items-center justify-center pb-6">
+                    <DraftPreview />
+                </div>
             </div>
         </section>
     );

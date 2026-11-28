@@ -916,3 +916,13 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - Quem tem conta e não pode participar (e-mail sem confirmar, o próprio conteúdo) continua vendo só a contagem, que não é um botão nem para no teclado.
     - As contagens públicas de curtidas e favoritos continuam visíveis para todos (RF-152, RF-161).
 - **Alternativas descartadas:** manter só contagens (parecia defeito); convidar só no curtir (cada ação com uma regra); levar ao login sem voltar (a pessoa perdia o artigo).
+
+### D96 — Chamada final da landing
+
+- **Status:** Aprovada (28/11/2026).
+- **Contexto:** a chamada final ("Seu próximo artigo começa como rascunho.") repetia o mascote com ondas das outras seções e nada reagia a quem passava. Das quatro propostas (rascunho vivo, trilha de passos, holofote, mural da comunidade), a escolhida foi o rascunho vivo com o brilho do botão do holofote.
+- **Decisão:**
+    - **Rascunho vivo:** ao lado do texto, um artigo de exemplo se escreve sozinho e passa por Rascunho, Aguardando revisão e Publicado (os mesmos selos do painel), com um carimbo no fim; o ciclo troca entre três títulos e o mascote "escrevendo" espia no canto. É decoração (`aria-hidden`): o texto da chamada diz tudo.
+    - **Em repouso:** o quadro inicial já é o artigo inteiro e publicado. Com "reduzir movimento" ou "Pausar animações" (RF-383), fica parado nele.
+    - **Botão principal:** ao passar o mouse ou focar, uma faixa de luz passa e um halo acende (`.cta-glow`).
+- **Alternativas descartadas:** trilha de três passos (pede um "leva 2 minutos" que precisaria ser medido); mural da comunidade (depende de uma prop com os últimos artigos e de volume que o site ainda não tem); holofote completo com botão magnético (sutil demais no toque).
