@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -96,6 +97,17 @@ class Article extends Model
     public function versions(): HasMany
     {
         return $this->hasMany(ArticleVersion::class);
+    }
+
+    /**
+     * A versão mais recente, qualquer que seja o estado: o título de um
+     * artigo sem versão no ar, carregável em lote nas listas do painel.
+     *
+     * @return HasOne<ArticleVersion, $this>
+     */
+    public function latestVersion(): HasOne
+    {
+        return $this->hasOne(ArticleVersion::class)->latestOfMany();
     }
 
     /** @return HasMany<ArticleImage, $this> */

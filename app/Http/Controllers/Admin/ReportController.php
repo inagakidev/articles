@@ -123,28 +123,34 @@ class ReportController extends Controller
         $statusParam = array_key_exists((string) $request->query('status'), self::STATUSES) ? (string) $request->query('status') : 'abertas';
         $typeParam = array_key_exists((string) $request->query('tipo'), self::TARGETS) ? (string) $request->query('tipo') : null;
         $page = $this->queue->groups(self::STATUSES[$statusParam], $typeParam === null ? null : self::TARGETS[$typeParam], $request->integer('page', 1));
+        $groups = collect($page->items());
+        $status = self::STATUSES[$statusParam];
+        $key = fn (Report $report) => $report->target->value.':'.$report->target_id;
+
+        // Uma consulta para os motivos e uma por tipo de item, para a página inteira (p7-09)
+        $items = $this->targets->currentMany($groups->map(fn (Report $group) => [$group->target, $group->target_id]));
+        $reasons = $groups->isEmpty() ? collect() : Report::query()
+            ->where('status', $status)
+            ->where(fn ($query) => $groups->each(fn (Report $group) => $query->orWhere(fn ($same) => $same
+                ->where('target', $group->target)
+                ->where('target_id', $group->target_id))))
+            ->get(['target', 'target_id', 'reason'])
+            ->groupBy($key)
+            ->map(fn ($reports) => $reports->map(fn (Report $report) => $report->reason->value)->unique()->values()->all());
 
         return [
             'filters' => ['status' => $statusParam, 'tipo' => $typeParam],
             'openCount' => $this->queue->openCount(),
             'groups' => [
-                'data' => collect($page->items())->map(fn (Report $group) => [
+                'data' => $groups->map(fn (Report $group) => [
                     'target' => $group->target->value,
                     'id' => $group->target_id,
                     'count' => (int) $group->getAttribute('reports_count'),
                     // Quem escreveu tem penalidade ativa: analisar primeiro (RF-216)
                     'priority' => (bool) $group->getAttribute('priority'),
                     'since' => $group->getAttribute('first_at'),
-                    'reasons' => Report::query()
-                        ->where('target', $group->target)
-                        ->where('target_id', $group->target_id)
-                        ->where('status', self::STATUSES[$statusParam])
-                        ->pluck('reason')
-                        ->map(fn ($reason) => $reason->value)
-                        ->unique()
-                        ->values()
-                        ->all(),
-                    'item' => $this->items->for($group->target, $this->targets->current($group->target, $group->target_id)),
+                    'reasons' => $reasons->get($key($group), []),
+                    'item' => $this->items->summary($items[$key($group)] ?? null),
                 ])->all(),
                 'currentPage' => $page->currentPage(),
                 'lastPage' => $page->lastPage(),
