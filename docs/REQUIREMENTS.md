@@ -563,6 +563,8 @@ Contestação rejeitada:
 | Imagem sem nenhuma versão que a use       | 24 horas                                               | Arquivo apagado                           |
 | Notificações                              | 90 dias, pausado na suspensão (A24)                    | Exclusão                                  |
 | Denúncias encerradas                      | 12 meses                                               | Exclusão                                  |
+| Pedido de dados sem confirmação do e-mail | 24 horas                                               | Exclusão (D102)                           |
+| Pedido de dados respondido                | 12 meses depois da resposta                            | Exclusão (D102)                           |
 | Tentativas suspeitas de login             | 90 dias                                                | Exclusão                                  |
 | Jobs com falha (e-mails e rotinas)        | 7 dias                                                 | Exclusão                                  |
 | Registros de auditoria de conta excluída  | 12 meses após a exclusão, anonimizados                 | Exclusão                                  |

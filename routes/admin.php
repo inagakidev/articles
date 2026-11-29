@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\ArticleModerationController;
 use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DataRequestController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\TagController;
@@ -59,6 +60,10 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])
 
             Route::get('appeals', [AppealController::class, 'index'])->name('appeals');
             Route::post('appeals/{appeal}/decision', [AppealController::class, 'decide'])->name('appeals.decide');
+
+            // Pedidos de dados pessoais (LGPD, RF-388)
+            Route::get('data-requests', [DataRequestController::class, 'index'])->name('data-requests');
+            Route::post('data-requests/{dataRequest}/answer', [DataRequestController::class, 'answer'])->name('data-requests.answer');
 
             // Auditoria: só consulta e exportação (RF-259, RF-291)
             Route::get('audit', [AuditController::class, 'index'])->name('audit');

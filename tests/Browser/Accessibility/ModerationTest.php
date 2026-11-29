@@ -7,6 +7,7 @@ use App\Models\Appeal;
 use App\Models\Article;
 use App\Models\ArticleVersion;
 use App\Models\Comment;
+use App\Models\DataRequest;
 use App\Models\Penalty;
 use App\Models\Report;
 use App\Models\Tag;
@@ -186,6 +187,27 @@ it('não tem problemas de acessibilidade nas penalidades', function (string $mod
     $link = URL::temporarySignedRoute('penalty.appeal', $penalty->appeal_deadline_at, ['penalty' => $penalty->id]);
     $apply(visit($link)->withLocale('pt-BR'))
         ->assertSee('Esta penalidade já foi contestada')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues();
+})->with(['claro', 'escuro', 'celular']);
+
+it('não tem problemas de acessibilidade nos pedidos de dados do painel', function (string $mode) {
+    $this->actingAs(User::factory()->admin()->create());
+    DataRequest::query()->create([
+        'protocol' => 'LGPD-2026-0142', 'type' => 'access', 'name' => 'Lia Martins', 'email' => 'lia@exemplo.dev',
+        'details' => 'Quero saber quais dados de login vocês guardam.', 'locale' => 'pt_BR',
+        'status' => 'in_review', 'confirmed_at' => now()->subDays(16),
+    ]);
+
+    $page = visit('/admin/data-requests')->withLocale('pt-BR');
+    $page = match ($mode) {
+        'escuro' => $page->inDarkMode(),
+        'celular' => $page->on()->mobile(),
+        default => $page,
+    };
+
+    $page->assertSee('LGPD-2026-0142')
+        ->assertSee('Atrasado')
         ->assertScript(ANIMATIONS_DONE)
         ->assertNoAccessibilityIssues();
 })->with(['claro', 'escuro', 'celular']);

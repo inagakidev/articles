@@ -8,6 +8,7 @@ import {
     appeals,
     audit,
     dashboard,
+    dataRequests,
     queue,
     reports,
     taxonomy,
@@ -23,7 +24,7 @@ type Item = {
 
 /**
  * Seções do painel. Cada uma entra aqui com a fatia dela (D75): Usuários e
- * Contestações chegam com a fatia 21.
+ * Contestações chegam com a fatia 21; Pedidos de dados, com a 24.
  */
 function useItems(): Item[] {
     const { adminCounts } = usePage<{
@@ -31,6 +32,7 @@ function useItems(): Item[] {
             queue: number;
             reports: number;
             appeals: number;
+            dataRequests: number;
         } | null;
     }>().props;
 
@@ -47,6 +49,11 @@ function useItems(): Item[] {
             label: 'admin.nav.appeals',
             href: appeals(),
             count: adminCounts?.appeals,
+        },
+        {
+            label: 'admin.nav.data_requests',
+            href: dataRequests(),
+            count: adminCounts?.dataRequests,
         },
         { label: 'admin.nav.taxonomy', href: taxonomy() },
         { label: 'admin.nav.audit', href: audit() },

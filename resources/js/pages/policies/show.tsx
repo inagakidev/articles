@@ -1,7 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import {
     CalendarDays,
-    ChevronRight,
     Clock,
     Code,
     Copyright,
@@ -10,7 +9,6 @@ import {
     HeartHandshake,
     History,
     LogOut,
-    Mail,
     Megaphone,
     PenLine,
     Printer,
@@ -24,6 +22,7 @@ import PolicyBlocks, {
     itemAnchor,
     PolicyTable,
 } from '@/components/policies/policy-blocks';
+import PolicyBreadcrumb from '@/components/policies/policy-breadcrumb';
 import type { PolicyDocument } from '@/components/policies/types';
 import { Button } from '@/components/ui/button';
 import Mascot from '@/components/ui/mascot';
@@ -31,8 +30,8 @@ import { formatDate } from '@/lib/format';
 import type { TranslationKey } from '@/lib/i18n';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { home } from '@/routes';
 import { content, privacy, terms } from '@/routes/policies';
+import { create as requestData } from '@/routes/privacy/request';
 
 type PolicyKind = 'terms' | 'privacy' | 'content';
 
@@ -123,28 +122,7 @@ export default function PolicyShow({
             <Head title={document.title} />
 
             <div className="mx-auto flex w-full max-w-page flex-col gap-[18px] px-5 pt-5 pb-12 sm:gap-7 sm:px-8 sm:pt-8 sm:pb-24">
-                <nav
-                    aria-label={t('policies.breadcrumb')}
-                    className="hidden text-meta font-semibold text-text-secondary sm:block print:hidden"
-                >
-                    <ol className="flex items-center gap-2">
-                        <li>
-                            <Link href={home()} className="text-primary-text">
-                                {t('policies.breadcrumb.home')}
-                            </Link>
-                        </li>
-                        <li aria-hidden="true">
-                            <ChevronRight className="size-4" />
-                        </li>
-                        <li>{t('policies.breadcrumb.policies')}</li>
-                        <li aria-hidden="true">
-                            <ChevronRight className="size-4" />
-                        </li>
-                        <li aria-current="page" className="text-text-primary">
-                            {t(current.name)}
-                        </li>
-                    </ol>
-                </nav>
+                <PolicyBreadcrumb current={t(current.name)} />
 
                 <nav
                     aria-label={t('policies.nav')}
@@ -410,7 +388,7 @@ export default function PolicyShow({
     );
 }
 
-/** "Ficou com alguma dúvida?": o contato de privacidade até o pedido de dados existir. */
+/** "Ficou com alguma dúvida?": o pedido de dados (RF-384) e o e-mail de privacidade. */
 function HelpCard({ email }: { email: string }) {
     const { t } = useTranslation();
     const [before, after] = t('policies.help.body').split(':email');
@@ -437,10 +415,10 @@ function HelpCard({ email }: { email: string }) {
                 </p>
             </div>
             <Button asChild size="md" className="font-bold">
-                <a href={`mailto:${email}`}>
-                    <Mail aria-hidden="true" />
+                <Link href={requestData()}>
+                    <ShieldCheck aria-hidden="true" />
                     {t('policies.help.action')}
-                </a>
+                </Link>
             </Button>
         </aside>
     );
