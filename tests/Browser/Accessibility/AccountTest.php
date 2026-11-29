@@ -1,0 +1,112 @@
+<?php
+
+use App\Models\User;
+
+/*
+ * A conta: confirmação de e-mail, novo aceite das políticas, 2FA,
+ * configurações e a troca obrigatória de username.
+ *
+ * Cada tela passa pelo axe e falha com qualquer violação "critical" ou
+ * "serious" (D63). Antes da análise, a página espera as animações de entrada
+ * terminarem (ANIMATIONS_DONE, em tests/Pest.php): no meio delas o texto
+ * ainda está transparente e o axe mediria um contraste falso.
+ */
+
+it('não tem problemas de acessibilidade nas telas de confirmação de e-mail', function (bool $verified, string $url) {
+    $user = User::factory()->state(['email_verified_at' => $verified ? now() : null])->create();
+    $this->actingAs($user);
+
+    visit($url)->assertScript(ANIMATIONS_DONE)->assertNoAccessibilityIssues();
+    visit($url)->inDarkMode()->assertScript(ANIMATIONS_DONE)->assertNoAccessibilityIssues();
+})->with([
+    'confira seu e-mail' => [false, '/email/verify'],
+    'e-mail confirmado' => [true, '/email/confirmed'],
+]);
+
+it('não tem problemas de acessibilidade no novo aceite das políticas', function () {
+    $this->actingAs(User::factory()->withoutAcceptedPolicies()->create());
+
+    visit('/policies/accept')->assertScript(ANIMATIONS_DONE)->assertNoAccessibilityIssues();
+    visit('/policies/accept')->inDarkMode()->assertScript(ANIMATIONS_DONE)->assertNoAccessibilityIssues();
+});
+
+it('não tem problemas de acessibilidade na confirmação de senha e na ativação do 2FA', function () {
+    // Telas do 2FA ligado (D75); hoje ele fica desligado (D84).
+    config(['auth.admin_two_factor' => true]);
+    $this->actingAs(User::factory()->admin()->create());
+
+    visit('/admin')
+        ->withLocale('pt-BR')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues()
+        ->type('password', 'password')
+        ->press('Confirmar')
+        ->assertSee('Proteja o painel')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues()
+        ->press('Ativar agora')
+        ->assertSee('Escaneie o QR code')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues();
+});
+
+it('não tem problemas de acessibilidade no código do 2FA ao entrar', function () {
+    // Telas do 2FA ligado (D75); hoje ele fica desligado (D84).
+    config(['auth.admin_two_factor' => true]);
+    $admin = User::factory()->admin()->withTwoFactor()->create();
+
+    visit('/login')
+        ->withLocale('pt-BR')
+        ->type('email', $admin->email)
+        ->type('password', 'password')
+        ->click('button[type="submit"]')
+        ->assertSee('Verificação em duas etapas')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues()
+        ->press('Usar um código de recuperação')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues();
+});
+
+it('não tem problemas de acessibilidade nas configurações', function () {
+    $this->actingAs(User::factory()->create([
+        'bio' => 'Front-end com foco em acessibilidade.',
+        'pending_email' => 'nova@exemplo.dev',
+        'pending_email_expires_at' => now()->addHours(10),
+    ]));
+
+    foreach (['/settings/profile', '/settings/appearance'] as $url) {
+        visit($url)->assertScript(ANIMATIONS_DONE)->assertNoAccessibilityIssues();
+        visit($url)->inDarkMode()->assertScript(ANIMATIONS_DONE)->assertNoAccessibilityIssues();
+        visit($url)->on()->mobile()->assertScript(ANIMATIONS_DONE)->assertNoAccessibilityIssues();
+    }
+
+    visit('/settings/security')
+        ->withLocale('pt-BR')
+        ->type('password', 'password')
+        ->click('button[type="submit"]')
+        ->assertSee('Troca de e-mail pendente')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues()
+        ->press('Alterar senha')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues();
+});
+
+it('não tem problemas de acessibilidade na troca obrigatória de username', function (string $mode) {
+    $user = User::factory()->create(['username' => 'compre-cursos']);
+    $user->forceFill(['username_change_required_at' => now(), 'username_change_policy_item' => '1.2'])->save();
+    $this->actingAs($user);
+
+    $page = visit('/artigos')->withLocale('pt-BR');
+    $page = match ($mode) {
+        'escuro' => $page->inDarkMode(),
+        'celular' => $page->on()->mobile(),
+        default => $page,
+    };
+
+    $page->assertSee('Escolha um novo username')
+        ->type('#username', 'pedro')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues();
+})->with(['claro', 'escuro', 'celular']);

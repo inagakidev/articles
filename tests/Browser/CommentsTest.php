@@ -18,9 +18,7 @@ it('publica pelo atalho e destaca o comentário novo por um instante', function 
         ->click('#novo-comentario')
         ->type('#novo-comentario', 'Gostei muito')
         ->keys('#novo-comentario', ['Control+Enter'])
-        ->wait(0.3)
         ->assertPresent('li.comment-new')
         ->assertSee('agora')
-        ->wait(3)
         ->assertMissing('li.comment-new');
 });
