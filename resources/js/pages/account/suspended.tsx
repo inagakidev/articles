@@ -2,7 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { BookOpen, LogOut, Scale } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AuthCardHeader } from '@/layouts/auth-layout';
-import { shortDate, time } from '@/lib/dates';
+import { useDates } from '@/lib/dates';
 import { useTranslation } from '@/lib/i18n';
 import { logout } from '@/routes';
 import { content } from '@/routes/policies';
@@ -29,6 +29,7 @@ type Props = {
  */
 export default function Suspended({ penalty }: Props) {
     const { t, locale } = useTranslation();
+    const { shortDate, time } = useDates();
     const banned = penalty?.type === 'ban';
     const until = penalty?.endsAt
         ? `${shortDate(penalty.endsAt, locale)}, ${time(penalty.endsAt, locale)}`

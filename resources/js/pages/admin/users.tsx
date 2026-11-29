@@ -6,7 +6,7 @@ import EmptyState from '@/components/ui/empty-state';
 import Pagination from '@/components/ui/pagination';
 import TableRegion from '@/components/ui/table-region';
 import UserAvatar from '@/components/ui/user-avatar';
-import { shortDate } from '@/lib/dates';
+import { useDates } from '@/lib/dates';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { users as usersRoute } from '@/routes/admin';
@@ -57,6 +57,7 @@ const statusTone: Record<Status, string> = {
  */
 export default function Users({ filters, users }: Props) {
     const { t, locale } = useTranslation();
+    const { shortDate } = useDates();
     const [value, setValue] = useState(filters.q ?? '');
 
     function search(event: FormEvent) {

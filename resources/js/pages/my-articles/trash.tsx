@@ -2,7 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { ArrowLeft, RotateCcw, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import EmptyState from '@/components/ui/empty-state';
-import { shortDate } from '@/lib/dates';
+import { useDates } from '@/lib/dates';
 import { useTranslation } from '@/lib/i18n';
 import { mine } from '@/routes/articles';
 import * as trashRoutes from '@/routes/articles/trash';
@@ -26,6 +26,7 @@ export default function Trash({
     trashDays: number;
 }) {
     const { t, locale } = useTranslation();
+    const { shortDate } = useDates();
 
     const daysLeft = (iso: string) =>
         Math.max(

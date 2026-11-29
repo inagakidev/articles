@@ -6,7 +6,7 @@ import FormField from '@/components/ui/form-field';
 import { Spinner } from '@/components/ui/spinner';
 import Textarea from '@/components/ui/textarea';
 import { AuthCardHeader } from '@/layouts/auth-layout';
-import { shortDate } from '@/lib/dates';
+import { useDates } from '@/lib/dates';
 import { useTranslation } from '@/lib/i18n';
 
 /** Limites do texto, iguais aos do servidor (`AppealRequest`). */
@@ -42,6 +42,7 @@ export default function Appeal({
     submitUrl,
 }: Props) {
     const { t, locale } = useTranslation();
+    const { shortDate } = useDates();
     const [body, setBody] = useState('');
     const banned = type === 'ban';
 

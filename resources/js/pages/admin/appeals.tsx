@@ -8,7 +8,7 @@ import Pagination from '@/components/ui/pagination';
 import { Spinner } from '@/components/ui/spinner';
 import Textarea from '@/components/ui/textarea';
 import UserAvatar from '@/components/ui/user-avatar';
-import { shortDate } from '@/lib/dates';
+import { useDates } from '@/lib/dates';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { appeals as appealsRoute } from '@/routes/admin';
@@ -123,6 +123,7 @@ export default function Appeals({ filters, openCount, appeals }: Props) {
 
 function AppealCard({ appeal }: { appeal: AppealItem }) {
     const { t, locale } = useTranslation();
+    const { shortDate } = useDates();
     const [decision, setDecision] = useState<'1' | '0' | null>(null);
     const { penalty, user } = appeal;
     const titleId = `contestacao-${appeal.id}`;

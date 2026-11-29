@@ -13,7 +13,7 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import TableRegion from '@/components/ui/table-region';
 import UserAvatar from '@/components/ui/user-avatar';
-import { shortDate } from '@/lib/dates';
+import { useDates } from '@/lib/dates';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { reopen } from '@/routes/admin/penalties';
@@ -75,6 +75,7 @@ export default function AdminUser({
     policyItems,
 }: Props) {
     const { t, locale } = useTranslation();
+    const { shortDate } = useDates();
     const [open, setOpen] = useState(false);
     const penalized = user.banned || user.suspendedUntil !== null;
 
@@ -331,6 +332,7 @@ function PenaltyDialog({
     policyItems: PolicyItem[];
 }) {
     const { t, tc, locale } = useTranslation();
+    const { shortDate } = useDates();
     const [type, setType] = useState<'suspension' | 'ban'>('suspension');
     const [days, setDays] = useState(durations[1] ?? durations[0]);
     const [confirmed, setConfirmed] = useState(false);

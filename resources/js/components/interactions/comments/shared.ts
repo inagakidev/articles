@@ -1,5 +1,5 @@
 /** Tipos e regras comuns aos comentários da leitura (D88). */
-import { relative, shortDate } from '@/lib/dates';
+import type { Dates } from '@/lib/dates';
 import type { Locale } from '@/lib/i18n';
 
 export type CommentNode = {
@@ -49,7 +49,11 @@ export const COUNTER_FROM = 0.9;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** "agora", "há 5 minutos", "ontem"; depois de uma semana, "14 nov". */
-export function when(iso: string, locale: Locale): string {
+export function when(
+    iso: string,
+    locale: Locale,
+    { relative, shortDate }: Pick<Dates, 'relative' | 'shortDate'>,
+): string {
     return Date.now() - new Date(iso).getTime() < WEEK_MS
         ? relative(iso, locale)
         : shortDate(iso, locale);

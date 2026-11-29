@@ -1,4 +1,5 @@
 import type { SaveStatus } from '@/hooks/use-autosave';
+import { useDates } from '@/lib/dates';
 import { useTranslation } from '@/lib/i18n';
 export default function SaveIndicator({
     status,
@@ -8,12 +9,8 @@ export default function SaveIndicator({
     savedAt: string | null;
 }) {
     const { t, locale } = useTranslation();
-    const time = savedAt
-        ? new Intl.DateTimeFormat(locale.replace('_', '-'), {
-              hour: '2-digit',
-              minute: '2-digit',
-          }).format(new Date(savedAt))
-        : '';
+    const dates = useDates();
+    const time = savedAt ? dates.time(savedAt, locale) : '';
     const text =
         status === 'saving'
             ? t('editor.status.saving')
