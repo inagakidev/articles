@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Accounts\Actions\DeleteAccountsPastGrace;
+use App\Domain\Accounts\Actions\ExpireEmailChanges;
 use App\Domain\Moderation\Actions\EndExpiredSuspensions;
 use Illuminate\Support\Facades\Schedule;
 
@@ -20,3 +21,6 @@ Schedule::call(fn () => app(EndExpiredSuspensions::class)->handle())->everyMinut
 
 // Contas cuja carência da exclusão acabou saem de vez (RF-045)
 Schedule::call(fn () => app(DeleteAccountsPastGrace::class)->handle())->hourly();
+
+// Troca de e-mail não confirmada em 24 horas é cancelada (§2.23)
+Schedule::call(fn () => app(ExpireEmailChanges::class)->handle())->hourly();

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Domain\Accounts\Listeners\RecordLoginLockout;
 use App\Domain\Accounts\Listeners\SuppressEmailAddress;
+use App\Domain\Audit\Actions\AnonymizeRemovedAccount;
 use App\Domain\Interactions\Events\CommentPosted;
 use App\Domain\Interactions\Events\ContentLiked;
 use App\Domain\Notifications\Listeners\NotifyCommentPosted;
@@ -74,6 +75,9 @@ class AppServiceProvider extends ServiceProvider
         Comment::deleting(fn (Comment $comment) => app(CloseReportsOfRemovedContent::class)->comment($comment));
         Article::forceDeleting(fn (Article $article) => app(CloseReportsOfRemovedContent::class)->article($article));
         User::deleting(fn (User $user) => app(CloseReportsOfRemovedContent::class)->user($user));
+
+        // A auditoria deixa de identificar a conta que sai (RF-057, RF-292)
+        User::deleting(fn (User $user) => app(AnonymizeRemovedAccount::class)->handle($user));
     }
 
     /**
