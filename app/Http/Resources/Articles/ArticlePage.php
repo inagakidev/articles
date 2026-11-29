@@ -43,10 +43,7 @@ class ArticlePage
             'html' => $rendered->html,
             'toc' => $rendered->toc,
             'readingMinutes' => $rendered->readingMinutes,
-            // Conta excluída: o artigo fica, com o autor removido (RF-051)
-            'author' => $article->author === null
-                ? ['name' => __('article.removed_author'), 'username' => null, 'bio' => null, 'avatar' => null]
-                : new PublicProfileResource($article->author),
+            'author' => $this->author($article),
         ];
     }
 
@@ -61,5 +58,27 @@ class ArticlePage
             // Decorativa: alt vazio, para o leitor de tela pular (RF-087)
             'alt' => $version->cover_decorative ? '' : ($version->cover_alt ?? ''),
         ];
+    }
+
+    /**
+     * Quem escreveu, com o link para o perfil. Conta excluída: "autor
+     * removido" (RF-051). Na carência da exclusão: o nome, sem o perfil, que
+     * fica oculto (RF-040).
+     *
+     * @return array<string, mixed>|PublicProfileResource
+     */
+    private function author(Article $article): array|PublicProfileResource
+    {
+        $author = $article->author;
+
+        if ($author === null) {
+            return ['name' => __('article.removed_author'), 'username' => null, 'bio' => null, 'avatar' => null];
+        }
+
+        if ($author->isPendingDeletion()) {
+            return ['name' => $author->name, 'username' => null, 'bio' => null, 'avatar' => $author->avatar];
+        }
+
+        return new PublicProfileResource($author);
     }
 }

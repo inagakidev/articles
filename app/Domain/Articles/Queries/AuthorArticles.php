@@ -8,6 +8,7 @@ use App\Models\Article;
 use App\Models\ArticleVersion;
 use App\Models\User;
 use App\Support\Editor\ArticleRenderer;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
@@ -30,7 +31,7 @@ class AuthorArticles
         Article::query()
             ->where('user_id', $author->id)
             ->with(['versions' => fn ($query) => $query->select(self::COLUMNS)->orderBy('id')])
-            ->withCount('likes')
+            ->withCount(['likes' => fn (Builder $likes) => User::excludePendingDeletion($likes, 'article_likes.user_id')])
             ->latest('updated_at')
             ->get()
             ->each(function (Article $article) use (&$sections) {

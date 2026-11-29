@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Accounts\Actions\DeleteAccountsPastGrace;
 use App\Domain\Moderation\Actions\EndExpiredSuspensions;
 use Illuminate\Support\Facades\Schedule;
 
@@ -16,3 +17,6 @@ Schedule::command('model:prune')->daily();
 
 // Fim automático da suspensão e retomada dos prazos pausados (RF-217).
 Schedule::call(fn () => app(EndExpiredSuspensions::class)->handle())->everyMinute();
+
+// Contas cuja carência da exclusão acabou saem de vez (RF-045)
+Schedule::call(fn () => app(DeleteAccountsPastGrace::class)->handle())->hourly();

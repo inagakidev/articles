@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import {
     afterEach,
     beforeEach,
@@ -91,6 +91,7 @@ describe('configurações', () => {
                 passwordChangedAt="2026-03-02T10:00:00Z"
                 passwordRules=""
                 canManageTwoFactor={false}
+                deletion={deletion}
             />,
         );
 
@@ -127,4 +128,74 @@ describe('configurações', () => {
         ).toBeInTheDocument();
         expect(screen.getByRole('radio', { name: 'Português' })).toBeChecked();
     });
+
+    it('segurança: o pedido de exclusão diz a data, o que acontece e pede senha e confirmação', () => {
+        render(
+            <Security
+                email="lia@exemplo.dev"
+                pendingEmail={null}
+                passwordChangedAt={null}
+                passwordRules=""
+                canManageTwoFactor={false}
+                deletion={{ ...deletion, published: 3, inReview: 1 }}
+            />,
+        );
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Solicitar exclusão da conta' }),
+        );
+        const dialog = screen.getByRole('dialog', {
+            name: 'Excluir sua conta?',
+        });
+
+        expect(dialog).toHaveTextContent('excluída em 08 de dez');
+        expect(dialog).toHaveTextContent(
+            'Seus 3 artigos seguem no ar com seu nome',
+        );
+        expect(dialog).toHaveTextContent(
+            '1 versão em revisão volta a rascunho.',
+        );
+        expect(
+            within(dialog).getByRole('link', {
+                name: 'Mande para a lixeira em Meus artigos',
+            }),
+        ).toHaveAttribute('href', '/my-articles');
+        expect(
+            within(dialog).getByLabelText('Confirme sua senha'),
+        ).toBeRequired();
+        expect(
+            within(dialog).getByRole('checkbox', {
+                name: 'Entendi que, depois de 08 de dez, a conta não pode ser restaurada.',
+            }),
+        ).toBeRequired();
+    });
+
+    it('segurança: a administradora não vê o botão de excluir', () => {
+        render(
+            <Security
+                email="admin@exemplo.dev"
+                pendingEmail={null}
+                passwordChangedAt={null}
+                passwordRules=""
+                canManageTwoFactor={false}
+                deletion={{ ...deletion, allowed: false }}
+            />,
+        );
+
+        expect(
+            screen.queryByRole('button', {
+                name: 'Solicitar exclusão da conta',
+            }),
+        ).toBeNull();
+        expect(
+            screen.getByText(/A conta da administradora não pode ser excluída/),
+        ).toBeInTheDocument();
+    });
 });
+
+const deletion = {
+    allowed: true,
+    dueAt: '2026-12-08T15:00:00Z',
+    published: 0,
+    inReview: 0,
+};

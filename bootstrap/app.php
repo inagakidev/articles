@@ -3,6 +3,7 @@
 use App\Http\Controllers\NotFoundController;
 use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\EnsureAccountNotPenalized;
+use App\Http\Middleware\EnsureAccountNotPendingDeletion;
 use App\Http\Middleware\EnsurePoliciesAccepted;
 use App\Http\Middleware\EnsureUsernameIsAcceptable;
 use App\Http\Middleware\HandleAppearance;
@@ -49,6 +50,9 @@ return Application::configure(basePath: dirname(__DIR__))
             EnsurePoliciesAccepted::class,
             // Username considerado inadequado: troca antes de continuar (D91).
             EnsureUsernameIsAcceptable::class,
+            // A carência vem antes: dá para cancelar a exclusão e depois
+            // cair na penalidade, se houver (RF-048)
+            EnsureAccountNotPendingDeletion::class,
             EnsureAccountNotPenalized::class,
         ]);
     })

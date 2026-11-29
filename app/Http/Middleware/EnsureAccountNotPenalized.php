@@ -13,6 +13,8 @@ class EnsureAccountNotPenalized
         'penalty.appeal',
         // Quem está logada e penalizada também envia a contestação
         'penalty.appeal.submit',
+        // Quem está na carência decide antes sobre a exclusão (RF-048)
+        'account.deletion.*',
         'logout',
         'locale.update',
         'policies.*',

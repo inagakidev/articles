@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Notifications\ResetPassword;
 use App\Notifications\VerifyEmail;
+use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
@@ -38,6 +39,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $username_change_policy_item
  * @property Carbon|null $banned_at
  * @property Carbon|null $suspended_until
+ * @property Carbon|null $deletion_requested_at
  * @property Carbon|null $pending_email_expires_at
  * @property Carbon|null $email_verified_at
  * @property string $password
@@ -58,6 +60,8 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     /** @var array<string, mixed> */
     protected $attributes = [
         'is_admin' => false,
+        // O mesmo padrão do banco, para a conta recém-criada já ter idioma
+        'locale' => 'pt_BR',
     ];
 
     /** @var list<string> */
@@ -69,6 +73,9 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     /** Prazo para confirmar o e-mail; no dia seguinte a conta é excluída (RF-023). */
     public const VERIFICATION_DAYS = 7;
 
+    /** Carência da exclusão voluntária: dá para cancelar até lá (RF-037). */
+    public const DELETION_GRACE_DAYS = 20;
+
     public function isSuspended(): bool
     {
         return $this->suspended_until !== null && $this->suspended_until->isFuture();
@@ -77,6 +84,18 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function isBanned(): bool
     {
         return $this->banned_at !== null;
+    }
+
+    /** Pediu a exclusão e está nos 20 dias de carência (RF-037). */
+    public function isPendingDeletion(): bool
+    {
+        return $this->deletion_requested_at !== null;
+    }
+
+    /** Quando a conta sai de vez, contando do pedido (RF-045). */
+    public function deletionDueAt(): ?CarbonInterface
+    {
+        return $this->deletion_requested_at?->copy()->addDays(self::DELETION_GRACE_DAYS);
     }
 
     /** Com penalidade ativa agora: suspensa ou banida (D92). */
@@ -119,6 +138,52 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             ->where(fn ($penalized) => $penalized
                 ->whereNotNull('users.banned_at')
                 ->orWhere('users.suspended_until', '>', now())));
+    }
+
+    /**
+     * A regra de quem fica fora de vista no perfil e nos comentários: além da
+     * penalidade, a carência da exclusão (RF-039). Os artigos seguem só a
+     * penalidade (`excludePenalized`): na carência eles continuam no ar.
+     *
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    public static function excludeUnavailable(Builder $query, string $column): Builder
+    {
+        return self::excludePendingDeletion(self::excludePenalized($query, $column), $column);
+    }
+
+    /**
+     * Tira da consulta o que for de conta em carência da exclusão: as curtidas
+     * dela saem das contagens e voltam se a exclusão for cancelada (RF-041).
+     * Na suspensão as curtidas contam (RF-212), então aqui é só a carência.
+     *
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    public static function excludePendingDeletion(Builder $query, string $column): Builder
+    {
+        return $query->whereNotExists(fn ($users) => $users
+            ->select(DB::raw(1))
+            ->from('users')
+            ->whereColumn('users.id', $column)
+            ->whereNotNull('users.deletion_requested_at'));
+    }
+
+    /**
+     * Contas visíveis: sem penalidade ativa e fora da carência da exclusão,
+     * para o perfil e as denúncias de perfil (RF-039, RF-207).
+     *
+     * @param  Builder<static>  $query
+     */
+    #[Scope]
+    protected function available(Builder $query): void
+    {
+        $query->notPenalized()->whereNull('deletion_requested_at');
     }
 
     public function canContestPenalty(): bool
@@ -251,6 +316,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'username_change_required_at' => 'datetime',
             'banned_at' => 'datetime',
             'suspended_until' => 'datetime',
+            'deletion_requested_at' => 'datetime',
         ];
     }
 }

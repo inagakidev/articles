@@ -2,6 +2,8 @@ import { Form, Head, Link } from '@inertiajs/react';
 import { Clock, KeyRound } from 'lucide-react';
 import { useState } from 'react';
 import AdminTwoFactor from '@/components/account/admin-two-factor';
+import DeleteAccount from '@/components/account/delete-account';
+import type { DeletionSummary } from '@/components/account/delete-account';
 import SettingsSection from '@/components/account/settings-section';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -26,9 +28,13 @@ type Props = {
     canManageTwoFactor: boolean;
     twoFactorEnabled?: boolean;
     recoveryCodes?: string[];
+    deletion: DeletionSummary;
 };
 
-/** "Privacidade e segurança": e-mail (RF-030), senha (RF-031) e o 2FA da administradora. */
+/**
+ * "Privacidade e segurança": e-mail (RF-030), senha (RF-031), o 2FA da
+ * administradora e a exclusão da conta (RF-036).
+ */
 export default function Security(props: Props) {
     const { t } = useTranslation();
 
@@ -47,6 +53,7 @@ export default function Security(props: Props) {
                     recoveryCodes={props.recoveryCodes ?? []}
                 />
             )}
+            <DeleteAccount summary={props.deletion} />
         </>
     );
 }

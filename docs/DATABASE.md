@@ -39,6 +39,7 @@ A conta (D72). Além das colunas do Laravel e do Fortify (`name`, `email`, `emai
 | `username_change_policy_item` | string(10), nulo   | Item da Política citado na tela da troca                                           |
 | `suspended_until`             | timestamp, nulo    | Suspensa até; oculta enquanto estiver no futuro (D92)                              |
 | `banned_at`                   | timestamp, nulo    | Banida; conta retida e oculta até acabar a chance de contestar (D92)               |
+| `deletion_requested_at`       | timestamp, nulo    | Pediu a exclusão; carência de 20 dias, depois a conta sai (D100)                   |
 
 **Retenção:** conta que não confirma o e-mail em 7 dias é apagada no 8º dia (`User::prunable()`, RF-023), e username e e-mail ficam livres na hora. Nenhuma data de nascimento é guardada (RF-012).
 

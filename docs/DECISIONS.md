@@ -972,3 +972,17 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Testes contra o build:** os testes ignoram o `public/hot`, então rodam contra `public/build`, como no CI, mesmo com o `npm run dev` ligado.
     - As datas de calendário (`formatDate`, `formatShortDate`) continuam em UTC, sem depender de fuso.
 - **Alternativas descartadas:** UTC no primeiro instante (hora errada no HTML para quase todo o público); mostrar datas só depois de o React assumir (texto vazio no HTML do servidor); `suppressHydrationWarning` (esconde o aviso, mas deixa a hora do servidor na tela).
+
+### D100 — Exclusão voluntária da conta
+
+- **Status:** Aprovada (29/11/2026).
+- **Contexto:** a fatia 22 entrega a exclusão da própria conta (RF-036 a RF-065, RF-277 a RF-284), com 20 dias de carência, cancelamento ao entrar e a exclusão definitiva.
+- **Decisão:**
+    - **Pedido** em Configurações › Privacidade e segurança, com senha e "Entendi…". O diálogo mostra a data em que a conta sai, quantos artigos seguem no ar e quantas versões em revisão voltam a rascunho (RF-062), e leva à lixeira. A conta sai da sessão e cai em "Pedido de exclusão recebido". A administradora não pede a exclusão por aqui: é a única conta do painel. Com penalidade ativa, o pedido é recusado (RF-050).
+    - **Carência:** `users.deletion_requested_at`. A regra da D92 ganha duas variações: `excludeUnavailable` (penalizada **ou** em carência) para perfil, comentários e denúncias de perfil; `excludePendingDeletion` para as contagens de curtidas, que caem na carência e voltam no cancelamento (RF-041) — na suspensão elas contam (RF-212). Os artigos seguem a regra da penalidade só: na carência ficam no ar com o nome, sem link para o perfil (RF-040).
+    - **Entrar na carência** leva a "Cancelar exclusão" e nada mais (middleware próprio, antes do de penalidade, para dar para cancelar e cair na suspensão se houver, RF-048). Entrar não reinicia o prazo.
+    - **Exclusão definitiva** pela rotina de hora em hora: publicados ficam só com a versão em vigor e sem autor ("autor removido", sem edição); o resto dos artigos sai com as imagens; comentários (com respostas), curtidas e favoritos saem pela ação comum `RemoveUserInteractions`, a mesma do banimento; as denúncias feitas pela conta saem, as contra o perfil e os comentários são encerradas e as contra artigos que ficam continuam abertas (os artigos perdem o autor antes de a conta sair, então o encerramento não os alcança). Conta banida na carência segue a regra do banimento.
+    - **E-mails** de pedido, cancelamento e conclusão, no layout e no mailer de sempre, sem decisão de provedor (P8-01).
+    - **Telas sem mascote**, como pede o DESIGN §5.3 para exclusão de conta (as pranchas mostram um; vale a regra do DESIGN).
+- **Fica para a fatia 23:** apagar os registros administrativos anonimizados depois de 12 meses (RF-059, RF-060). O log de auditoria é só de inclusão e guarda rótulos com o username; anonimizá-los na exclusão definitiva (RF-058) também fica para lá.
+- **Alternativas descartadas:** excluir pelo `model:prune` (apaga direto no banco, sem os eventos que encerram denúncias e apagam imagens); deixar a administradora se excluir (o site ficaria sem moderação).
