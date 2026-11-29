@@ -1502,5 +1502,17 @@
     "mail.data_request.confirm.not_you": "Se não foi você, ignore este e-mail: nada acontece sem a confirmação.",
     "mail.data_request.answered.subject": "Resposta ao pedido :protocol",
     "mail.data_request.answered.greeting": "Olá, :name",
-    "mail.data_request.answered.intro": "Esta é a resposta ao seu pedido sobre seus dados pessoais (:protocol):"
+    "mail.data_request.answered.intro": "Esta é a resposta ao seu pedido sobre seus dados pessoais (:protocol):",
+    "errors.code": "Erro :status",
+    "errors.home": "Ir para o início",
+    "errors.retry": "Tentar de novo",
+    "errors.403.title": "Esta página não é para você",
+    "errors.403.text": "Você não tem permissão para ver isto. Se acha que deveria ter, entre com a conta certa.",
+    "errors.429.title": "Calma, foram muitos pedidos",
+    "errors.429.text": "Recebemos pedidos demais em pouco tempo. Espere um minuto e tente de novo.",
+    "errors.500.title": "Algo deu errado do nosso lado",
+    "errors.500.text": "O erro já foi registrado e vamos olhar. Tente de novo daqui a pouco.",
+    "errors.503.title": "Voltamos já",
+    "errors.503.text": "O he4rt ink está em manutenção por alguns minutos. Nada do que você escreveu se perde.",
+    "errors.419": "A página ficou aberta por muito tempo. Tente de novo."
 }

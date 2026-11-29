@@ -1502,5 +1502,17 @@
     "mail.data_request.confirm.not_you": "If it wasn't you, ignore this email: nothing happens without the confirmation.",
     "mail.data_request.answered.subject": "Answer to request :protocol",
     "mail.data_request.answered.greeting": "Hi, :name",
-    "mail.data_request.answered.intro": "This is the answer to your request about your personal data (:protocol):"
+    "mail.data_request.answered.intro": "This is the answer to your request about your personal data (:protocol):",
+    "errors.code": "Error :status",
+    "errors.home": "Go to the home page",
+    "errors.retry": "Try again",
+    "errors.403.title": "This page isn't for you",
+    "errors.403.text": "You don't have permission to see this. If you think you should, sign in with the right account.",
+    "errors.429.title": "Easy, that was a lot of requests",
+    "errors.429.text": "We got too many requests in a short time. Wait a minute and try again.",
+    "errors.500.title": "Something went wrong on our side",
+    "errors.500.text": "The error was logged and we'll look into it. Try again in a moment.",
+    "errors.503.title": "Back soon",
+    "errors.503.text": "he4rt ink is under maintenance for a few minutes. Nothing you wrote is lost.",
+    "errors.419": "The page was open for too long. Try again."
 }

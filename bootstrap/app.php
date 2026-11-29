@@ -15,6 +15,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -65,10 +66,33 @@ return Application::configure(basePath: dirname(__DIR__))
         // a página do site; JSON e imagens continuam com a resposta curta. O
         // endereço que não casa com rota nenhuma cai no fallback de web.php.
         $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
-            if ($response->getStatusCode() !== 404 || $request->expectsJson() || $request->is('media/*')) {
+            $status = $response->getStatusCode();
+
+            if ($request->expectsJson() || $request->is('media/*')) {
                 return $response;
             }
 
-            return app(NotFoundController::class)($request);
+            if ($status === 404) {
+                return app(NotFoundController::class)($request);
+            }
+
+            // Sessão expirada (formulário aberto por muito tempo): volta para
+            // a página com um aviso, sem perder o lugar (D103)
+            if ($status === 419) {
+                Inertia::flash('toast', ['type' => 'error', 'message' => __('errors.419')]);
+
+                return back();
+            }
+
+            // Sem permissão, pedidos demais e erro no servidor viram a página
+            // do site. Em desenvolvimento, o erro 500 continua com os detalhes
+            // do Laravel; com APP_DEBUG desligado, nunca aparecem (D103).
+            if (in_array($status, [403, 429], true) || ($status === 500 && ! config('app.debug'))) {
+                return Inertia::render('errors/error', ['status' => $status])
+                    ->toResponse($request)
+                    ->setStatusCode($status);
+            }
+
+            return $response;
         });
     })->create();
