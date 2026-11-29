@@ -14,6 +14,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PenaltyRequest;
 use App\Models\Penalty;
 use App\Models\User;
+use App\Support\Like;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -34,7 +35,7 @@ class UserPenaltyController extends Controller
     {
         $search = trim((string) $request->query('q')) ?: null;
         // %, _ e \ digitados valem como texto, não como curinga
-        $like = $search === null ? null : '%'.addcslashes(ltrim($search, '@'), '%_\\').'%';
+        $like = $search === null ? null : Like::contains(ltrim($search, '@'));
 
         $users = User::query()
             ->when($like, fn (Builder $query, string $like) => $query->where(fn (Builder $match) => $match

@@ -5,6 +5,7 @@ namespace App\Domain\Search\Queries;
 use App\Domain\Articles\Queries\PublicArticles;
 use App\Domain\Taxonomy\Rules\TagName;
 use App\Models\Article;
+use App\Support\Like;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -82,7 +83,7 @@ class ArticleSearch
         }
 
         if ($criteria->author !== null) {
-            $author = self::escapeLike(ltrim($criteria->author, '@'));
+            $author = Like::escape(ltrim($criteria->author, '@'));
             $query->whereHas('author', fn (Builder $user) => $user
                 ->where('name', 'like', "%{$author}%")
                 ->orWhere('username', 'like', "{$author}%"));
@@ -141,14 +142,14 @@ class ArticleSearch
     /** @param  Builder<Article>  $query */
     private function matchLong(Builder $query, string $term): void
     {
-        $like = self::escapeLike($term);
+        $like = Like::escape($term);
 
         $query
             // Prefixo: "fila" acha "filas"
             ->whereHas('currentVersion', fn (Builder $version) => $version->whereFullText(['title', 'content_text'], $term.'*', ['mode' => 'boolean']))
             ->orWhereHas('author', fn (Builder $user) => $user->where('name', 'like', "%{$like}%")->orWhere('username', 'like', "{$like}%"))
             ->orWhereHas('currentVersion.category', fn (Builder $category) => $category->where('name_pt_br', 'like', "%{$like}%")->orWhere('name_en', 'like', "%{$like}%"))
-            ->orWhereHas('currentVersion.tags', fn (Builder $tags) => $tags->where('name', 'like', self::escapeLike(TagName::normalize($term)).'%'));
+            ->orWhereHas('currentVersion.tags', fn (Builder $tags) => $tags->where('name', 'like', Like::escape(TagName::normalize($term)).'%'));
     }
 
     /** @param  Builder<Article>  $query */
@@ -161,10 +162,5 @@ class ArticleSearch
             ->whereHas('currentVersion', fn (Builder $version) => $version->where('title', 'regexp', $word))
             ->orWhereHas('currentVersion.category', fn (Builder $category) => $category->where('name_pt_br', 'regexp', $word)->orWhere('name_en', 'regexp', $word))
             ->orWhereHas('currentVersion.tags', fn (Builder $tags) => $tags->where('name', TagName::normalize($term)));
-    }
-
-    private static function escapeLike(string $value): string
-    {
-        return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value);
     }
 }
