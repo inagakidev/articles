@@ -56,7 +56,7 @@ export default function Review({
     queue: position,
     lateHours,
 }: Props) {
-    const { t, locale } = useTranslation();
+    const { t, tc, locale } = useTranslation();
     const [decision, setDecision] = useState<'approve' | 'reject' | null>(null);
     const author = article.author;
     useQueueKeys(
@@ -117,8 +117,14 @@ export default function Review({
                                           )
                                         : '—',
                                     minutes: article.readingMinutes,
-                                    words: version.words.toLocaleString(
-                                        locale.replace('_', '-'),
+                                    words: tc(
+                                        'admin.review.words',
+                                        version.words,
+                                        {
+                                            count: version.words.toLocaleString(
+                                                locale.replace('_', '-'),
+                                            ),
+                                        },
                                     ),
                                 })}
                             </span>
@@ -229,10 +235,14 @@ export default function Review({
                             >
                                 {version.images === 0
                                     ? t('admin.review.checks.no_images')
-                                    : t('admin.review.checks.alt', {
-                                          done: version.imagesWithAlt,
-                                          total: version.images,
-                                      })}
+                                    : tc(
+                                          'admin.review.checks.alt',
+                                          version.images,
+                                          {
+                                              done: version.imagesWithAlt,
+                                              total: version.images,
+                                          },
+                                      )}
                             </CheckItem>
                             <li className="flex items-center gap-2">
                                 <Link2

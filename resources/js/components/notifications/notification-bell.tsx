@@ -28,7 +28,7 @@ export default function NotificationBell({
 }: {
     className?: string;
 }) {
-    const { t } = useTranslation();
+    const { t, tc } = useTranslation();
     const shared = usePage().props.notifications;
 
     if (!shared) {
@@ -39,9 +39,7 @@ export default function NotificationBell({
     const label =
         unread === 0
             ? t('notifications.title')
-            : unread === 1
-              ? t('notifications.bell_one')
-              : t('notifications.bell', { count: unread });
+            : tc('notifications.bell', unread);
 
     return (
         // Não modal: o resto da página não fica escondido com foco dentro

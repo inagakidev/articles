@@ -23,7 +23,7 @@ type Props = {
 
 /** "Categorias e tags" (prancha "Admin · Categorias e tags", RF-124 a RF-129). */
 export default function Taxonomy({ categories, colors, tags, search }: Props) {
-    const { t, locale } = useTranslation();
+    const { t, tc, locale } = useTranslation();
     const [editing, setEditing] = useState<AdminCategory | 'new' | null>(null);
     const [deleting, setDeleting] = useState<AdminCategory | null>(null);
     const name = (category: AdminCategory) =>
@@ -94,16 +94,10 @@ export default function Taxonomy({ categories, colors, tags, search }: Props) {
                                         </Pill>
                                     </th>
                                     <td className="px-3 py-3 text-text-secondary">
-                                        {category.articles === 1
-                                            ? t(
-                                                  'admin.taxonomy.category.articles_one',
-                                              )
-                                            : t(
-                                                  'admin.taxonomy.category.articles',
-                                                  {
-                                                      count: category.articles,
-                                                  },
-                                              )}
+                                        {tc(
+                                            'admin.taxonomy.category.articles',
+                                            category.articles,
+                                        )}
                                     </td>
                                     <td className="py-3 pl-3">
                                         <div className="flex justify-end gap-1">

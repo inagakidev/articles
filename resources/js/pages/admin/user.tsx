@@ -330,7 +330,7 @@ function PenaltyDialog({
     appealDays: number;
     policyItems: PolicyItem[];
 }) {
-    const { t, locale } = useTranslation();
+    const { t, tc, locale } = useTranslation();
     const [type, setType] = useState<'suspension' | 'ban'>('suspension');
     const [days, setDays] = useState(durations[1] ?? durations[0]);
     const [confirmed, setConfirmed] = useState(false);
@@ -433,8 +433,14 @@ function PenaltyDialog({
                                             {t('penalties.impact.ban_title')}
                                         </strong>{' '}
                                         {t('penalties.impact.ban_text', {
-                                            articles: stats.published,
-                                            comments: stats.comments,
+                                            articles: tc(
+                                                'penalties.impact.articles',
+                                                stats.published,
+                                            ),
+                                            comments: tc(
+                                                'penalties.impact.comments',
+                                                stats.comments,
+                                            ),
                                             days: appealDays,
                                         })}
                                     </p>

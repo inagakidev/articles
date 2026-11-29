@@ -23,7 +23,7 @@ export default function ReportAnalysis({
     durations: number[];
     backHref: string;
 }) {
-    const { t, locale } = useTranslation();
+    const { t, tc, locale } = useTranslation();
     const [outcome, setOutcome] = useState<Outcome | null>(null);
     const [penalize, setPenalize] = useState(false);
     const item = selected.item;
@@ -42,9 +42,7 @@ export default function ReportAnalysis({
                     {t(`reports.admin.analysis.${selected.target}`)}
                 </h2>
                 <span className="text-meta text-text-secondary">
-                    {selected.count === 1
-                        ? t('reports.admin.count_one')
-                        : t('reports.admin.count', { count: selected.count })}
+                    {tc('reports.admin.count', selected.count)}
                 </span>
             </div>
 
@@ -251,11 +249,10 @@ export default function ReportAnalysis({
                             {outcome === 'delete_comment' &&
                                 (item?.replies ?? 0) > 0 && (
                                     <p className="rounded-xl bg-warning-bg px-3.5 py-3 text-meta text-warning-on-bg">
-                                        {item?.replies === 1
-                                            ? t('reports.admin.replies_one')
-                                            : t('reports.admin.replies', {
-                                                  count: item?.replies ?? 0,
-                                              })}
+                                        {tc(
+                                            'reports.admin.replies',
+                                            item?.replies ?? 0,
+                                        )}
                                     </p>
                                 )}
 

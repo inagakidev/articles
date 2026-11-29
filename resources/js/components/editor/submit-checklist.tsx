@@ -16,7 +16,7 @@ export type ChecklistItem = {
  * havendo imagens, o texto alternativo de todas (RF-087).
  */
 export default function SubmitChecklist({ items }: { items: ChecklistItem[] }) {
-    const { t } = useTranslation();
+    const { t, tc } = useTranslation();
     const missing = items.filter((item) => !item.done).length;
 
     return (
@@ -31,9 +31,7 @@ export default function SubmitChecklist({ items }: { items: ChecklistItem[] }) {
                 >
                     {missing === 0
                         ? t('editor.checklist.ready')
-                        : missing === 1
-                          ? t('editor.checklist.missing_one')
-                          : t('editor.checklist.missing', { count: missing })}
+                        : tc('editor.checklist.missing', missing)}
                 </h2>
                 <p className="text-caption text-text-secondary">
                     {t('editor.checklist.optional')}

@@ -39,6 +39,27 @@ export function translate(
     );
 }
 
+/**
+ * Texto com quantidade: usa a chave terminada em `_one` quando a quantidade
+ * é 1 ("1 curtida") e a chave base nos outros casos ("0 curtidas",
+ * "2 curtidas"). A quantidade entra como `:count`, além das substituições
+ * dadas.
+ */
+export function translateCount(
+    locale: Locale,
+    key: TranslationKey,
+    count: number,
+    replacements: Replacements = {},
+): string {
+    const one = `${key}_one`;
+    const chosen =
+        Math.abs(count) === 1 && one in messages.pt_BR
+            ? (one as TranslationKey)
+            : key;
+
+    return translate(locale, chosen, { count, ...replacements });
+}
+
 export function useTranslation() {
     const { locale } = usePage().props;
 
@@ -46,5 +67,7 @@ export function useTranslation() {
         locale: locale,
         t: (key: TranslationKey, replacements?: Replacements) =>
             translate(locale, key, replacements),
+        tc: (key: TranslationKey, count: number, replacements?: Replacements) =>
+            translateCount(locale, key, count, replacements),
     };
 }

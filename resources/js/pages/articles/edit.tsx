@@ -64,7 +64,7 @@ type Props = {
  * salvo sozinho (RF-071). O envio para revisão entra na fatia 10.
  */
 export default function Edit(props: Props) {
-    const { t } = useTranslation();
+    const { t, tc } = useTranslation();
     const { draft, limits } = props;
     const isNew = props.articleId === null;
     const neverSaved =
@@ -173,11 +173,7 @@ export default function Edit(props: Props) {
      */
     async function submit() {
         if (missing.length > 0) {
-            toast.error(
-                missing.length === 1
-                    ? t('editor.checklist.missing_one')
-                    : t('editor.checklist.missing', { count: missing.length }),
-            );
+            toast.error(tc('editor.checklist.missing', missing.length));
             missing[0].fix?.();
             setDetailsOpen(window.matchMedia('(max-width: 1023px)').matches);
 

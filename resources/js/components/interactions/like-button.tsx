@@ -61,7 +61,7 @@ export default function LikeButton({
     size?: 'sm' | 'md';
     className?: string;
 }) {
-    const { t } = useTranslation();
+    const { tc } = useTranslation();
     const [state, setState] = useState({ count, liked });
     const [bursts, setBursts] = useState<number[]>([]);
     const [prompt, setPrompt] = useState(false);
@@ -75,10 +75,7 @@ export default function LikeButton({
             : 'min-h-10 w-10 flex-col gap-1.5 rounded-full py-2 text-xs leading-3 [&_svg]:size-5';
     const interactive =
         'action-press inline-flex items-center justify-center font-bold outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:bg-surface-selected';
-    const buttonLabel = t(
-        state.count === 1 ? 'likes.button_one' : 'likes.button',
-        { label, count: state.count },
-    );
+    const buttonLabel = tc('likes.button', state.count, { label });
     const countText = <ActionCount value={state.count} />;
 
     if (guest) {
@@ -129,9 +126,7 @@ export default function LikeButton({
                 />
                 {countText}
                 <span className="sr-only">
-                    {t(state.count === 1 ? 'likes.count_one' : 'likes.count', {
-                        count: state.count,
-                    })}
+                    {tc('likes.count', state.count)}
                 </span>
             </span>
         );

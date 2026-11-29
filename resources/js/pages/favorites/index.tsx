@@ -48,7 +48,7 @@ const ripples = [210, 270, 330];
  * como indisponível até sair da lista; remover tem "Desfazer".
  */
 export default function Favorites({ sort, favorites }: Props) {
-    const { t } = useTranslation();
+    const { t, tc } = useTranslation();
 
     function remove(saved: SavedArticle) {
         router.delete(favoriteRoutes.destroy(saved.articleId).url, {
@@ -174,11 +174,7 @@ export default function Favorites({ sort, favorites }: Props) {
                             role="status"
                             className="text-center text-meta text-text-secondary"
                         >
-                            {favorites.total === 1
-                                ? t('favorites.status_one')
-                                : t('favorites.status', {
-                                      count: favorites.total,
-                                  })}
+                            {tc('favorites.status', favorites.total)}
                         </p>
                         <Pagination
                             current={favorites.currentPage}

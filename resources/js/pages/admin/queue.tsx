@@ -52,7 +52,7 @@ function queueUrl(filters: Props['filters'], page = 1): string {
  * esperam há mais tempo primeiro, com o atraso depois de 6 horas.
  */
 export default function Queue({ versions, filters, lateHours }: Props) {
-    const { t, locale } = useTranslation();
+    const { t, tc, locale } = useTranslation();
     const [q, setQ] = useState(filters.q ?? '');
 
     function go(next: Partial<Props['filters']>) {
@@ -191,8 +191,7 @@ export default function Queue({ versions, filters, lateHours }: Props) {
                         role="status"
                         className="text-center text-meta text-text-secondary"
                     >
-                        {t('admin.queue.status', {
-                            count: versions.total,
+                        {tc('admin.queue.status', versions.total, {
                             first: versions.from ?? 0,
                             last: versions.to ?? 0,
                         })}
