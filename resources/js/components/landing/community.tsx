@@ -113,7 +113,7 @@ export default function Community({
 }
 
 function Authors({ authors }: { authors: CommunityAuthors }) {
-    const { t } = useTranslation();
+    const { tc } = useTranslation();
     const faces = authors.people.slice(0, FACES);
     const more = authors.count - faces.length;
 
@@ -135,9 +135,7 @@ function Authors({ authors }: { authors: CommunityAuthors }) {
                 )}
             </div>
             <span className="text-meta font-bold text-text-secondary">
-                {authors.count === 1
-                    ? t('landing.community.authors_one')
-                    : t('landing.community.authors', { count: authors.count })}
+                {tc('landing.community.authors', authors.count)}
             </span>
         </div>
     );

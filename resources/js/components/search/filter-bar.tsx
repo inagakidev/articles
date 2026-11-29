@@ -80,7 +80,7 @@ export function useFilterBar({
     filterCount: number;
     total: number;
 }) {
-    const { t } = useTranslation();
+    const { t, tc } = useTranslation();
     const [panelOpen, setPanelOpen] = useState(false);
     const [sheetOpen, setSheetOpen] = useState(false);
     const apply = (changes: Partial<SearchQuery>) =>
@@ -113,9 +113,7 @@ export function useFilterBar({
                     {t('search.filters.clear')}
                 </Button>
                 <Button type="button" size="md" onClick={onDone}>
-                    {total === 1
-                        ? t('search.filters.see_one')
-                        : t('search.filters.see', { count: total })}
+                    {tc('search.filters.see', total)}
                 </Button>
             </div>
         </>

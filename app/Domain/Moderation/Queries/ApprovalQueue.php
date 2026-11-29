@@ -4,6 +4,7 @@ namespace App\Domain\Moderation\Queries;
 
 use App\Domain\Articles\Enums\VersionStatus;
 use App\Models\ArticleVersion;
+use App\Support\Like;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -30,7 +31,7 @@ class ApprovalQueue
             ->when($type === 'new', fn (Builder $query) => $query->whereHas('article', fn (Builder $article) => $article->whereNull('current_version_id')))
             ->when($type === 'edit', fn (Builder $query) => $query->whereHas('article', fn (Builder $article) => $article->whereNotNull('current_version_id')))
             ->when($search, function (Builder $query, string $search) {
-                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search).'%';
+                $like = Like::contains($search);
                 $query->where(fn (Builder $match) => $match
                     ->where('title', 'like', $like)
                     ->orWhereHas('article.author', fn (Builder $author) => $author->where('name', 'like', $like)->orWhere('username', 'like', $like)));

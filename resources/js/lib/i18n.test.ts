@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 import en from '../../../lang/en.json';
 import ptBR from '../../../lang/pt_BR.json';
-import { translate } from '@/lib/i18n';
+import { translate, translateCount } from '@/lib/i18n';
 
 const placeholders = (text: string) =>
     [...text.matchAll(/:(\w+)/g)].map(([, name]) => name).sort();
@@ -30,5 +30,19 @@ describe('traduções', () => {
                 next: 'escuro',
             }),
         ).toBe('Tema: claro. Mudar para escuro');
+    });
+
+    it('com quantidade, usa o singular só quando é 1', () => {
+        expect(translateCount('pt_BR', 'likes.count', 1)).toBe('1 curtida');
+        expect(translateCount('pt_BR', 'likes.count', 0)).toBe('0 curtidas');
+        expect(translateCount('en', 'likes.count', 2)).toBe('2 likes');
+    });
+
+    it('todo singular tem a chave base ao lado', () => {
+        const keys = Object.keys(ptBR);
+
+        for (const key of keys.filter((key) => key.endsWith('_one'))) {
+            expect(keys).toContain(key.slice(0, -'_one'.length));
+        }
     });
 });

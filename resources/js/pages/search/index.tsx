@@ -51,7 +51,7 @@ export default function SearchPage({
     options,
     category,
 }: Props) {
-    const { t } = useTranslation();
+    const { t, tc } = useTranslation();
     const bar = useFilterBar({
         page: 'search',
         query,
@@ -88,7 +88,7 @@ export default function SearchPage({
                         />
                         <div className="min-w-70 flex-1">
                             <h1 className="font-display text-[1.875rem]/[2.375rem] font-extrabold tracking-[-0.02em]">
-                                {heading(query.q, results.total, t)}
+                                {heading(query.q, results.total, tc)}
                             </h1>
                             <p className="mt-1.5 text-label text-text-secondary">
                                 {t('search.scope')}
@@ -148,17 +148,13 @@ export default function SearchPage({
 function heading(
     q: string,
     total: number,
-    t: ReturnType<typeof useTranslation>['t'],
+    tc: ReturnType<typeof useTranslation>['tc'],
 ): string {
     if (!q) {
-        return total === 1
-            ? t('search.count_one')
-            : t('search.count', { count: total });
+        return tc('search.count', total);
     }
 
-    return total === 1
-        ? t('search.results_for_one', { q })
-        : t('search.results_for', { count: total, q });
+    return tc('search.results_for', total, { q });
 }
 
 /** Termos com menos de 3 letras só acham título, categoria e tag (D85). */

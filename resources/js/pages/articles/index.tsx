@@ -89,7 +89,7 @@ export default function ArticlesIndex({
     options,
     articles,
 }: Props) {
-    const { t } = useTranslation();
+    const { t, tc } = useTranslation();
     const category = query.categoria;
     const active = categories.find((item) => item.slug === category) ?? null;
     const bar = useFilterBar({
@@ -181,13 +181,10 @@ export default function ArticlesIndex({
                             role="status"
                             className="-mb-2 text-center text-meta text-text-secondary"
                         >
-                            {articles.total === 1
-                                ? t('listing.showing_one')
-                                : t('listing.showing', {
-                                      first: articles.from ?? 0,
-                                      last: articles.to ?? 0,
-                                      count: articles.total,
-                                  })}
+                            {tc('listing.showing', articles.total, {
+                                first: articles.from ?? 0,
+                                last: articles.to ?? 0,
+                            })}
                         </p>
                         <Pagination
                             current={articles.currentPage}

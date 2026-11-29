@@ -57,7 +57,7 @@ function query(filters: Filters, page = 1): Record<string, string | number> {
  * com quem fez, o item e a justificativa. Só consulta e exporta.
  */
 export default function Audit({ records, filters, actions, periods }: Props) {
-    const { t, locale } = useTranslation();
+    const { t, tc, locale } = useTranslation();
     const [q, setQ] = useState(filters.q ?? '');
 
     function go(next: Partial<Filters>) {
@@ -229,13 +229,10 @@ export default function Audit({ records, filters, actions, periods }: Props) {
                         role="status"
                         className="text-center text-meta text-text-secondary"
                     >
-                        {records.total === 1
-                            ? t('audit.status_one')
-                            : t('audit.status', {
-                                  first: records.from ?? 0,
-                                  last: records.to ?? 0,
-                                  count: records.total,
-                              })}
+                        {tc('audit.status', records.total, {
+                            first: records.from ?? 0,
+                            last: records.to ?? 0,
+                        })}
                     </p>
                     <Pagination
                         current={records.currentPage}

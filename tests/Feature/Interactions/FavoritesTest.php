@@ -75,8 +75,8 @@ test('só conta confirmada favorita, e só artigo no ar (RF-159)', function () {
 test('a lista é só de quem salvou, nas duas ordens (RF-160)', function () {
     $old = tap(Article::factory()->published()->create(), fn (Article $a) => $a->forceFill(['first_published_at' => now()->subMonth()])->save());
     $new = tap(Article::factory()->published()->create(), fn (Article $a) => $a->forceFill(['first_published_at' => now()->subDay()])->save());
-    Favorite::query()->create(['article_id' => $new->id, 'user_id' => $this->user->id, 'created_at' => now()->subHour()]);
-    Favorite::query()->create(['article_id' => $old->id, 'user_id' => $this->user->id, 'created_at' => now()]);
+    Favorite::query()->forceCreate(['article_id' => $new->id, 'user_id' => $this->user->id, 'created_at' => now()->subHour()]);
+    Favorite::query()->forceCreate(['article_id' => $old->id, 'user_id' => $this->user->id, 'created_at' => now()]);
     Favorite::query()->create(['article_id' => $old->id, 'user_id' => User::factory()->create()->id]);
 
     $this->actingAs($this->user)->get(route('favorites.index'))

@@ -74,6 +74,37 @@ describe('moderação no painel', () => {
                 name: 'Revisar edição de Filas no Laravel',
             }),
         ).toHaveAttribute('href', '/admin/versions/7');
+        // Uma versão só: singular
+        expect(
+            screen.getByText('1 versão aguardando · 1–1'),
+        ).toBeInTheDocument();
+    });
+
+    it('a revisão usa o singular com uma imagem e uma palavra', () => {
+        render(
+            <Review
+                version={{
+                    id: 7,
+                    submittedAt: new Date().toISOString(),
+                    late: false,
+                    edit: false,
+                    liveUrl: null,
+                    words: 1,
+                    images: 1,
+                    imagesWithAlt: 0,
+                    links: 0,
+                }}
+                article={article}
+                policyItems={[{ id: '4.2', title: 'Fontes e atribuição' }]}
+                queue={{ count: 1, previous: null, next: null }}
+                lateHours={6}
+            />,
+        );
+
+        expect(
+            screen.getByText('Texto alternativo em 0 de 1 imagem'),
+        ).toBeInTheDocument();
+        expect(screen.getByText(/· 1 palavra$/)).toBeInTheDocument();
     });
 
     it('a revisão pede item e justificativa só para rejeitar', () => {

@@ -27,7 +27,7 @@ export default function FavoriteButton({
     /** Sem conta: o clique abre o convite para entrar. */
     guest?: boolean;
 }) {
-    const { t } = useTranslation();
+    const { t, tc } = useTranslation();
     const [state, setState] = useState({ count, favorited });
     const [prompt, setPrompt] = useState(false);
 
@@ -38,10 +38,7 @@ export default function FavoriteButton({
     const interactive =
         'action-press outline-none hover:bg-surface-hover active:bg-surface-selected focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
     const label = t('favorites.save');
-    const buttonLabel = t(
-        state.count === 1 ? 'favorites.button_one' : 'favorites.button',
-        { label, count: state.count },
-    );
+    const buttonLabel = tc('favorites.button', state.count, { label });
     const countText = <ActionCount value={state.count} />;
 
     if (guest) {
@@ -78,12 +75,7 @@ export default function FavoriteButton({
                 <Bookmark aria-hidden="true" className="size-5" />
                 {countText}
                 <span className="sr-only">
-                    {t(
-                        state.count === 1
-                            ? 'favorites.count_one'
-                            : 'favorites.count',
-                        { count: state.count },
-                    )}
+                    {tc('favorites.count', state.count)}
                 </span>
             </span>
         );

@@ -4,6 +4,7 @@ namespace App\Domain\Audit\Queries;
 
 use App\Domain\Audit\Enums\AuditAction;
 use App\Models\AuditLog;
+use App\Support\Like;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\LazyCollection;
@@ -44,7 +45,7 @@ class AuditTrail
             ->when($action, fn (Builder $query, AuditAction $action) => $query->where('action', $action))
             ->when($days, fn (Builder $query, int $days) => $query->where('created_at', '>=', now()->subDays($days)))
             ->when($search, function (Builder $query, string $search) {
-                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search).'%';
+                $like = Like::contains($search);
                 $query->where(fn (Builder $match) => $match
                     ->where('subject_label', 'like', $like)
                     ->orWhere('reason', 'like', $like)

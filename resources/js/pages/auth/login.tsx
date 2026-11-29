@@ -128,11 +128,9 @@ function LockedAlert({
     announced: number;
     seconds: number;
 }) {
-    const { t } = useTranslation();
+    const { t, tc } = useTranslation();
     const message = (value: number) =>
-        value === 1
-            ? t('account.login.locked.body_one')
-            : t('account.login.locked.body', { seconds: value });
+        tc('account.login.locked.body', value, { seconds: value });
 
     return (
         <Alert variant="danger">

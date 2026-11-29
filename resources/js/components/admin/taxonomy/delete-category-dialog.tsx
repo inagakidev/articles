@@ -26,7 +26,7 @@ export default function DeleteCategoryDialog({
     others: AdminCategory[];
     onOpenChange: (open: boolean) => void;
 }) {
-    const { t, locale } = useTranslation();
+    const { t, tc, locale } = useTranslation();
     const count = category?.articles ?? 0;
     const name = (option: AdminCategory) =>
         locale === 'en' ? option.nameEn : option.namePtBr;
@@ -44,13 +44,10 @@ export default function DeleteCategoryDialog({
                         <DialogDescription className="text-meta text-text-secondary">
                             {count === 0
                                 ? t('admin.taxonomy.category.delete_empty')
-                                : count === 1
-                                  ? t(
-                                        'admin.taxonomy.category.delete_in_use_one',
-                                    )
-                                  : t('admin.taxonomy.category.delete_in_use', {
-                                        count,
-                                    })}
+                                : tc(
+                                      'admin.taxonomy.category.delete_in_use',
+                                      count,
+                                  )}
                         </DialogDescription>
                         <Form
                             {...destroy.form(category.id)}
@@ -109,14 +106,10 @@ export default function DeleteCategoryDialog({
                                                 ? t(
                                                       'admin.taxonomy.category.delete_submit',
                                                   )
-                                                : count === 1
-                                                  ? t(
-                                                        'admin.taxonomy.category.delete_submit_transfer_one',
-                                                    )
-                                                  : t(
-                                                        'admin.taxonomy.category.delete_submit_transfer',
-                                                        { count },
-                                                    )}
+                                                : tc(
+                                                      'admin.taxonomy.category.delete_submit_transfer',
+                                                      count,
+                                                  )}
                                         </Button>
                                     </div>
                                 </>

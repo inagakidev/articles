@@ -57,7 +57,7 @@ export default function ProfileShow({
 }: Props) {
     const articleCount = articles.total;
     const { auth } = usePage().props;
-    const { t, locale } = useTranslation();
+    const { t, tc, locale } = useTranslation();
     const own = auth.user?.username === profile.username;
     const since = new Intl.DateTimeFormat(locale.replace('_', '-'), {
         month: 'short',
@@ -99,11 +99,7 @@ export default function ProfileShow({
                                         aria-hidden="true"
                                         className="size-4"
                                     />
-                                    {articleCount === 1
-                                        ? t('profile.articles_count_one')
-                                        : t('profile.articles_count', {
-                                              count: articleCount,
-                                          })}
+                                    {tc('profile.articles_count', articleCount)}
                                 </span>
                                 <span className="inline-flex items-center gap-1.5">
                                     <CalendarDays

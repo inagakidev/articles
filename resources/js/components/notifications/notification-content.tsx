@@ -66,7 +66,7 @@ export function NotificationIcon({
  * o resto em seguida ("**Caio Lima comentou** em “Modais…”: “O foco…”").
  */
 export function NotificationText({ item }: { item: NotificationItem }) {
-    const { t } = useTranslation();
+    const { t, tc } = useTranslation();
     const title = short(item.title);
     const name = item.actor?.name ?? '';
     const item_ = item.policyItem ?? '';
@@ -146,11 +146,7 @@ export function NotificationText({ item }: { item: NotificationItem }) {
                 ];
             case 'like.received':
                 return [
-                    item.count === 1
-                        ? t('notifications.liked.lead_one')
-                        : t('notifications.liked.lead', {
-                              count: item.count ?? 0,
-                          }),
+                    tc('notifications.liked.lead', item.count ?? 0),
                     t(
                         item.target === 'comment'
                             ? 'notifications.liked.comment'

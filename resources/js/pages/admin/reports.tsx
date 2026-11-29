@@ -69,7 +69,7 @@ export default function Reports({
     durations = [],
     neighbours,
 }: Props) {
-    const { t, locale } = useTranslation();
+    const { t, tc, locale } = useTranslation();
     useQueueKeys(
         neighbours?.previous
             ? reportRoutes.show(neighbours.previous).url
@@ -202,16 +202,10 @@ export default function Reports({
                                                     {itemLine(group, t)}
                                                 </span>
                                                 <span className="text-caption text-text-secondary">
-                                                    {group.count === 1
-                                                        ? t(
-                                                              'reports.admin.count_one',
-                                                          )
-                                                        : t(
-                                                              'reports.admin.count',
-                                                              {
-                                                                  count: group.count,
-                                                              },
-                                                          )}{' '}
+                                                    {tc(
+                                                        'reports.admin.count',
+                                                        group.count,
+                                                    )}{' '}
                                                     ·{' '}
                                                     {shortDate(
                                                         group.since,

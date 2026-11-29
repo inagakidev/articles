@@ -59,7 +59,7 @@ export default function MyArticles({
     trashCount,
     reviewHours,
 }: Props) {
-    const { t, locale } = useTranslation();
+    const { t, tc, locale } = useTranslation();
     const { flash } = usePage();
     const [submitted, setSubmitted] = useState(flash.submitted ?? null);
     const [choosing, setChoosing] = useState<MyArticle | null>(null);
@@ -137,7 +137,7 @@ export default function MyArticles({
     const words = (article: MyArticle) =>
         article.words === 0
             ? t('my_articles.meta.empty')
-            : t('my_articles.meta.words', {
+            : tc('my_articles.meta.words', article.words, {
                   count: article.words.toLocaleString(locale.replace('_', '-')),
               });
 
@@ -357,11 +357,7 @@ export default function MyArticles({
                                     ),
                                 }),
                             article.likes !== undefined &&
-                                (article.likes === 1
-                                    ? t('my_articles.meta.likes_one')
-                                    : t('my_articles.meta.likes', {
-                                          count: article.likes,
-                                      })),
+                                tc('my_articles.meta.likes', article.likes),
                         ]
                             .filter(Boolean)
                             .join(' · ')}
