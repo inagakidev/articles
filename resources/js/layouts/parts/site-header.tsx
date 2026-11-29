@@ -19,9 +19,15 @@ import { index as articles } from '@/routes/articles';
  * Cabeçalho das páginas públicas: logo, "Artigos", a busca, tema, idioma,
  * "Escrever" e a conta. "Meus artigos" fica no menu do avatar, para a barra
  * não pesar (D85). No celular, a navegação vai para o menu; a busca, num
- * botão que leva à página dela.
+ * botão que leva à página dela. Com a barra de baixo (D97), o celular deixa
+ * "Escrever" para ela, e quem entrou fica só com o sino e o avatar.
  */
-export default function SiteHeader() {
+export default function SiteHeader({
+    withBottomNav = false,
+}: {
+    /** A página tem a barra de navegação embaixo no celular. */
+    withBottomNav?: boolean;
+}) {
     const { props, url } = usePage();
     const { auth } = props;
     const { t } = useTranslation();
@@ -78,7 +84,10 @@ export default function SiteHeader() {
                         <Button
                             asChild
                             variant="ghost"
-                            className="size-10 rounded-full px-0 lg:hidden"
+                            className={cn(
+                                'size-10 rounded-full px-0 lg:hidden',
+                                withBottomNav && auth.user && 'max-md:hidden',
+                            )}
                         >
                             <Link
                                 href={search()}
@@ -100,7 +109,11 @@ export default function SiteHeader() {
                             <Link href={login()}>{t('site.nav.login')}</Link>
                         </Button>
                     )}
-                    <Button asChild size="lg">
+                    <Button
+                        asChild
+                        size="lg"
+                        className={cn(withBottomNav && 'max-md:hidden')}
+                    >
                         <Link href={writeHref}>
                             <PenLine aria-hidden="true" />
                             {t('site.nav.write')}
@@ -111,7 +124,10 @@ export default function SiteHeader() {
                     <Button
                         type="button"
                         variant="ghost"
-                        className="size-10 rounded-full px-0 md:hidden"
+                        className={cn(
+                            'size-10 rounded-full px-0 md:hidden',
+                            withBottomNav && auth.user && 'hidden',
+                        )}
                         aria-label={t('site.nav.menu')}
                         onClick={() => setMenuOpen(true)}
                     >

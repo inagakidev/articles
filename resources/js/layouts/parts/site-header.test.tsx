@@ -76,4 +76,26 @@ describe('cabeçalho do site', () => {
         ).toHaveTextContent('LM');
         expect(screen.queryByRole('link', { name: 'Entrar' })).toBeNull();
     });
+
+    it('com a barra de baixo, o celular deixa Escrever para ela', () => {
+        testPage.url = '/artigos';
+        Object.assign(testPage.props, {
+            locale: 'pt_BR',
+            name: 'he4rt ink',
+            auth: {
+                user: { id: 1, name: 'Lia Martins', email: 'lia@exemplo.com' },
+            },
+            notifications: { unread: 0, latest: [] },
+        });
+
+        render(<SiteHeader withBottomNav />);
+
+        expect(screen.getByRole('link', { name: 'Escrever' })).toHaveClass(
+            'max-md:hidden',
+        );
+        // Quem entrou fica só com o sino e o avatar no celular
+        expect(screen.getByRole('button', { name: 'Menu' })).toHaveClass(
+            'hidden',
+        );
+    });
 });

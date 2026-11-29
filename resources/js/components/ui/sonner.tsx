@@ -12,6 +12,8 @@ function Toaster({ ...props }: ToasterProps) {
             theme={appearance}
             className="toaster group"
             position="bottom-right"
+            // No celular, acima da barra de navegação de baixo, quando houver
+            mobileOffset={{ bottom: 'var(--bottom-nav-space, 16px)' }}
             style={
                 {
                     '--normal-bg': 'var(--popover)',

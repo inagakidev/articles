@@ -938,3 +938,16 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Em repouso:** o quadro inicial já é o artigo inteiro e publicado. Com "reduzir movimento" ou "Pausar animações" (RF-383), fica parado nele.
     - **Botão principal:** ao passar o mouse ou focar, uma faixa de luz passa e um halo acende (`.cta-glow`).
 - **Alternativas descartadas:** trilha de três passos (pede um "leva 2 minutos" que precisaria ser medido); mural da comunidade (depende de uma prop com os últimos artigos e de volume que o site ainda não tem); holofote completo com botão magnético (sutil demais no toque).
+
+### D97 — Barra de navegação no celular
+
+- **Status:** Aprovada (29/11/2026).
+- **Contexto:** o DESIGN prevê uma barra de navegação embaixo abaixo de 768 px, e as telas de celular da prancha a mostram; no site, o celular só tinha o menu ☰ e os botões do cabeçalho.
+- **Decisão:**
+    - **Visual:** a barra flutua acima da borda da tela, em pílula, com efeito de vidro (fundo translúcido com desfoque); sem suporte a desfoque no navegador, o fundo fica sólido.
+    - **Itens, na ordem de uso:** Início (lista de artigos), Buscar, Escrever e, com conta, Avisos, Meus artigos, Favoritos, Configurações e, para a administradora, o painel; sem conta, Entrar. Ícone com rótulo; a página atual fica marcada (`aria-current`).
+    - **"Mais":** cabem cinco lugares. Com mais destinos, os quatro primeiros ficam na barra e o quinto vira "Mais" (⋯), que abre o resto numa folha que sobe de baixo; numa página que está lá dentro, o "Mais" fica marcado. Sem conta, os quatro itens cabem e o "Mais" não aparece.
+    - **Onde aparece:** nas páginas públicas (artigos, perfil, favoritos, avisos, meus artigos, configurações). Fica fora da busca (os filtros abrem embaixo), das políticas, das páginas de erro, da leitura (que tem as próprias ações), do editor, do painel, da landing e das telas de entrar e criar conta, como na prancha.
+    - **Cabeçalho no celular:** com a barra, "Escrever" sai do cabeçalho; quem entrou fica com o sino e o avatar (sem a lupa e o ☰), e o visitante com a lupa e o ☰.
+    - **Sem cobrir nada:** o fim da página ganha o espaço da barra, os toasts sobem acima dela, a rolagem até um campo focado deixa folga (`scroll-padding-bottom`) e a barra respeita a área do sistema no iPhone (`viewport-fit=cover` e `safe-area-inset-bottom`).
+- **Alternativas descartadas:** "Escrever" como botão central em destaque (a prancha o trata como um item comum); barra colada na borda, como na prancha (trocada pela flutuante com vidro a pedido da dona do produto); esconder a barra ao rolar (a prancha não prevê, e a navegação some quando a pessoa procura por ela).
