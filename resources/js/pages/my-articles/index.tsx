@@ -9,7 +9,7 @@ import WithdrawDialog from '@/components/my-articles/withdraw-dialog';
 import type { KeepChoice } from '@/components/my-articles/withdraw-dialog';
 import { Button } from '@/components/ui/button';
 import Mascot from '@/components/ui/mascot';
-import { isToday, relative, shortDate, time } from '@/lib/dates';
+import { useDates } from '@/lib/dates';
 import { useTranslation } from '@/lib/i18n';
 import type { TranslationKey } from '@/lib/i18n';
 import { create, edit, preview } from '@/routes/articles';
@@ -60,6 +60,7 @@ export default function MyArticles({
     reviewHours,
 }: Props) {
     const { t, tc, locale } = useTranslation();
+    const { shortDate, time, relative, isToday } = useDates();
     const { flash } = usePage();
     const [submitted, setSubmitted] = useState(flash.submitted ?? null);
     const [choosing, setChoosing] = useState<MyArticle | null>(null);

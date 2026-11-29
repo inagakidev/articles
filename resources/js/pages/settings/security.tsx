@@ -10,6 +10,7 @@ import FormField from '@/components/ui/form-field';
 import PasswordInput from '@/components/ui/password-input';
 import { Spinner } from '@/components/ui/spinner';
 import { formatDate } from '@/lib/format';
+import { useDates } from '@/lib/dates';
 import { useTranslation } from '@/lib/i18n';
 import {
     destroy as cancelEmail,
@@ -58,12 +59,14 @@ function EmailSection({
     pending: Props['pendingEmail'];
 }) {
     const { t, locale } = useTranslation();
+    const { timeZone } = useDates();
     const deadline = pending
         ? new Intl.DateTimeFormat(locale.replace('_', '-'), {
               day: '2-digit',
               month: 'short',
               hour: '2-digit',
               minute: '2-digit',
+              timeZone,
           }).format(new Date(pending.expiresAt))
         : '';
     const [before, after] = t('settings.email.pending.body', {

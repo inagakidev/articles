@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import EmptyState from '@/components/ui/empty-state';
 import Pagination from '@/components/ui/pagination';
 import TableRegion from '@/components/ui/table-region';
-import { shortDate } from '@/lib/dates';
+import { useDates } from '@/lib/dates';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { reports } from '@/routes/admin';
@@ -70,6 +70,7 @@ export default function Reports({
     neighbours,
 }: Props) {
     const { t, tc, locale } = useTranslation();
+    const { shortDate } = useDates();
     useQueueKeys(
         neighbours?.previous
             ? reportRoutes.show(neighbours.previous).url

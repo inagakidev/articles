@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import Mascot from '@/components/ui/mascot';
 import MascotStage from '@/components/ui/mascot-stage';
 import Pagination from '@/components/ui/pagination';
-import { isToday } from '@/lib/dates';
+import { useDates } from '@/lib/dates';
+import type { Dates } from '@/lib/dates';
 import { useTranslation } from '@/lib/i18n';
 import type { TranslationKey } from '@/lib/i18n';
 import { mine } from '@/routes/articles';
@@ -36,15 +37,11 @@ function pageUrl(filter: Filter, page = 1): string {
     return notifications.index({ query }).url;
 }
 
-function isYesterday(iso: string): boolean {
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-
-    return new Date(iso).toDateString() === yesterday.toDateString();
-}
-
 /** Hoje, ontem e o resto, na ordem em que chegaram. */
-function groups(items: NotificationItem[]) {
+function groups(
+    items: NotificationItem[],
+    { isToday, isYesterday }: Pick<Dates, 'isToday' | 'isYesterday'>,
+) {
     const sections: { key: TranslationKey; items: NotificationItem[] }[] = [
         { key: 'notifications.groups.today', items: [] },
         { key: 'notifications.groups.yesterday', items: [] },
@@ -78,6 +75,7 @@ export default function Notifications({
     retentionDays,
 }: Props) {
     const { t } = useTranslation();
+    const dates = useDates();
     const options = { preserveScroll: true };
     const hasRead = filter === 'todas' && page.total > unread;
 
@@ -161,7 +159,7 @@ export default function Notifications({
                 ) : (
                     <>
                         <div className="flex flex-col gap-4 rounded-section border border-border bg-surface p-4 max-sm:p-2">
-                            {groups(page.data).map((section, index) => (
+                            {groups(page.data, dates).map((section, index) => (
                                 <section
                                     key={section.key}
                                     aria-labelledby={`grupo-${index}`}

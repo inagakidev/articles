@@ -11,6 +11,7 @@ import {
 import MetricCard from '@/components/admin/metric-card';
 import { Button } from '@/components/ui/button';
 import EmptyState from '@/components/ui/empty-state';
+import { useDates } from '@/lib/dates';
 import { useTranslation } from '@/lib/i18n';
 import type { TranslationKey } from '@/lib/i18n';
 import { review } from '@/routes/admin';
@@ -63,12 +64,9 @@ export default function Dashboard({
 }: Props) {
     const { auth } = usePage().props;
     const { t, locale } = useTranslation();
-    const updated = new Date(updatedAt);
     const firstName = (auth.user?.name ?? '').split(' ')[0];
-    const time = new Intl.DateTimeFormat(locale.replace('_', '-'), {
-        hour: '2-digit',
-        minute: '2-digit',
-    }).format(updated);
+    const dates = useDates();
+    const time = dates.time(updatedAt, locale);
 
     return (
         <>
@@ -76,7 +74,7 @@ export default function Dashboard({
 
             <div>
                 <h1 className="font-display text-[1.875rem]/[2.375rem] font-extrabold tracking-[-0.02em]">
-                    {t(greetingKey(new Date().getHours()), { name: firstName })}
+                    {t(greetingKey(dates.currentHour()), { name: firstName })}
                 </h1>
                 <p className="mt-1.5 text-label text-text-secondary">
                     {t('admin.dashboard.updated', { time })}

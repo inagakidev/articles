@@ -8,7 +8,7 @@ import Pagination from '@/components/ui/pagination';
 import TableRegion from '@/components/ui/table-region';
 import UserAvatar from '@/components/ui/user-avatar';
 import { waiting } from '@/components/moderation/waiting';
-import { isToday, shortDate, time } from '@/lib/dates';
+import { useDates } from '@/lib/dates';
 import { useTranslation } from '@/lib/i18n';
 import type { Locale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -215,6 +215,7 @@ function QueueRow({
     locale: Locale;
 }) {
     const { t } = useTranslation();
+    const { shortDate, time, isToday } = useDates();
     const title = version.title || t('preview.untitled');
     const reviewLabel =
         version.type === 'edit'

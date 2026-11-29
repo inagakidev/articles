@@ -5,7 +5,7 @@ import DecisionFields from '@/components/moderation/decision-fields';
 import type { PolicyItem } from '@/components/moderation/decision-fields';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { shortDate } from '@/lib/dates';
+import { useDates } from '@/lib/dates';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import * as reportRoutes from '@/routes/admin/reports';
@@ -24,6 +24,7 @@ export default function ReportAnalysis({
     backHref: string;
 }) {
     const { t, tc, locale } = useTranslation();
+    const { shortDate } = useDates();
     const [outcome, setOutcome] = useState<Outcome | null>(null);
     const [penalize, setPenalize] = useState(false);
     const item = selected.item;

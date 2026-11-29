@@ -5,7 +5,7 @@ import {
     NotificationText,
 } from '@/components/notifications/notification-content';
 import type { NotificationItem } from '@/components/notifications/types';
-import { isToday, shortDate, time } from '@/lib/dates';
+import { useDates } from '@/lib/dates';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import * as notifications from '@/routes/notifications';
@@ -20,6 +20,7 @@ const tap =
  */
 export default function NotificationRow({ item }: { item: NotificationItem }) {
     const { t, locale } = useTranslation();
+    const { shortDate, time, isToday } = useDates();
     const options = { preserveScroll: true };
 
     return (

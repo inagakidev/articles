@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import EmptyState from '@/components/ui/empty-state';
 import Pagination from '@/components/ui/pagination';
 import TableRegion from '@/components/ui/table-region';
-import { shortDate, time } from '@/lib/dates';
+import { useDates } from '@/lib/dates';
 import { useTranslation } from '@/lib/i18n';
 import { audit } from '@/routes/admin';
 import { exportMethod } from '@/routes/admin/audit';
@@ -58,6 +58,7 @@ function query(filters: Filters, page = 1): Record<string, string | number> {
  */
 export default function Audit({ records, filters, actions, periods }: Props) {
     const { t, tc, locale } = useTranslation();
+    const { shortDate, time } = useDates();
     const [q, setQ] = useState(filters.q ?? '');
 
     function go(next: Partial<Filters>) {

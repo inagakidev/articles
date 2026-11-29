@@ -961,3 +961,14 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Entre 768 px e 1280 px**, a linha no fim do texto continua; acima disso, a barra lateral.
     - **Componente comum:** o visual da pílula de vidro saiu da navegação para `FloatingBar` (`components/ui`), usado pelas duas barras; a classe `bottom-bar` mantém toasts, foco e o fim da página acima de qualquer uma delas.
 - **Alternativas descartadas:** botões retangulares em linha, como na prancha (destoaria da navegação flutuante e da barra lateral); manter só a linha no fim do texto (some da vista durante a leitura).
+
+### D99 — Datas e horas com SSR
+
+- **Status:** Aprovada (29/11/2026).
+- **Contexto:** as datas e horas das telas (`shortDate`, `time`, `relative`, `isToday`) eram formatadas no fuso de quem executa o código. Com SSR, o servidor e o navegador escreviam textos diferentes sempre que os fusos (ou o relógio) diferiam, e o React descartava o HTML do servidor ("Hydration failed"). Nos testes de navegador aparecia porque o Pest abre o navegador em UTC e o servidor de desenvolvimento rodava em -03; em produção, o servidor em UTC e quem lê no Brasil teriam o mesmo problema.
+- **Decisão:**
+    - **`useDates()`** (`lib/dates.ts`): as telas usam as datas por esse hook. Até o React assumir a página, o fuso é fixo, `America/Sao_Paulo`, igual no servidor e no navegador; logo depois, o fuso de quem lê. O "há 2 horas", que depende do relógio, mostra a data curta nesse primeiro instante. Formatos próprios com `Intl` usam o `timeZone` do hook.
+    - **São Paulo** porque é onde está a maior parte do público: no HTML do servidor, a hora já sai certa para a maioria.
+    - **Testes contra o build:** os testes ignoram o `public/hot`, então rodam contra `public/build`, como no CI, mesmo com o `npm run dev` ligado.
+    - As datas de calendário (`formatDate`, `formatShortDate`) continuam em UTC, sem depender de fuso.
+- **Alternativas descartadas:** UTC no primeiro instante (hora errada no HTML para quase todo o público); mostrar datas só depois de o React assumir (texto vazio no HTML do servidor); `suppressHydrationWarning` (esconde o aviso, mas deixa a hora do servidor na tela).

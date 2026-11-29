@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import Pill from '@/components/ui/pill';
 import { Spinner } from '@/components/ui/spinner';
 import UserAvatar from '@/components/ui/user-avatar';
-import { isToday, shortDate, time } from '@/lib/dates';
+import { useDates } from '@/lib/dates';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { queue, review } from '@/routes/admin';
@@ -57,6 +57,7 @@ export default function Review({
     lateHours,
 }: Props) {
     const { t, tc, locale } = useTranslation();
+    const { shortDate, time, isToday } = useDates();
     const [decision, setDecision] = useState<'approve' | 'reject' | null>(null);
     const author = article.author;
     useQueueKeys(

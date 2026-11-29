@@ -15,6 +15,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import UserAvatar from '@/components/ui/user-avatar';
+import { useDates } from '@/lib/dates';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { store as likeComment } from '@/routes/likes/comment';
@@ -52,6 +53,7 @@ export default function CommentItem({
     onReport: () => void;
 }) {
     const { t, locale } = useTranslation();
+    const dates = useDates();
     const nested = comment.depth > 1;
     const hasMenu =
         comment.can.edit ||
@@ -105,9 +107,11 @@ export default function CommentItem({
                                     dateTime={comment.createdAt}
                                     title={new Date(
                                         comment.createdAt,
-                                    ).toLocaleString(locale.replace('_', '-'))}
+                                    ).toLocaleString(locale.replace('_', '-'), {
+                                        timeZone: dates.timeZone,
+                                    })}
                                 >
-                                    {when(comment.createdAt, locale)}
+                                    {when(comment.createdAt, locale, dates)}
                                 </time>
                                 {comment.edited && ` · ${t('comments.edited')}`}
                             </span>
