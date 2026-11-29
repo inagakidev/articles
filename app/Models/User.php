@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\MassPrunable;
+use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -55,7 +55,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, MassPrunable, Notifiable, TwoFactorAuthenticatable;
+    use HasFactory, Notifiable, Prunable, TwoFactorAuthenticatable;
 
     /** @var array<string, mixed> */
     protected $attributes = [
@@ -239,7 +239,9 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     /**
      * Contas que não confirmaram o e-mail no prazo, apagadas pelo `model:prune`
-     * diário. Username e e-mail ficam livres na hora (RF-023, RF-029).
+     * diário. Username e e-mail ficam livres na hora (RF-023, RF-029). Uma a
+     * uma, com os eventos de saída da conta: as denúncias contra ela são
+     * encerradas e a auditoria a anonimiza (D101).
      *
      * @return Builder<static>
      */

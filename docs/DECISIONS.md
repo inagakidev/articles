@@ -986,3 +986,15 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Telas sem mascote**, como pede o DESIGN §5.3 para exclusão de conta (as pranchas mostram um; vale a regra do DESIGN).
 - **Fica para a fatia 23:** apagar os registros administrativos anonimizados depois de 12 meses (RF-059, RF-060). O log de auditoria é só de inclusão e guarda rótulos com o username; anonimizá-los na exclusão definitiva (RF-058) também fica para lá.
 - **Alternativas descartadas:** excluir pelo `model:prune` (apaga direto no banco, sem os eventos que encerram denúncias e apagam imagens); deixar a administradora se excluir (o site ficaria sem moderação).
+
+### D101 — Rotinas de retenção que faltavam
+
+- **Status:** Aprovada (29/11/2026).
+- **Contexto:** a fatia 23 cobre a tabela de retenção (REQUIREMENTS.md §2.23). Já tinham rotina e teste: carência da exclusão, contas banidas e nunca verificadas, lixeira, versões substituídas, imagens sem uso, notificações, tentativas de login e jobs com falha. Faltavam três prazos.
+- **Decisão:**
+    - **Denúncias encerradas** saem 12 meses depois da decisão (ou do encerramento), pelo `model:prune` diário. As abertas ficam até a decisão.
+    - **Troca de e-mail** não confirmada em 24 horas é cancelada por uma rotina de hora em hora: o endereço novo deixa de ficar guardado (a tela já a tratava como vencida).
+    - **Auditoria de conta excluída:** quando a conta sai, por qualquer caminho, o `@username` e o nome nos rótulos viram um identificador anônimo estável (`conta-` + 8 caracteres de um HMAC do id com a chave da aplicação) (RF-057, RF-058). Os registros sobre a própria conta ganham `subject_removed_at` e saem 12 meses depois (RF-292); os de artigos que ficam no ar continuam, com a autora anonimizada, como o próprio artigo. A auditoria só aceita inclusões pelo modelo (RF-291); a anonimização e a remoção são as exceções da tabela de retenção, então vão direto à tabela (`AnonymizeRemovedAccount` e `MassPrunable`).
+    - **Saída da conta com eventos:** contas banidas e nunca verificadas saíam por uma limpeza direta no banco, sem os eventos de saída, e as denúncias contra o perfil delas ficavam abertas. O `User` passa de `MassPrunable` para `Prunable`: a limpeza diária apaga uma a uma, e todo caminho de saída encerra as denúncias e anonimiza a auditoria.
+    - **Testes:** `tests/Feature/RetentionTest.php` cobre os prazos novos e aponta, no cabeçalho, o teste de cada prazo da tabela.
+- **Fica de fora:** backups (fase de deploy) e visualizações individuais (depois do MVP).

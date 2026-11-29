@@ -6,6 +6,8 @@ use App\Domain\Reports\Enums\ReportOutcome;
 use App\Domain\Reports\Enums\ReportReason;
 use App\Domain\Reports\Enums\ReportStatus;
 use App\Domain\Reports\Enums\ReportTarget;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -29,6 +31,11 @@ use Illuminate\Support\Carbon;
  */
 class Report extends Model
 {
+    use MassPrunable;
+
+    /** Meses que a denúncia encerrada fica guardada (REQUIREMENTS.md §2.23). */
+    public const RETENTION_MONTHS = 12;
+
     /** @var list<string> */
     protected $guarded = ['id'];
 
@@ -49,5 +56,22 @@ class Report extends Model
             'open' => 'boolean',
             'decided_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Encerradas há mais de 12 meses saem pelo `model:prune` diário (§2.23).
+     * As abertas ficam até a decisão.
+     *
+     * @return Builder<static>
+     */
+    public function prunable(): Builder
+    {
+        return static::query()
+            ->where('status', '!=', ReportStatus::Open)
+            ->where(fn (Builder $closed) => $closed
+                ->where('decided_at', '<', now()->subMonths(self::RETENTION_MONTHS))
+                ->orWhere(fn (Builder $undated) => $undated
+                    ->whereNull('decided_at')
+                    ->where('updated_at', '<', now()->subMonths(self::RETENTION_MONTHS))));
     }
 }

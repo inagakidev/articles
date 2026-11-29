@@ -183,6 +183,7 @@ Registro das ações administrativas (RF-291 a RF-293, D87). Só inclusões: o m
 | `policy_item`                | string(10), nulo      | Item da Política de conteúdo citado                                                    |
 | `reason`                     | text, nulo            | Justificativa                                                                          |
 | `details`                    | JSON, nulo            | Contexto da ação (edição ou artigo novo, nome anterior da categoria); nunca o conteúdo |
+| `subject_removed_at`         | timestamp, nulo       | Quando a conta de que o registro trata saiu; apagado 12 meses depois (D101)            |
 | `created_at`                 | timestamp             | Sem `updated_at`: registro não muda                                                    |
 
 ### `comments`
