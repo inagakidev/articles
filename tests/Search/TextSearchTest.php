@@ -12,12 +12,22 @@ use Inertia\Testing\AssertableInertia as Assert;
  * Busca por texto (RF-130, D54, D85), com o índice FULLTEXT de verdade.
  */
 
+/**
+ * Um artigo publicado com título e texto dados. Autor e categoria também são
+ * fixos: a busca olha o nome de quem escreveu e o da categoria, e um nome
+ * sorteado (ou a categoria que o próprio teste acabou de criar) poderia
+ * bater com o termo procurado.
+ */
 function searchable(string $title, string $text = 'Texto qualquer.', array $article = []): Article
 {
-    $published = Article::factory()->published()->create($article);
+    $published = Article::factory()->published()->create([
+        'user_id' => fn () => User::factory()->create(['name' => 'Bia Tanaka'])->id,
+        ...$article,
+    ]);
     ArticleVersion::query()->whereKey($published->current_version_id)->update([
         'title' => $title,
         'content_text' => $text,
+        'category_id' => Category::query()->where('slug', 'back-end')->value('id'),
     ]);
 
     return $published->fresh();
