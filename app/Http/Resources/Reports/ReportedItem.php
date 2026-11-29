@@ -31,6 +31,22 @@ class ReportedItem
         };
     }
 
+    /**
+     * O resumo da lista: só o que a linha mostra (título e autoria). O link
+     * e as respostas ficam para a análise, que abre um item por vez.
+     *
+     * @return array{title: string|null, author: array{name: string, username: string, avatar: string|null}|null}|null
+     */
+    public function summary(Article|Comment|User|null $item): ?array
+    {
+        return match (true) {
+            $item instanceof Article => ['title' => ($item->currentVersion ?? $item->latestVersion)?->title, 'author' => $this->person($item->author)],
+            $item instanceof Comment => ['title' => $item->article->currentVersion?->title, 'author' => $this->person($item->author)],
+            $item instanceof User => ['title' => null, 'author' => $this->person($item)],
+            default => null,
+        };
+    }
+
     /** @return array<string, mixed> */
     private function article(Article $article): array
     {

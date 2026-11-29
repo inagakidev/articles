@@ -40,6 +40,42 @@ class ReportTargets
         };
     }
 
+    /**
+     * Os itens de uma página da lista, como estão agora, com uma consulta
+     * por tipo e já com o que o resumo mostra (título e autoria), sem N+1.
+     *
+     * @param  iterable<array{0: ReportTarget, 1: int}>  $keys
+     * @return array<string, Article|Comment|User> Pela chave "tipo:id"
+     */
+    public function currentMany(iterable $keys): array
+    {
+        $ids = [];
+
+        foreach ($keys as [$target, $id]) {
+            $ids[$target->value][] = $id;
+        }
+
+        $found = [
+            ReportTarget::Article->value => Article::query()->withTrashed()
+                ->with(['currentVersion:id,title', 'latestVersion:article_versions.id,article_versions.article_id,title', 'author:id,name,username,avatar_path'])
+                ->whereKey($ids[ReportTarget::Article->value] ?? [])->get(),
+            ReportTarget::Comment->value => Comment::query()
+                ->with(['article:id,current_version_id', 'article.currentVersion:id,title', 'author:id,name,username,avatar_path'])
+                ->whereKey($ids[ReportTarget::Comment->value] ?? [])->get(),
+            ReportTarget::Profile->value => User::query()->whereKey($ids[ReportTarget::Profile->value] ?? [])->get(),
+        ];
+
+        $items = [];
+
+        foreach ($found as $target => $models) {
+            foreach ($models as $model) {
+                $items[$target.':'.$model->getKey()] = $model;
+            }
+        }
+
+        return $items;
+    }
+
     /** Quem escreveu o item (no perfil, a própria pessoa). */
     public function ownerId(Article|Comment|User $item): int
     {

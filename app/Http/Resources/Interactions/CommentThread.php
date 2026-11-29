@@ -25,6 +25,9 @@ class CommentThread
     public function build(Collection $comments, Article $article, ?User $viewer, array $reported = []): array
     {
         $participates = $viewer?->hasVerifiedEmail() ?? false;
+        // Todos são deste artigo: as permissões olham a autora dele sem
+        // buscá-lo de novo para cada comentário (p7-09)
+        $comments->each(fn (Comment $comment) => $comment->setRelation('article', $article));
         $byParent = $comments->groupBy(fn (Comment $comment) => $comment->parent_id ?? 0);
 
         $node = function (Comment $comment) use (&$node, $byParent, $article, $viewer, $participates, $reported): array {

@@ -17,6 +17,7 @@ use App\Support\Mail\Events\EmailBounced;
 use App\Support\Mail\Events\EmailComplained;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Lockout;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -95,6 +96,10 @@ class AppServiceProvider extends ServiceProvider
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);
+
+        // Relação carregada sem `with()` vira erro fora de produção: o N+1
+        // aparece nos testes e no desenvolvimento, não no ar (p7-09)
+        Model::preventLazyLoading(! app()->isProduction());
 
         DB::prohibitDestructiveCommands(
             app()->isProduction(),
