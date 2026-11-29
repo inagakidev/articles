@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Accounts\AccountDeletionController;
 use App\Http\Controllers\Accounts\PolicyAcceptanceController;
 use App\Http\Controllers\Accounts\RequiredUsernameController;
 use App\Http\Controllers\Accounts\UnverifiedEmailController;
@@ -46,6 +47,16 @@ Route::get('contestar/{penalty}', [PenaltyController::class, 'appeal'])
 Route::post('contestar/{penalty}', [PenaltyController::class, 'submit'])
     ->middleware('signed')
     ->name('penalty.appeal.submit');
+
+// Exclusão voluntária da conta: o pedido de exclusão recebido, logo depois
+// de sair, e a tela de quem entra na carência (RF-036 a RF-046)
+Route::get('conta/exclusao-solicitada', [AccountDeletionController::class, 'requested'])
+    ->name('account.deletion.requested');
+Route::middleware('auth')->group(function () {
+    Route::get('conta/exclusao', [AccountDeletionController::class, 'pending'])->name('account.deletion.pending');
+    Route::post('conta/exclusao/cancelar', [AccountDeletionController::class, 'cancel'])->name('account.deletion.cancel');
+    Route::post('conta/exclusao/manter', [AccountDeletionController::class, 'keep'])->name('account.deletion.keep');
+});
 
 // Termos de uso, Política de privacidade e Política de conteúdo (D73)
 Route::get('terms', PolicyController::class)->defaults('type', 'terms')->name('policies.terms');

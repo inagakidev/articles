@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Accounts\AccountDeletionController;
 use App\Http\Controllers\Settings\AvatarController;
 use App\Http\Controllers\Settings\EmailChangeConfirmationController;
 use App\Http\Controllers\Settings\EmailChangeController;
@@ -38,6 +39,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:6,1')
         ->name('settings.email.store');
     Route::delete('settings/email', [EmailChangeController::class, 'destroy'])->name('settings.email.destroy');
+
+    // Pedido de exclusão da conta, em "Privacidade e segurança" (RF-036)
+    Route::post('settings/account/deletion', [AccountDeletionController::class, 'store'])
+        ->middleware('throttle:6,1')
+        ->name('account.deletion.store');
 });
 
 Route::get('settings/email/confirm/{user}/{hash}', EmailChangeConfirmationController::class)

@@ -26,7 +26,7 @@ class ReportTargets
                 ->find($id),
             // Só perfil público: conta com e-mail confirmado
             // Só perfil público: e-mail confirmado e sem penalidade ativa
-            ReportTarget::Profile => User::query()->whereNotNull('email_verified_at')->notPenalized()->find($id),
+            ReportTarget::Profile => User::query()->whereNotNull('email_verified_at')->available()->find($id),
         };
     }
 

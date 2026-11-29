@@ -78,7 +78,8 @@ class ArticleComments
     {
         return $this->visible($article->id)
             ->with('author:id,name,username,avatar_path')
-            ->withCount('likes')
+            // Curtidas de conta na carência da exclusão não contam (RF-041)
+            ->withCount(['likes' => fn (Builder $likes) => User::excludePendingDeletion($likes, 'comment_likes.user_id')])
             ->when($viewer, fn (Builder $query, User $viewer) => $query->withExists([
                 'likes as liked' => fn (Builder $likes) => $likes->where('user_id', $viewer->id),
             ]))
@@ -87,13 +88,14 @@ class ArticleComments
     }
 
     /**
-     * Os comentários à vista: os de conta suspensa ou banida ficam fora,
-     * com as respostas a eles, na contagem e nas páginas (RF-211, D92).
+     * Os comentários à vista: os de conta suspensa, banida ou na carência da
+     * exclusão ficam fora, com as respostas a eles, na contagem e nas
+     * páginas (RF-039, RF-211, D92).
      *
      * @return Builder<Comment>
      */
     private function visible(int $articleId): Builder
     {
-        return User::excludePenalized(Comment::query()->where('article_id', $articleId), 'comments.user_id');
+        return User::excludeUnavailable(Comment::query()->where('article_id', $articleId), 'comments.user_id');
     }
 }

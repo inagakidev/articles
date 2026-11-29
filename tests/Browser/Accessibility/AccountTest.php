@@ -110,3 +110,46 @@ it('não tem problemas de acessibilidade na troca obrigatória de username', fun
         ->assertScript(ANIMATIONS_DONE)
         ->assertNoAccessibilityIssues();
 })->with(['claro', 'escuro', 'celular']);
+
+it('não tem problemas de acessibilidade na exclusão de conta, do pedido ao cancelamento', function (string $mode) {
+    $user = User::factory()->create(['email' => 'lia@exemplo.dev']);
+    $this->actingAs($user);
+
+    $apply = fn ($page) => match ($mode) {
+        'escuro' => $page->inDarkMode(),
+        'celular' => $page->on()->mobile(),
+        default => $page,
+    };
+
+    // O pedido: o diálogo em Privacidade e segurança (RF-036)
+    $page = $apply(visit('/settings/security')->withLocale('pt-BR'))
+        ->type('password', 'password')
+        ->click('button[type="submit"]')
+        ->press('Solicitar exclusão da conta')
+        ->assertSee('Excluir sua conta?')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues()
+        ->type('#deletion-password', 'password')
+        ->click('#deletion-understood')
+        ->click('[role="dialog"] button[type="submit"]')
+        ->assertSee('Pedido de exclusão recebido')
+        ->assertSee('lia@exemplo.dev')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues();
+
+    expect($user->fresh()->isPendingDeletion())->toBeTrue();
+
+    // Quem entra na carência escolhe antes de seguir (RF-042)
+    $page->navigate('/login')
+        ->type('email', 'lia@exemplo.dev')
+        ->type('password', 'password')
+        ->click('button[type="submit"]')
+        ->assertSee('Sua conta está programada para exclusão')
+        ->assertSee('Faltam 20 dias')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues()
+        ->press('Cancelar a exclusão e entrar')
+        ->assertSee('Exclusão cancelada');
+
+    expect($user->fresh()->isPendingDeletion())->toBeFalse();
+})->with(['claro', 'escuro', 'celular']);

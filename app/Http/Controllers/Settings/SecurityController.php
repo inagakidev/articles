@@ -4,10 +4,15 @@ namespace App\Http\Controllers\Settings;
 
 use App\Domain\Accounts\Actions\SecureAccountAfterPasswordChange;
 use App\Domain\Accounts\Enums\SecurityEventType;
+use App\Domain\Articles\Enums\ArticleState;
+use App\Domain\Articles\Enums\VersionStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\PasswordUpdateRequest;
 use App\Http\Requests\Settings\TwoFactorAuthenticationRequest;
+use App\Models\Article;
+use App\Models\ArticleVersion;
 use App\Models\SecurityEvent;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
@@ -41,6 +46,7 @@ class SecurityController extends Controller
             'passwordChangedAt' => $passwordChangedAt?->toIso8601String(),
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
             'canManageTwoFactor' => $user->is_admin && config('auth.admin_two_factor') && Features::canManageTwoFactorAuthentication(),
+            'deletion' => $this->deletion($user),
         ];
 
         if ($props['canManageTwoFactor']) {
@@ -67,5 +73,26 @@ class SecurityController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('settings.password.saved')]);
 
         return back();
+    }
+
+    /**
+     * O que o diálogo de exclusão mostra antes do pedido (prancha "Excluir
+     * conta", RF-036): a data em que a conta sairia, os artigos que seguem
+     * no ar e as versões em revisão que voltam a rascunho. A administradora
+     * não pede a exclusão: é a única conta do painel.
+     *
+     * @return array{allowed: bool, dueAt: string, published: int, inReview: int}
+     */
+    private function deletion(User $user): array
+    {
+        return [
+            'allowed' => ! $user->is_admin,
+            'dueAt' => now()->addDays(User::DELETION_GRACE_DAYS)->toIso8601String(),
+            'published' => Article::query()->where('user_id', $user->id)->where('state', ArticleState::Published)->count(),
+            'inReview' => ArticleVersion::query()
+                ->where('status', VersionStatus::Pending)
+                ->whereHas('article', fn ($article) => $article->where('user_id', $user->id))
+                ->count(),
+        ];
     }
 }

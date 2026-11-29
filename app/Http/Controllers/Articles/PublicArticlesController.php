@@ -17,6 +17,7 @@ use App\Http\Resources\Articles\SearchOptions;
 use App\Http\Resources\Interactions\CommentThread;
 use App\Models\ArticleVersion;
 use App\Models\Category;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -89,7 +90,8 @@ class PublicArticlesController extends Controller
             // Curtidas: a contagem é pública; quem curtiu, não (RF-151, RF-152)
             'likes' => [
                 'articleId' => $article->id,
-                'count' => $article->likes()->count(),
+                // Sem as de conta na carência da exclusão (RF-041)
+                'count' => User::excludePendingDeletion($article->likes()->getQuery(), 'article_likes.user_id')->count(),
                 'liked' => $viewer !== null && $article->likes()->where('user_id', $viewer->id)->exists(),
                 'canLike' => $participates && $article->user_id !== $viewer->id,
             ],

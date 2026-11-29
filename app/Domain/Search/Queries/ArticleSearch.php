@@ -5,6 +5,7 @@ namespace App\Domain\Search\Queries;
 use App\Domain\Articles\Queries\PublicArticles;
 use App\Domain\Taxonomy\Rules\TagName;
 use App\Models\Article;
+use App\Models\User;
 use App\Support\Like;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -50,7 +51,7 @@ class ArticleSearch
             'recent' => $query->orderByDesc('first_published_at')->orderByDesc('id'),
             // As curtidas do período; no empate, a mais nova (RF-132, RF-134)
             default => $query
-                ->withCount(['likes as popularity' => fn (Builder $likes) => $likes
+                ->withCount(['likes as popularity' => fn (Builder $likes) => User::excludePendingDeletion($likes, 'article_likes.user_id')
                     ->when($criteria->popularity, fn (Builder $recent, int $days) => $recent->where('created_at', '>=', now()->subDays($days)))])
                 ->orderByDesc('popularity')
                 ->orderByDesc('first_published_at')
