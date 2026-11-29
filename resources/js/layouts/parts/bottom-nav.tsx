@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
+import FloatingBar from '@/components/ui/floating-bar';
 import {
     Sheet,
     SheetContent,
@@ -83,8 +84,7 @@ function ItemFace({
  * uso: Início, Buscar, Escrever e, com conta, Avisos, Meus artigos,
  * Favoritos, Configurações e o painel; sem conta, Entrar. Cabem cinco
  * lugares: com mais destinos, o quinto vira "Mais", que abre o resto numa
- * folha. Flutua embaixo, com efeito de vidro, acima da área do sistema no
- * iPhone (D97).
+ * folha. Flutua embaixo, com efeito de vidro (`FloatingBar`, D97).
  */
 export default function BottomNav() {
     const { t } = useTranslation();
@@ -148,10 +148,7 @@ export default function BottomNav() {
 
     return (
         <>
-            <nav
-                aria-label={t('site.nav.label')}
-                className="bottom-nav fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] z-40 flex rounded-[1.75rem] border border-border/70 bg-surface/70 px-1 py-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_12px_32px_-8px_rgb(0_0_0/0.35)] backdrop-blur-xl backdrop-saturate-150 supports-[not(backdrop-filter:blur(0))]:bg-surface md:hidden"
-            >
+            <FloatingBar as="nav" label={t('site.nav.label')}>
                 {shown.map(({ label, href, Icon, current }) => (
                     <Link
                         key={label}
@@ -183,7 +180,7 @@ export default function BottomNav() {
                         />
                     </button>
                 )}
-            </nav>
+            </FloatingBar>
 
             {overflow && (
                 <Sheet open={more} onOpenChange={setMore}>
