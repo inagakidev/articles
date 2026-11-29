@@ -928,3 +928,13 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Dicas:** o lado vem de quem monta a barra (`IconTipSide`): à direita na barra lateral, em cima na linha do celular.
     - **Visual:** a barra lateral é uma pílula, com uma linha entre a conversa (curtir, comentários) e o guardar e espalhar (favoritar, compartilhar). Ícone e número têm espaço entre si: os botões com contagem crescem na altura, sem apertar o número contra o ícone.
 - **Alternativas descartadas:** esconder o compartilhar no menu (é uma ação frequente); manter a moderação como botão próprio (pesa a barra só para uma pessoa).
+
+### D96 — Chamada final da landing
+
+- **Status:** Aprovada (28/11/2026).
+- **Contexto:** a chamada final ("Seu próximo artigo começa como rascunho.") repetia o mascote com ondas das outras seções e nada reagia a quem passava. Das quatro propostas (rascunho vivo, trilha de passos, holofote, mural da comunidade), a escolhida foi o rascunho vivo com o brilho do botão do holofote.
+- **Decisão:**
+    - **Rascunho vivo:** ao lado do texto, um artigo de exemplo se escreve sozinho e passa por Rascunho, Aguardando revisão e Publicado (os mesmos selos do painel), com um carimbo no fim; o ciclo troca entre três títulos e o mascote "escrevendo" espia no canto. É decoração (`aria-hidden`): o texto da chamada diz tudo.
+    - **Em repouso:** o quadro inicial já é o artigo inteiro e publicado. Com "reduzir movimento" ou "Pausar animações" (RF-383), fica parado nele.
+    - **Botão principal:** ao passar o mouse ou focar, uma faixa de luz passa e um halo acende (`.cta-glow`).
+- **Alternativas descartadas:** trilha de três passos (pede um "leva 2 minutos" que precisaria ser medido); mural da comunidade (depende de uma prop com os últimos artigos e de volume que o site ainda não tem); holofote completo com botão magnético (sutil demais no toque).
