@@ -5,7 +5,8 @@ import SiteFooter from '@/layouts/parts/site-footer';
 /** Leitura de um artigo: cabeçalho discreto, o texto e o rodapé do site. */
 export default function ReadingLayout({ children }: { children: ReactNode }) {
     return (
-        <div className="flex min-h-svh flex-col bg-bg text-text-primary">
+        // No celular, o fim da página deixa espaço para a barra de ações (D98)
+        <div className="flex min-h-svh flex-col bg-bg text-text-primary max-md:pb-[calc(6rem+env(safe-area-inset-bottom,0px))]">
             <ReadingHeader />
             <main className="flex flex-1 flex-col">{children}</main>
             <SiteFooter />

@@ -296,10 +296,10 @@
         }
     }
 
-    /* Barra de navegação de baixo no celular (D97): toasts e o foco do
+    /* Barra flutuante de baixo no celular (D97): toasts e o foco do
        teclado ficam acima dela */
     @media (width < 48rem) {
-        html:has(.bottom-nav) {
+        html:has(.bottom-bar) {
             --bottom-nav-space: calc(6.5rem + env(safe-area-inset-bottom, 0px));
             scroll-padding-bottom: calc(
                 6.5rem + env(safe-area-inset-bottom, 0px)

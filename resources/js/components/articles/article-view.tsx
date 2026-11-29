@@ -3,6 +3,7 @@ import { Clock } from 'lucide-react';
 import type { ReactNode } from 'react';
 import ArticleBody from '@/components/articles/article-body';
 import ArticleToc from '@/components/articles/article-toc';
+import FloatingBar from '@/components/ui/floating-bar';
 import { IconTipSide } from '@/components/ui/icon-tip';
 import Pill from '@/components/ui/pill';
 import UserAvatar from '@/components/ui/user-avatar';
@@ -143,10 +144,21 @@ export default function ArticleView({
                     {actions && (
                         <div
                             data-orientation="horizontal"
-                            className="group/actions mt-8 flex flex-wrap items-center gap-1 border-y border-border px-1.5 py-1 xl:hidden"
+                            className="group/actions mt-8 flex flex-wrap items-center gap-1 border-y border-border px-1.5 py-1 max-md:hidden xl:hidden"
                         >
                             <IconTipSide side="top">{actions}</IconTipSide>
                         </div>
+                    )}
+                    {actions && (
+                        // No celular, as ações flutuam embaixo, à mão (D98)
+                        <FloatingBar as="aside" label={t('article.actions')}>
+                            <div
+                                data-orientation="horizontal"
+                                className="group/actions flex w-full items-center justify-around"
+                            >
+                                <IconTipSide side="top">{actions}</IconTipSide>
+                            </div>
+                        </FloatingBar>
                     )}
 
                     <section

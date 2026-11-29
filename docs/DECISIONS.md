@@ -951,3 +951,13 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Cabeçalho no celular:** com a barra, "Escrever" sai do cabeçalho; quem entrou fica com o sino e o avatar (sem a lupa e o ☰), e o visitante com a lupa e o ☰.
     - **Sem cobrir nada:** o fim da página ganha o espaço da barra, os toasts sobem acima dela, a rolagem até um campo focado deixa folga (`scroll-padding-bottom`) e a barra respeita a área do sistema no iPhone (`viewport-fit=cover` e `safe-area-inset-bottom`).
 - **Alternativas descartadas:** "Escrever" como botão central em destaque (a prancha o trata como um item comum); barra colada na borda, como na prancha (trocada pela flutuante com vidro a pedido da dona do produto); esconder a barra ao rolar (a prancha não prevê, e a navegação some quando a pessoa procura por ela).
+
+### D98 — Ações da leitura no celular
+
+- **Status:** Aprovada (29/11/2026).
+- **Contexto:** no celular, as ações do artigo ficavam numa linha no fim do texto, longe de quem está lendo; a prancha "Leitura" no celular as põe numa barra fixa embaixo.
+- **Decisão:**
+    - **Barra flutuante:** abaixo de 768 px, curtir, comentários, favoritar, compartilhar e "Mais ações" ficam numa barra que flutua embaixo, com o mesmo vidro da navegação (D97), sempre à mão durante a leitura. Os botões e contagens são os mesmos da barra lateral (D95); a linha entre a conversa e o guardar e espalhar fica em pé.
+    - **Entre 768 px e 1280 px**, a linha no fim do texto continua; acima disso, a barra lateral.
+    - **Componente comum:** o visual da pílula de vidro saiu da navegação para `FloatingBar` (`components/ui`), usado pelas duas barras; a classe `bottom-bar` mantém toasts, foco e o fim da página acima de qualquer uma delas.
+- **Alternativas descartadas:** botões retangulares em linha, como na prancha (destoaria da navegação flutuante e da barra lateral); manter só a linha no fim do texto (some da vista durante a leitura).

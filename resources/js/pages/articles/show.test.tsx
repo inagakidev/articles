@@ -72,8 +72,17 @@ describe('leitura do artigo', () => {
     it('mostra o artigo, quem escreveu e a data da publicação', () => {
         render(<Show article={article} {...social} />);
 
+        // A barra lateral (telas largas) e a flutuante (celular, D98)
+        const [rail, floating] = screen.getAllByRole('complementary', {
+            name: 'Ações do artigo',
+        });
+        expect(rail).toHaveClass('xl:block');
+        expect(floating).toHaveClass('bottom-bar', 'md:hidden');
         expect(
-            screen.getByRole('complementary', { name: 'Ações do artigo' }),
+            within(floating).getByRole('button', { name: /^Curtir, / }),
+        ).toBeInTheDocument();
+        expect(
+            within(floating).getByRole('button', { name: 'Compartilhar' }),
         ).toBeInTheDocument();
 
         expect(
@@ -257,11 +266,11 @@ describe('leitura do artigo', () => {
         expect(likeButton).toHaveAttribute('aria-pressed', 'false');
         expect(likeButton).toHaveClass('w-10', 'flex-col', 'gap-1.5');
         expect(
-            screen.getByRole('complementary', { name: 'Ações do artigo' })
+            screen.getAllByRole('complementary', { name: 'Ações do artigo' })[0]
                 .firstElementChild,
         ).toHaveClass('gap-2', 'py-3', 'rounded-full');
         expect(
-            screen.getByRole('complementary', { name: 'Ações do artigo' })
+            screen.getAllByRole('complementary', { name: 'Ações do artigo' })[0]
                 .parentElement,
         ).toHaveClass('xl:gap-4');
         expect(likeButton.querySelector('svg')).toHaveClass('size-5');
