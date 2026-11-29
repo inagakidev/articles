@@ -998,3 +998,14 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Saída da conta com eventos:** contas banidas e nunca verificadas saíam por uma limpeza direta no banco, sem os eventos de saída, e as denúncias contra o perfil delas ficavam abertas. O `User` passa de `MassPrunable` para `Prunable`: a limpeza diária apaga uma a uma, e todo caminho de saída encerra as denúncias e anonimiza a auditoria.
     - **Testes:** `tests/Feature/RetentionTest.php` cobre os prazos novos e aponta, no cabeçalho, o teste de cada prazo da tabela.
 - **Fica de fora:** backups (fase de deploy) e visualizações individuais (depois do MVP).
+
+### D102 — Pedido de dados pessoais (LGPD)
+
+- **Status:** Aprovada (29/11/2026).
+- **Contexto:** a fatia 24 entrega o pedido de titulares (RF-384 a RF-389), que a D73 deixou para depois da moderação, quando houvesse quem atendesse. As pranchas cobrem o formulário, os erros e o "Pedido recebido"; não cobrem o atendimento no painel nem a página depois da confirmação do e-mail.
+- **Decisão:**
+    - **Formulário** em `/privacidade/pedido`, sem login, nas páginas de políticas: os seis tipos, nome, e-mail (mesma regra do cadastro, que exige domínio completo), detalhes de até 2.000 caracteres e a declaração de titular. Erros com o resumo "Revise N campos" que leva a cada um. Ao lado, o que se resolve na hora (Configurações, exclusão de conta, prazos da Política de privacidade). Limite de 5 envios por hora por IP. O "Ficou com alguma dúvida?" das políticas passa a levar ao formulário, como na prancha.
+    - **Protocolo** `LGPD-<ano>-<id com 4 dígitos>` e e-mail com link assinado válido por 24 horas. A página do pedido mostra o protocolo (com copiar) e as etapas; depois da confirmação, a mesma página mostra a análise com a data da resposta (15 dias).
+    - **Atendimento no painel** em "Pedidos de dados", no padrão de "Contestações": só os confirmados, do mais antigo para o mais novo, com o prazo e o aviso de atraso; a resposta é um texto que vai por e-mail. A auditoria registra a resposta pelo protocolo e o tipo, sem nome nem e-mail de quem pediu. A cópia dos dados em arquivo, quando pedida, segue com a resposta escrita; gerá-la automaticamente fica para depois.
+    - **Retenção** (nova na tabela §2.23): sem confirmação em 24 horas, o pedido sai; respondido, sai 12 meses depois da resposta, como as denúncias.
+- **Alternativas descartadas:** exigir login (quem tem a conta suspensa ou perdeu o acesso não conseguiria pedir); manter só o e-mail de privacidade (sem protocolo nem prazo controlado).

@@ -144,3 +144,30 @@ it('não tem problemas de acessibilidade no compartilhar', function () {
         ->assertScript(ANIMATIONS_DONE)
         ->assertNoAccessibilityIssues();
 });
+
+it('não tem problemas de acessibilidade no pedido de dados', function (string $mode) {
+    $page = visit('/privacidade/pedido')->withLocale('pt-BR');
+    $page = match ($mode) {
+        'escuro' => $page->inDarkMode(),
+        'celular' => $page->on()->mobile(),
+        default => $page,
+    };
+
+    $page->assertSee('Pedido sobre seus dados')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues()
+        // Sem tipo, com e-mail incompleto e sem a declaração (prancha "Pedido · erros")
+        ->type('#pedido-nome', 'Lia Martins')
+        ->type('#pedido-email', 'lia@exemplo')
+        ->press('Enviar pedido')
+        ->assertSee('Revise 3 campos antes de enviar')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues()
+        ->click('#pedido-tipo-access')
+        ->type('#pedido-email', 'lia@exemplo.dev')
+        ->click('#pedido-titular')
+        ->press('Enviar pedido')
+        ->assertSee('Número do pedido')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues();
+})->with(['claro', 'escuro', 'celular']);

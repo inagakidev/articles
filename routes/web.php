@@ -13,6 +13,7 @@ use App\Http\Controllers\MediaController;
 use App\Http\Controllers\Moderation\PenaltyController;
 use App\Http\Controllers\NotFoundController;
 use App\Http\Controllers\PolicyController;
+use App\Http\Controllers\Privacy\DataRequestController;
 use App\Http\Controllers\Profiles\ShowProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -57,6 +58,16 @@ Route::middleware('auth')->group(function () {
     Route::post('conta/exclusao/cancelar', [AccountDeletionController::class, 'cancel'])->name('account.deletion.cancel');
     Route::post('conta/exclusao/manter', [AccountDeletionController::class, 'keep'])->name('account.deletion.keep');
 });
+
+// Pedido de dados pessoais, sem login (LGPD, RF-384 a RF-389)
+Route::get('privacidade/pedido', [DataRequestController::class, 'create'])->name('privacy.request.create');
+Route::post('privacidade/pedido', [DataRequestController::class, 'store'])
+    ->middleware('throttle:5,60')
+    ->name('privacy.request.store');
+Route::get('privacidade/pedido/recebido', [DataRequestController::class, 'received'])->name('privacy.request.received');
+Route::get('privacidade/pedido/{dataRequest}/confirmar', [DataRequestController::class, 'confirm'])
+    ->middleware('signed')
+    ->name('privacy.request.confirm');
 
 // Termos de uso, Política de privacidade e Política de conteúdo (D73)
 Route::get('terms', PolicyController::class)->defaults('type', 'terms')->name('policies.terms');

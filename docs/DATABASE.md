@@ -251,3 +251,7 @@ Suspensões e banimentos (RF-206 a RF-243, D92). O histórico não se reescreve:
 ### `appeals`
 
 Contestações (RF-228 a RF-242). Uma por penalidade (índice único em `penalty_id`); `justification` é o texto da pessoa, `status` é `open`, `accepted` ou `rejected`, e a decisão guarda `decided_by_id`, `decision_reason` e `decided_at`.
+
+### `data_requests`
+
+Pedidos de dados pessoais (LGPD, RF-384 a RF-389, D102), feitos sem login. `protocol` é o número mostrado à pessoa (`LGPD-2026-0142`); `type` é `access`, `copy`, `correction`, `deletion`, `sharing` ou `other`; `status` é `awaiting_confirmation` (até abrir o link do e-mail), `in_review` (com `confirmed_at`, prazo de 15 dias) ou `answered` (com `answer`, `answered_by_id` e `answered_at`). Guarda nome, e-mail e o idioma do pedido para a resposta. Sem confirmação em 24 horas, sai; respondido, sai 12 meses depois da resposta.

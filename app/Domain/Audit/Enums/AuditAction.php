@@ -30,6 +30,7 @@ enum AuditAction: string
     case AppealAccepted = 'appeal_accepted';
     case AppealRejected = 'appeal_rejected';
     case AppealReopened = 'appeal_reopened';
+    case DataRequestAnswered = 'data_request_answered';
 
     /** Chave de tradução do nome da ação. */
     public function label(): string
