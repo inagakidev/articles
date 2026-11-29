@@ -52,10 +52,38 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
-{
-    // ..
-}
+/*
+ * Testes de navegador: as asserções do Pest esperam o que pedem (são
+ * repetidas até o tempo limite), mas a análise do axe roda uma vez só.
+ * Antes dela, `->assertScript(ANIMATIONS_DONE)` espera a página ficar parada:
+ * as fontes carregadas e duas checagens seguidas, a 100 ms uma da outra, sem
+ * animação ou transição em curso. Ficam de fora as que repetem sem fim
+ * (mascote flutuando, faixas rolantes) e as presas à rolagem (entradas das
+ * seções, progresso da leitura). As duas checagens cobrem também o React
+ * assumindo a página vinda do servidor, quando as entradas recomeçam.
+ */
+const ANIMATIONS_DONE = <<<'JS'
+    (async () => {
+        const busy = () => document.getAnimations().some((animation) =>
+            animation.playState === 'running'
+            && animation.timeline === document.timeline
+            && animation.effect?.getComputedTiming().iterations !== Infinity);
+        const deadline = performance.now() + 4500;
+
+        await document.fonts.ready;
+
+        for (let quiet = 0; quiet < 2;) {
+            if (performance.now() > deadline) {
+                return false;
+            }
+
+            await new Promise((resolve) => setTimeout(resolve, 100));
+            quiet = busy() ? 0 : quiet + 1;
+        }
+
+        return true;
+    })()
+    JS;
 
 /*
 |--------------------------------------------------------------------------

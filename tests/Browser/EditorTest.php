@@ -18,7 +18,6 @@ it('salva sozinho o artigo novo e mostra a prévia', function () {
     $page = visit('/write')
         ->withLocale('pt-BR')
         ->type('#title', 'Filas no Laravel')
-        ->wait(3)
         ->assertSee('Salvo às');
 
     $article = Article::query()->sole();
@@ -28,7 +27,6 @@ it('salva sozinho o artigo novo e mostra a prévia', function () {
 
     $page->assertPathIs("/articles/{$article->id}/edit")
         ->click('a[href$="/preview"], button:has-text("Prévia")')
-        ->wait(2)
         ->assertPathIs("/articles/{$article->id}/preview")
         ->assertSee('Filas no Laravel')
         ->assertSee('Voltar a editar');
@@ -45,15 +43,12 @@ it('envia o rascunho pronto e retira da fila pelo aviso', function () {
 
     visit("/articles/{$article->id}/edit")
         ->withLocale('pt-BR')
-        ->wait(2)
         ->assertSee('Pronto para enviar')
         ->click('Enviar para revisão')
-        ->wait(3)
         ->assertPathIs('/my-articles')
         ->assertSee('“Filas no Laravel” foi enviado para revisão')
         ->assertSee('A revisão leva até 6 horas')
         ->click('[role="status"] button:has-text("Retirar da fila")')
-        ->wait(2)
         ->assertSee('Versão voltou para rascunho');
 
     expect($draft->fresh()->status)->toBe(VersionStatus::Draft);
