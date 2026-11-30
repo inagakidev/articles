@@ -1069,3 +1069,14 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Testes:** a suíte `tests/Backup` faz o dump de verdade, restaura e confere os dados e a retenção; como o dump sai por outra conexão, ela migra o banco a cada teste, como a da busca (D85). O CI instala o cliente do MariaDB.
 - **Alternativas descartadas:** backup dos arquivos da aplicação (o código está no repositório e as imagens no R2); zip sem senha (o bucket guarda nome e e-mail das pessoas); restaurar à mão com `unzip` e `mariadb` (passos esquecidos, sobretudo a retenção depois); bloquear também as imagens (impediria atualizar a foto de perfil na cópia).
 - **Riscos:** perder a `BACKUP_ARCHIVE_PASSWORD` torna os backups inúteis; por isso ela fica também fora do servidor. A restauração em produção só é testada depois do deploy (p8-05 em aberto até lá).
+
+### D108 — Botões, mascotes e topos no celular
+
+- **Status:** Aprovada (30/11/2026).
+- **Contexto:** testando no celular, os mascotes variavam de 88 a 280 px de tela para tela, os botões de ação ora ocupavam a largura toda, ora eram pequenos e centralizados, e o topo da listagem de artigos, num cartão com margens, cortava a órbita do mascote.
+- **Decisão:**
+    - **Mascotes:** abaixo do `sm` (640 px), todo mascote de corpo inteiro tem 120 px, o tamanho do palco das telas de conta, qualquer que seja o do computador. A órbita usa a geometria do palco pequeno e as ondas passam a 150, 200 e 250 px. O rosto (abaixo de 96 px) é um ícone e não muda. No computador, nada muda.
+    - **Botões de ação:** o componente `ActionRow` empilha os botões de uma tela ou estado vazio no celular, cada um com a largura toda e 48 px de altura, o principal primeiro; do `sm` em diante, ficam lado a lado no tamanho do texto. Usado nas aberturas da apresentação e da listagem, nos estados vazios (inclusive o `EmptyState` do painel), nas páginas de erro, em Meus artigos e na chamada final.
+    - **Topos:** no celular, a abertura da listagem fica sem o cartão e sem o fundo pontilhado, como a da apresentação.
+    - **Teste:** `ResponsiveTest` confere, no celular, que os mascotes à vista medem 120 px e que os botões de ação ocupam a largura toda.
+- **Fora:** botões dentro de listas (ações de cada artigo em Meus artigos) e botões de formulário, que já seguiam a prancha.

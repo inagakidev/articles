@@ -11,6 +11,7 @@ import type {
     SearchQuery,
 } from '@/components/search/search-filters';
 import SearchForm from '@/components/search/search-form';
+import ActionRow from '@/components/ui/action-row';
 import { Button } from '@/components/ui/button';
 import Mascot from '@/components/ui/mascot';
 import MascotStage from '@/components/ui/mascot-stage';
@@ -238,7 +239,7 @@ function NoResults({
                             </li>
                         ))}
                     </ul>
-                    <div className="flex flex-wrap gap-2.5">
+                    <ActionRow>
                         {category && (
                             <Button
                                 type="button"
@@ -257,7 +258,7 @@ function NoResults({
                                 {t('search.empty.all_articles')}
                             </Link>
                         </Button>
-                    </div>
+                    </ActionRow>
                     <ShortTermsNotice />
                 </div>
             </section>

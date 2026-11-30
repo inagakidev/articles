@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import CategoriesMarquee from '@/components/landing/categories-marquee';
 import { LandingContainer } from '@/components/landing/section-heading';
+import ActionRow from '@/components/ui/action-row';
 import { Button } from '@/components/ui/button';
 import Mascot from '@/components/ui/mascot';
 import MascotOrbit from '@/components/ui/mascot-orbit';
@@ -82,7 +83,7 @@ export default function Hero({
                         {t('landing.hero.lead')}
                     </p>
 
-                    <div className="flex flex-wrap gap-3">
+                    <ActionRow>
                         <Button
                             asChild
                             size="xl"
@@ -105,7 +106,7 @@ export default function Hero({
                                 {t('landing.cta.read')}
                             </Link>
                         </Button>
-                    </div>
+                    </ActionRow>
                 </div>
 
                 <div className="flex flex-[1_1_360px] animate-rise justify-center [animation-delay:200ms]">

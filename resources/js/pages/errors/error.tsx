@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { House, RotateCw } from 'lucide-react';
+import ActionRow from '@/components/ui/action-row';
 import { Button } from '@/components/ui/button';
 import Mascot from '@/components/ui/mascot';
 import type { MascotArt } from '@/components/ui/mascot';
@@ -52,7 +53,7 @@ export default function ErrorPage({ status }: { status: Status }) {
                     <p className="text-[1.0625rem]/[1.625rem] text-text-secondary">
                         {t(`errors.${status}.text`)}
                     </p>
-                    <div className="flex w-full flex-wrap gap-2.5">
+                    <ActionRow>
                         <Button asChild size="md">
                             <Link href={home()}>
                                 <House aria-hidden="true" />
@@ -70,7 +71,7 @@ export default function ErrorPage({ status }: { status: Status }) {
                                 {t('errors.retry')}
                             </Button>
                         )}
-                    </div>
+                    </ActionRow>
                 </div>
             </section>
         </>

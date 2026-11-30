@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Bookmark, BookmarkMinus, BookmarkX, Eye } from 'lucide-react';
 import { toast } from 'sonner';
 import ArticleCard from '@/components/articles/article-card';
+import ActionRow from '@/components/ui/action-row';
 import { Button } from '@/components/ui/button';
 import Mascot from '@/components/ui/mascot';
 import MascotStage from '@/components/ui/mascot-stage';
@@ -236,11 +237,13 @@ function Empty() {
             <p className="max-w-md text-[0.9375rem] leading-[1.45] text-text-secondary">
                 {t('favorites.empty.text')}
             </p>
-            <Button asChild size="md">
-                <Link href={articlesIndex().url}>
-                    {t('favorites.empty.action')}
-                </Link>
-            </Button>
+            <ActionRow align="center">
+                <Button asChild size="md">
+                    <Link href={articlesIndex().url}>
+                        {t('favorites.empty.action')}
+                    </Link>
+                </Button>
+            </ActionRow>
         </section>
     );
 }

@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { CheckCheck, Trash2 } from 'lucide-react';
 import NotificationRow from '@/components/notifications/notification-row';
 import type { NotificationItem } from '@/components/notifications/types';
+import ActionRow from '@/components/ui/action-row';
 import { Button } from '@/components/ui/button';
 import Mascot from '@/components/ui/mascot';
 import MascotStage from '@/components/ui/mascot-stage';
@@ -217,9 +218,13 @@ function Empty({ filtered }: { filtered: boolean }) {
             <p className="max-w-md text-[0.9375rem] leading-[1.45] text-text-secondary">
                 {t('notifications.empty.text')}
             </p>
-            <Button asChild size="md">
-                <Link href={mine().url}>{t('notifications.empty.action')}</Link>
-            </Button>
+            <ActionRow align="center">
+                <Button asChild size="md">
+                    <Link href={mine().url}>
+                        {t('notifications.empty.action')}
+                    </Link>
+                </Button>
+            </ActionRow>
         </section>
     );
 }

@@ -70,27 +70,36 @@ export default function MascotOrbit({
             className={cn(
                 'relative flex aspect-square items-center justify-center',
                 box,
+                // No celular, o palco é o mesmo em toda tela, como o mascote (D108)
+                '[--orbit-inner:var(--orbit-inner-base)] [--orbit-outer:var(--orbit-outer-base)]',
+                'max-sm:w-60 max-sm:[--orbit-inner:76px] max-sm:[--orbit-outer:104px]',
                 className,
             )}
+            style={
+                {
+                    '--orbit-outer-base': outer,
+                    '--orbit-inner-base': inner,
+                } as CSSProperties
+            }
         >
             <span
                 aria-hidden="true"
                 className="absolute rounded-full border-[1.5px] border-dashed border-pastel-lavender"
-                style={{ inset: `calc(50% - ${outer})` }}
+                style={{ inset: 'calc(50% - var(--orbit-outer))' }}
             />
             <span
                 aria-hidden="true"
                 className="absolute rounded-full border-[1.5px] border-dashed border-surface-selected"
-                style={{ inset: `calc(50% - ${inner})` }}
+                style={{ inset: 'calc(50% - var(--orbit-inner))' }}
             />
             {icons.map(({ Icon, angle, className: color }) => (
                 <span
                     key={angle}
                     aria-hidden="true"
                     className="orbit-item inline-flex size-12 items-center justify-center opacity-80"
-                    style={position(outer, angle)}
+                    style={position('var(--orbit-outer)', angle)}
                 >
-                    <Icon className={cn(icon, color)} />
+                    <Icon className={cn(icon, 'max-sm:size-5', color)} />
                 </span>
             ))}
             {dots.map(({ angle, className: color }) => (
@@ -98,7 +107,7 @@ export default function MascotOrbit({
                     key={angle}
                     aria-hidden="true"
                     className="orbit-item orbit-item-reverse inline-flex size-12 items-center justify-center"
-                    style={position(inner, angle)}
+                    style={position('var(--orbit-inner)', angle)}
                 >
                     <span className={cn('size-4 rounded-full', color)} />
                 </span>
