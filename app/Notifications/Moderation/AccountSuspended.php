@@ -40,9 +40,24 @@ class AccountSuspended extends Notification implements ShouldQueue
         return (new MailMessage)
             ->subject(__('mail.penalty.suspended.subject'))
             ->line(__('mail.penalty.suspended.intro'))
+            ->line(__('mail.penalty.suspended.until', ['date' => $this->endDate()]))
             ->line(__('mail.penalty.policy', ['item' => $this->penalty->policy_item]))
             ->line(__('mail.penalty.reason', ['reason' => $this->penalty->reason]))
             ->action(__('mail.penalty.contest'), $url);
+    }
+
+    /** "8 de dezembro de 2026", no fuso do público, como nas telas (D99). */
+    private function endDate(): string
+    {
+        $end = $this->penalty->ends_at?->copy()->setTimezone('America/Sao_Paulo');
+
+        if ($end === null) {
+            return '';
+        }
+
+        $end->locale(app()->getLocale());
+
+        return $end->isoFormat('LL');
     }
 
     /** @return array<string, mixed> */

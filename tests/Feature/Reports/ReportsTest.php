@@ -242,3 +242,15 @@ test('improcedente não aplica penalidade; denúncia contra quem está suspensa 
             ->where('groups.data.0.target', 'profile')
             ->where('groups.data.0.priority', true));
 });
+
+test('quando só uma das pessoas que denunciaram sai do site, as outras denúncias continuam abertas (RF-373)', function () {
+    $other = User::factory()->create();
+    reportAs($this->reader, 'article', $this->article->id);
+    reportAs($other, 'article', $this->article->id, 'offensive');
+
+    $this->reader->delete();
+
+    expect(Report::query()->where('status', ReportStatus::Open)->where('reporter_id', $other->id)->exists())->toBeTrue();
+    $this->actingAs($this->admin)->get(route('admin.reports'))
+        ->assertInertia(fn (Assert $page) => $page->has('groups.data', 1));
+});

@@ -1253,6 +1253,7 @@
     "admin.appeals.reopen": "Reabrir por 7 dias",
     "mail.penalty.suspended.subject": "Sua conta foi suspensa",
     "mail.penalty.suspended.intro": "Sua conta foi suspensa temporariamente.",
+    "mail.penalty.suspended.until": "A suspensão termina em :date, e a conta volta sozinha.",
     "mail.penalty.banned.subject": "Sua conta foi banida",
     "mail.penalty.banned.intro": "Sua conta foi banida definitivamente.",
     "mail.penalty.policy": "Item da Política de conteúdo: :item.",
