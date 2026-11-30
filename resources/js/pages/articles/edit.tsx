@@ -15,6 +15,7 @@ import SubmitChecklist from '@/components/editor/submit-checklist';
 import type { ChecklistItem } from '@/components/editor/submit-checklist';
 import Toolbar from '@/components/editor/toolbar';
 import { Button } from '@/components/ui/button';
+import { MAIN_ID } from '@/components/ui/skip-link';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import StatusBadge from '@/components/articles/status-badge';
 import { needsAlt } from '@/components/editor/image-alt-field';
@@ -275,7 +276,10 @@ export default function Edit(props: Props) {
                 title={t(isNew ? 'editor.page_title_new' : 'editor.page_title')}
             />
 
-            <header className="sticky top-0 z-30 border-b border-border bg-bg/90 backdrop-blur-md">
+            <header
+                data-sticky-top
+                className="sticky top-0 z-30 border-b border-border bg-bg/90 backdrop-blur-md"
+            >
                 <div className="mx-auto flex h-16 max-w-page items-center gap-3 px-4 sm:px-6">
                     <Link
                         href={mine()}
@@ -363,7 +367,11 @@ export default function Edit(props: Props) {
             )}
 
             <div className="mx-auto flex max-w-page gap-10 px-4 pt-8 pb-32 sm:px-6 lg:pb-16">
-                <main className="mx-auto w-full max-w-reading min-w-0">
+                <main
+                    id={MAIN_ID}
+                    tabIndex={-1}
+                    className="mx-auto w-full max-w-reading min-w-0 outline-none"
+                >
                     <h1 className="sr-only">
                         {t(
                             isNew

@@ -124,8 +124,20 @@ register_shutdown_function(function (): void {
  */
 function inPortuguese(mixed $page): mixed
 {
+    // Pela rota do idioma, que funciona em qualquer tela e largura (o botão
+    // do cabeçalho não existe no login nem no painel, e some no celular)
     if ($page->script('document.documentElement.lang') === 'en') {
-        $page->click('header button[aria-label^="Language"]');
+        $page->script(<<<'JS'
+            async () => {
+                const token = decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)[1]);
+                await fetch('/locale', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': token },
+                    body: JSON.stringify({ locale: 'pt_BR' }),
+                });
+                location.reload();
+            }
+            JS);
     }
 
     return $page->assertScript('document.documentElement.lang', 'pt-BR')

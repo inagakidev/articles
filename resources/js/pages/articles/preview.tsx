@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { ArrowLeft, Eye, Send } from 'lucide-react';
 import ArticleView from '@/components/articles/article-view';
 import { Button } from '@/components/ui/button';
+import { MAIN_ID } from '@/components/ui/skip-link';
 import { useTranslation } from '@/lib/i18n';
 import { edit } from '@/routes/articles';
 import * as submission from '@/routes/articles/submission';
@@ -45,7 +46,10 @@ export default function Preview({ articleId, canSubmit, article }: Props) {
                 title={`${t('preview.title')}: ${article.title || t('preview.untitled')}`}
             />
 
-            <div className="sticky top-0 z-30 border-b border-pastel-lavender bg-surface-muted/95 backdrop-blur-md dark:border-border">
+            <div
+                data-sticky-top
+                className="sticky top-0 z-30 border-b border-pastel-lavender bg-surface-muted/95 backdrop-blur-md dark:border-border"
+            >
                 <div className="mx-auto flex max-w-page flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
                     <span className="inline-flex items-center gap-2 font-display font-extrabold">
                         <Eye
@@ -85,10 +89,12 @@ export default function Preview({ articleId, canSubmit, article }: Props) {
                 </div>
             </div>
 
-            <ArticleView
-                article={article}
-                byline={t('preview.not_published')}
-            />
+            <main id={MAIN_ID} tabIndex={-1} className="outline-none">
+                <ArticleView
+                    article={article}
+                    byline={t('preview.not_published')}
+                />
+            </main>
         </>
     );
 }

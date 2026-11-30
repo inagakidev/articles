@@ -27,7 +27,10 @@ export default function ReadingHeader() {
     const toc = article?.toc ?? [];
 
     return (
-        <header className="sticky top-0 z-20 border-b border-border bg-bg/80 backdrop-blur-md backdrop-saturate-150">
+        <header
+            data-sticky-top
+            className="sticky top-0 z-20 border-b border-border bg-bg/80 backdrop-blur-md backdrop-saturate-150"
+        >
             <div className="mx-auto flex h-16 max-w-page items-center gap-2 px-4 sm:gap-4 sm:px-8">
                 <Link
                     href={articles()}

@@ -202,6 +202,9 @@
             color-mix(in srgb, var(--color-primary) 40%, transparent);
         pointer-events: none;
         opacity: 0;
+        /* Já centrada antes da animação começar: no atraso de cada onda, sem
+           isso ela ficava invisível mas deslocada, e alargava a página */
+        transform: translate(-50%, -50%);
         animation: ripple 2.6s ease-out infinite;
     }
     @keyframes ripple {

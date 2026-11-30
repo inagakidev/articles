@@ -5,6 +5,7 @@ import AdminNav from '@/components/admin/admin-nav';
 import SiteLogo from '@/layouts/parts/site-logo';
 import AccountMenu from '@/layouts/parts/account-menu';
 import Pill from '@/components/ui/pill';
+import SkipLink, { MAIN_ID } from '@/components/ui/skip-link';
 import { useTranslation } from '@/lib/i18n';
 import { home } from '@/routes';
 
@@ -19,6 +20,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
     return (
         <div className="flex min-h-svh flex-col bg-bg text-text-primary">
+            <SkipLink />
             <header className="border-b border-border bg-surface">
                 <div className="flex h-16 items-center gap-3.5 px-4 sm:px-6">
                     <SiteLogo compactOnMobile height={30} />
@@ -56,7 +58,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             </header>
             <div className="flex flex-1 flex-col lg:flex-row">
                 <AdminNav />
-                <main className="flex min-w-0 flex-1 flex-col gap-6 px-4 pt-6 pb-16 sm:px-8 sm:pt-7 lg:border-l lg:border-border">
+                <main
+                    id={MAIN_ID}
+                    tabIndex={-1}
+                    className="flex min-w-0 flex-1 flex-col gap-6 px-4 pt-6 pb-16 outline-none sm:px-8 sm:pt-7 lg:border-l lg:border-border"
+                >
                     {children}
                 </main>
             </div>

@@ -365,6 +365,12 @@
         }
     }
 
+    /* Cabeçalho fixo no topo (leitura, apresentação, editor e prévia): o
+       foco do teclado não para embaixo dele (WCAG 2.4.11) */
+    html:has([data-sticky-top]) {
+        scroll-padding-top: 6rem;
+    }
+
     /* Barra flutuante de baixo no celular (D97): toasts e o foco do
        teclado ficam acima dela */
     @media (width < 48rem) {
