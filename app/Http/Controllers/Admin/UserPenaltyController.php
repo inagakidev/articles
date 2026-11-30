@@ -10,6 +10,7 @@ use App\Domain\Moderation\Exceptions\PenaltyRefused;
 use App\Domain\Moderation\Queries\ContentPolicyItems;
 use App\Domain\Moderation\Queries\UserOverview;
 use App\Domain\Moderation\Rules\PenaltyRules;
+use App\Domain\Reports\Queries\OpenReportsAbout;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PenaltyRequest;
 use App\Models\Penalty;
@@ -71,7 +72,7 @@ class UserPenaltyController extends Controller
         ]);
     }
 
-    public function show(Request $request, User $user, UserOverview $overview, ContentPolicyItems $policy): Response
+    public function show(Request $request, User $user, UserOverview $overview, OpenReportsAbout $openReports, ContentPolicyItems $policy): Response
     {
         return Inertia::render('admin/user', [
             'user' => [
@@ -86,7 +87,7 @@ class UserPenaltyController extends Controller
                 'suspendedUntil' => $user->isSuspended() ? $user->suspended_until?->toIso8601String() : null,
                 'banned' => $user->isBanned(),
             ],
-            'stats' => $overview->for($user),
+            'stats' => [...$overview->for($user), 'openReports' => $openReports->count($user)],
             'penalties' => $user->penalties()->with(['decidedBy:id,name', 'appeal'])->latest('starts_at')->get()
                 ->map(fn (Penalty $penalty) => [
                     'id' => $penalty->id,

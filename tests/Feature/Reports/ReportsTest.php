@@ -254,3 +254,15 @@ test('quando só uma das pessoas que denunciaram sai do site, as outras denúnci
     $this->actingAs($this->admin)->get(route('admin.reports'))
         ->assertInertia(fn (Assert $page) => $page->has('groups.data', 1));
 });
+
+test('a conta no painel mostra as denúncias abertas contra ela, o perfil e o que ela escreveu', function () {
+    $comment = Comment::factory()->for(Article::factory()->published()->create())->create(['user_id' => $this->author->id]);
+    reportAs($this->reader, 'article', $this->article->id);
+    reportAs($this->reader, 'comment', $comment->id, 'offensive');
+    reportAs($this->reader, 'profile', $this->author->id, 'other', 'Username é propaganda.');
+    // Denúncia contra outra pessoa não entra na conta
+    reportAs($this->reader, 'article', Article::factory()->published()->create()->id);
+
+    $this->actingAs($this->admin)->get(route('admin.users.show', $this->author))
+        ->assertInertia(fn (Assert $page) => $page->where('stats.openReports', 3));
+});
