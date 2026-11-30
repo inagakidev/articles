@@ -1009,3 +1009,14 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Atendimento no painel** em "Pedidos de dados", no padrão de "Contestações": só os confirmados, do mais antigo para o mais novo, com o prazo e o aviso de atraso; a resposta é um texto que vai por e-mail. A auditoria registra a resposta pelo protocolo e o tipo, sem nome nem e-mail de quem pediu. A cópia dos dados em arquivo, quando pedida, segue com a resposta escrita; gerá-la automaticamente fica para depois.
     - **Retenção** (nova na tabela §2.23): sem confirmação em 24 horas, o pedido sai; respondido, sai 12 meses depois da resposta, como as denúncias.
 - **Alternativas descartadas:** exigir login (quem tem a conta suspensa ou perdeu o acesso não conseguiria pedir); manter só o e-mail de privacidade (sem protocolo nem prazo controlado).
+
+### D103 — Páginas de erro e mensagens de validação
+
+- **Status:** Aprovada (29/11/2026).
+- **Contexto:** só a 404 tinha página própria; os outros erros caíam na página padrão do Laravel, que com `APP_DEBUG` ligado mostra o código. As mensagens de validação em português traduziam só 8 nomes de campo, e o resto saía cru ("O campo cover_alt é obrigatório").
+- **Decisão:**
+    - **403, 429 e 500** viram uma página do site (`errors/error`), no desenho da 404, com o mascote do DESIGN §5.3 ("dormindo" no 500; "pensativo" no 403 e "esperando" no 429, que o DESIGN não define). Em desenvolvimento, o 500 continua com os detalhes do Laravel; com `APP_DEBUG` desligado, nenhum detalhe aparece. Pedidos JSON e de imagens continuam com a resposta curta.
+    - **419** (sessão expirada): volta para a página com um aviso, sem perder o lugar, como recomenda o Inertia.
+    - **503** (manutenção): página simples em Blade, nos dois temas e sem JavaScript, porque a manutenção responde antes da sessão e do Inertia.
+    - **Validação:** todo campo validado tem nome legível em português e inglês (`validation.attributes`), com um teste que falha quando um campo novo fica sem nome.
+- **Alternativas descartadas:** página Inertia para o 503 (precisaria da sessão e dos dados compartilhados, que não existem nesse momento); página para o 419 (a pessoa perderia o que estava fazendo).

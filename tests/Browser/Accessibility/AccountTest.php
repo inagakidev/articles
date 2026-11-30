@@ -153,3 +153,18 @@ it('não tem problemas de acessibilidade na exclusão de conta, do pedido ao can
 
     expect($user->fresh()->isPendingDeletion())->toBeFalse();
 })->with(['claro', 'escuro', 'celular']);
+
+it('não tem problemas de acessibilidade na página de erro', function (string $mode) {
+    $this->actingAs(User::factory()->create());
+
+    $page = visit('/admin')->withLocale('pt-BR');
+    $page = match ($mode) {
+        'escuro' => $page->inDarkMode(),
+        'celular' => $page->on()->mobile(),
+        default => $page,
+    };
+
+    $page->assertSee('Esta página não é para você')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues();
+})->with(['claro', 'escuro', 'celular']);
