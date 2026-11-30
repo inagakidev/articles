@@ -15,6 +15,8 @@ use App\Http\Controllers\NotFoundController;
 use App\Http\Controllers\PolicyController;
 use App\Http\Controllers\Privacy\DataRequestController;
 use App\Http\Controllers\Profiles\ShowProfileController;
+use App\Support\Mail\Resend\ResendWebhookController;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -114,3 +116,10 @@ require __DIR__.'/notifications.php';
 // Endereço que não existe: a página 404 do site, com o cabeçalho e o idioma
 // de sempre, porque o fallback passa pelos middlewares da web.
 Route::fallback(NotFoundController::class);
+
+// Avisos de entrega do provedor de e-mail (D71, D106): sem sessão nem CSRF,
+// a origem é conferida pela assinatura do webhook.
+Route::post('webhooks/mail/resend', ResendWebhookController::class)
+    ->withoutMiddleware(ValidateCsrfToken::class)
+    ->middleware('throttle:120,1')
+    ->name('webhooks.mail.resend');

@@ -557,7 +557,7 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
 
 ### D71 — Provedor de e-mail com baixo acoplamento
 
-- **Status:** Proposta (19/11/2026). **O provedor de e-mail é uma decisão em aberto até a P8-01.**
+- **Status:** Aprovada; o provedor foi escolhido na D106 (30/11/2026), que ajusta a parte de falha do provedor.
 - **Contexto:** hoje os e-mails saem pela fila para o Mailpit, que só existe no desenvolvimento. Em produção, um provedor entrega os e-mails, assina com o domínio (DKIM) e avisa sobre bounces e reclamações. O projeto quer poder trocar de provedor sem retrabalho.
 - **Decisão:**
     - **Envio:** a aplicação só envia por `Notification` ou `Mailable` do Laravel, sempre pela fila. O provedor é escolhido só por configuração (`MAIL_MAILER` e `config/mail.php`); trocar de provedor é mudar o `.env` e, se preciso, instalar o pacote do transporte. Nenhum SDK de provedor entra no domínio.
@@ -1041,3 +1041,17 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Movimento:** decorativo e contínuo, por isso para com "Pausar animações"; com "reduzir movimento", fica parado. O documento e a linha que cresce ficam fora do leitor de tela; a lista é lida normalmente.
     - **Tema e idioma** continuam fora do rodapé, como na D104. Sai o texto sobre o site, que o cabeçalho e a apresentação já contam.
 - **Alternativas descartadas:** manter o mascote junto (o rodapé ficaria com três assuntos); a linha sem animação (a pessoa pediu os dois desenhos como estão).
+
+### D106 — Provedor de e-mail: Resend, no plano gratuito
+
+- **Status:** Aprovada (30/11/2026).
+- **Contexto:** p8-01. Comparação pelos critérios da D71, com preços conferidos em novembro de 2026: Resend, Amazon SES, Cloudflare Email Service, Postmark e Mailgun. O volume esperado no começo é de centenas a poucos milhares de e-mails por mês (confirmação de conta, senha, decisões da revisão, penalidades, exclusão de conta e pedidos de dados). Foi pedido manter o MVP no gratuito.
+- **Decisão:**
+    - **Provedor:** Resend, no plano gratuito (3.000 e-mails por mês, até 100 por dia), com o domínio na região de São Paulo (`sa-east-1`). Driver nativo do Laravel (`MAIL_MAILER=resend`, pacote `resend/resend-php`, licença MIT).
+    - **Sempre no gratuito durante o MVP:** nenhum plano pago, IP dedicado ou provedor reserva pago. Passar disso pede uma decisão nova.
+    - **Sem provedor reserva:** a D71 previa o `failover` com um reserva e o `log` no fim. Não há reserva gratuito que valha (o SES só dá créditos de entrada), e cair no `log` jogaria o e-mail fora. Então o mailer é só o Resend: um envio que falha fica nos jobs com falha por 7 dias (D67) e volta com `queue:retry`, inclusive se o limite diário estourar.
+    - **Avisos de bounce e reclamação:** o webhook `POST /webhooks/mail/resend` confere a assinatura (padrão Svix, até 5 minutos de diferença) e traduz bounce definitivo e reclamação para `EmailBounced` e `EmailComplained` (p6-17). Bounce temporário e os outros avisos são aceitos e ignorados.
+    - **LGPD:** os e-mails saem de São Paulo, mas os registros de envio ficam nos Estados Unidos. A Política de privacidade nomeia o Resend como operador e diz onde ficam os registros.
+    - **Domínio:** SPF, DKIM e DMARC no DNS antes do primeiro envio real (P8-12, passo a passo em `DEPLOY.md`).
+- **Alternativas descartadas:** Amazon SES (dados no Brasil e mais barato por e-mail, mas sem plano gratuito, com conta limitada até a liberação e avisos pelo SNS); Cloudflare Email Service (em beta e exige o Workers Paid); Postmark e Mailgun (gratuito de 100 e-mails, por mês ou por dia, e sem envio do Brasil); Brevo (sem driver nativo do Laravel).
+- **Riscos:** o limite de 100 por dia pode estourar num pico de cadastros; os e-mails desse dia saem no seguinte pelo `queue:retry`. A conta do Resend é um ponto único de falha do e-mail.

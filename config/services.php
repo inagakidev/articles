@@ -14,6 +14,13 @@ return [
     |
     */
 
+    // Provedor de e-mail (D106). A chave envia; o segredo confere a
+    // assinatura dos avisos de bounce e reclamação.
+    'resend' => [
+        'key' => env('RESEND_API_KEY'),
+        'webhook_secret' => env('RESEND_WEBHOOK_SECRET'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
