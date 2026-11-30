@@ -1514,5 +1514,7 @@
     "errors.500.text": "O erro já foi registrado e vamos olhar. Tente de novo daqui a pouco.",
     "errors.503.title": "Voltamos já",
     "errors.503.text": "O he4rt ink está em manutenção por alguns minutos. Nada do que você escreveu se perde.",
-    "errors.419": "A página ficou aberta por muito tempo. Tente de novo."
+    "errors.419": "A página ficou aberta por muito tempo. Tente de novo.",
+    "common.loading": "Carregando",
+    "auth.email_example": "voce@exemplo.dev"
 }
