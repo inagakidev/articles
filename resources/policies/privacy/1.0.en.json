@@ -168,7 +168,7 @@
                     "list": [
                         "Hosting of the site and the database.",
                         "Cloudflare R2, for images and backups, in separate accounts.",
-                        "Service that sends account emails and notices."
+                        "Resend, to send account emails and notices. Emails are sent from São Paulo; the sending logs are kept in the United States."
                     ]
                 },
                 {

@@ -164,7 +164,7 @@
                     "list": [
                         "Hospedagem do site e do banco de dados.",
                         "Cloudflare R2, para imagens e backups, em contas separadas.",
-                        "Serviço de envio de e-mails de conta e de avisos."
+                        "Resend, para enviar os e-mails de conta e de avisos. Os e-mails saem de São Paulo; os registros de envio ficam nos Estados Unidos."
                     ]
                 },
                 {

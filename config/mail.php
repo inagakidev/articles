@@ -37,9 +37,11 @@ return [
 
     'mailers' => [
 
-        // Nenhum provedor de e-mail está escolhido: a escolha fica para a
-        // hospedagem, pelos critérios da D71. O provedor entra aqui como mais
-        // um mailer, sem mudar o código da aplicação.
+        // Em produção, o Resend (D106), escolhido só pelo MAIL_MAILER. No
+        // desenvolvimento, o Mailpit pelo smtp; nos testes, o array.
+        'resend' => [
+            'transport' => 'resend',
+        ],
 
         'smtp' => [
             'transport' => 'smtp',

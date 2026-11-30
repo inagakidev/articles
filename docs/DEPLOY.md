@@ -5,9 +5,8 @@ Ploi, com MariaDB no próprio servidor e imagens no Cloudflare R2. Este
 passo a passo cobre a p8-02 e a p8-04; o backup (p8-05) e a validação
 (p8-06) têm as próprias tarefas.
 
-> **Bloqueio:** o provedor de e-mail ainda não foi escolhido (p8-01, D71).
-> Sem ele, ninguém confirma a conta nem recupera a senha. Escolha o provedor
-> antes de abrir o site ao público.
+> **Antes de abrir ao público:** o e-mail (seção 5) precisa estar conferido.
+> Sem ele, ninguém confirma a conta nem recupera a senha.
 
 ## 1. Servidor
 
@@ -54,7 +53,30 @@ passo a passo cobre a p8-02 e a p8-04; o backup (p8-05) e a validação
    conexões vindas dele): sem isso, a aplicação não sabe o IP real nem que a
    visita veio por https (`config/trustedproxy.php`).
 
-## 5. Fila e agendador
+## 5. E-mail (Resend, D106)
+
+O plano gratuito do Resend basta para o MVP: 3.000 e-mails por mês e 100
+por dia. Não troque de plano sem uma decisão nova (D106).
+
+1. Crie a conta no Resend e adicione o domínio `he4rt.ink` na região
+   **São Paulo (sa-east-1)**.
+2. No DNS do Cloudflare, crie os registros que o Resend mostrar: SPF e DKIM
+   (os dois sem o proxy, a nuvem cinza) e um DMARC, começando por
+   `v=DMARC1; p=none; rua=mailto:privacidade@he4rt.ink`. Espere o Resend
+   marcar o domínio como verificado.
+3. Crie uma chave de API só com permissão de envio, restrita ao domínio, e
+   cole em `RESEND_API_KEY`.
+4. Em **Webhooks**, cadastre `https://he4rt.ink/webhooks/mail/resend` com os
+   eventos `email.bounced` e `email.complained`, e cole o segredo
+   (`whsec_...`) em `RESEND_WEBHOOK_SECRET`.
+5. Confira o envio: `php artisan mail:test voce@exemplo.dev`. O comando
+   envia na hora e mostra o erro do Resend, se houver.
+
+Se um dia o limite diário estourar, os e-mails que falharem ficam nos jobs
+com falha por 7 dias; no dia seguinte, `php artisan queue:retry all` os
+reenvia.
+
+## 6. Fila e agendador
 
 1. Em **Queue**, crie um worker: conexão `database`, fila `default`,
    `--tries=3 --max-time=3600`. O deploy reinicia o worker sozinho.
@@ -63,7 +85,7 @@ passo a passo cobre a p8-02 e a p8-04; o backup (p8-05) e a validação
    de artigo sem uso há 24 horas, as versões substituídas além das cinco
    mais recentes de cada artigo e os registros antigos.
 
-## 6. Primeiro deploy
+## 7. Primeiro deploy
 
 1. Clique em **Deploy**.
 2. Pelo terminal do Ploi (SSH), crie a administradora:
