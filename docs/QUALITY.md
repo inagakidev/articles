@@ -179,3 +179,16 @@ Rodam no navegador, pelas telas, com cada pessoa fazendo o seu passo (`tests/Bro
 | Auditoria sem dados de quem saiu                               | `RetentionTest`                                                         | ok        |
 | Pedido de dados: auditoria só com protocolo e tipo             | `DataRequestTest`                                                       | ok        |
 | Lista de curtidas e favoritos privada; só a contagem é pública | `LikesTest`, `FavoritesTest`                                            | ok        |
+
+## p8-05 — Backup e restauração
+
+**Critério:** uma restauração testada a partir do backup.
+
+| Item                     | Como foi verificado                                                                                                                                                                    | Evidência                                        | Resultado |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | --------- |
+| Backup do banco cifrado  | `backup:run --only-db` no banco local: zip com o dump, conferido depois de gravado, cifrado com AES-256 (método 259 no zip); `unzip` sem a senha não abre                              | Execução local (30/11/2026); `BackupRestoreTest` | ok        |
+| Restauração local        | Backup do banco de desenvolvimento restaurado em outro banco pelo `backup:restore`: as mesmas contagens de usuários, artigos, versões e comentários e o mesmo hash de todos os e-mails | Execução local (30/11/2026)                      | ok        |
+| Restauração automatizada | Dump de verdade, mudança no banco, restauração: os dados voltam, o que foi criado depois some e a conta não confirmada vencida sai pela retenção (RF-375)                              | `tests/Backup/BackupRestoreTest.php`             | ok        |
+| Senha errada             | A restauração para com o aviso de `BACKUP_ARCHIVE_PASSWORD`, sem mexer no banco                                                                                                        | `BackupRestoreTest`                              | ok        |
+| Cópia das imagens        | Novas entram, mudadas são recopiadas, apagadas ficam 35 dias                                                                                                                           | `tests/Feature/Backup/MirrorMediaTest.php`       | ok        |
+| Restauração em produção  | Pelo roteiro do `DEPLOY.md`, a partir do bucket de backups                                                                                                                             | Depende do deploy (domínio pendente)             | aberto    |

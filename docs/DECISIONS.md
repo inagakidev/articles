@@ -373,7 +373,7 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
 
 ### D55 — Backups
 
-- **Status:** Aprovada (14/11/2026).
+- **Status:** Aprovada (14/11/2026); implementada na D107 (30/11/2026).
 - **Decisão:** spatie/laravel-backup, com backup diário do banco, retenção de sete cópias diárias e quatro semanais, destino em bucket R2 privado exclusivo para backups, notificação por e-mail em caso de falha ou backup antigo e teste de restauração na p8-05.
 - **Imagens:** o pacote copia apenas arquivos locais e não lê o bucket de imagens. As imagens terão uma cópia própria e agendada do bucket de imagens para o bucket de backups, guardando por um período os objetos apagados, para que uma restauração do banco encontre as imagens que ele referencia.
 - **Conta separada:** o bucket de backups fica em uma conta Cloudflare diferente da conta das imagens, para que a suspensão de uma conta ou uma credencial comprometida não atinja imagens e backups ao mesmo tempo. A credencial da aplicação acessa só esse bucket. Como a limpeza das cópias antigas e o monitoramento do pacote precisam listar e apagar, a proteção contra exclusão indevida vem de uma regra de retenção (bloqueio) no próprio bucket, que impede apagar cópias recentes mesmo com a credencial comprometida. A disponibilidade desse recurso no R2 e o prazo do bloqueio são confirmados ao configurar o backup (p8-05).
@@ -1055,3 +1055,17 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Domínio:** SPF, DKIM e DMARC no DNS antes do primeiro envio real (P8-12, passo a passo em `DEPLOY.md`).
 - **Alternativas descartadas:** Amazon SES (dados no Brasil e mais barato por e-mail, mas sem plano gratuito, com conta limitada até a liberação e avisos pelo SNS); Cloudflare Email Service (em beta e exige o Workers Paid); Postmark e Mailgun (gratuito de 100 e-mails, por mês ou por dia, e sem envio do Brasil); Brevo (sem driver nativo do Laravel).
 - **Riscos:** o limite de 100 por dia pode estourar num pico de cadastros; os e-mails desse dia saem no seguinte pelo `queue:retry`. A conta do Resend é um ponto único de falha do e-mail.
+
+### D107 — Backup e restauração
+
+- **Status:** Aprovada (30/11/2026).
+- **Contexto:** p8-05, pela D55. Tudo no gratuito do MVP: o R2 da segunda conta do Cloudflare e o e-mail do Resend (D106) só para falhas.
+- **Decisão:**
+    - **Banco:** `spatie/laravel-backup` (licença MIT) copia só o banco, todo dia entre 1h e 3h em Brasília, num zip cifrado com AES-256 (`BACKUP_ARCHIVE_PASSWORD`), conferido depois de gravado. Ficam 7 cópias diárias e 4 semanais. O código vem do repositório e não entra no backup.
+    - **Destino:** disco `r2-backups`, bucket privado de outra conta do Cloudflare, com credencial só dele (D55). Uma regra de bloqueio do R2 (bucket lock) no prefixo do banco impede apagar as cópias da última semana, mesmo com a credencial vazada. No desenvolvimento e nos testes, a pasta local `storage/app/backups`.
+    - **Imagens:** `media:backup` copia o bucket de imagens para a pasta `imagens/` do bucket de backups: copia o que é novo ou mudou e mantém por 35 dias (a idade da cópia mais antiga do banco) o que sumiu da origem, para um banco restaurado achar as imagens que referencia. O prefixo das imagens fica fora do bloqueio, porque uma foto de perfil trocada sobrescreve a cópia.
+    - **Restauração:** `backup:restore` baixa o backup (o mais recente ou o indicado), abre com a senha e importa pelo cliente do MariaDB, com a senha do banco num arquivo temporário. Restaurando o banco da aplicação, roda em seguida as mesmas rotinas de retenção do agendador (RF-375). O roteiro, com as imagens e a reaplicação dos pedidos de exclusão (RF-376), está no `DEPLOY.md`.
+    - **Avisos:** e-mail só para backup que falhou, cópia atrasada (mais de um dia) ou limpeza que falhou. Um e-mail por dia de sucesso gastaria o limite gratuito (D106).
+    - **Testes:** a suíte `tests/Backup` faz o dump de verdade, restaura e confere os dados e a retenção; como o dump sai por outra conexão, ela migra o banco a cada teste, como a da busca (D85). O CI instala o cliente do MariaDB.
+- **Alternativas descartadas:** backup dos arquivos da aplicação (o código está no repositório e as imagens no R2); zip sem senha (o bucket guarda nome e e-mail das pessoas); restaurar à mão com `unzip` e `mariadb` (passos esquecidos, sobretudo a retenção depois); bloquear também as imagens (impediria atualizar a foto de perfil na cópia).
+- **Riscos:** perder a `BACKUP_ARCHIVE_PASSWORD` torna os backups inúteis; por isso ela fica também fora do servidor. A restauração em produção só é testada depois do deploy (p8-05 em aberto até lá).

@@ -18,6 +18,10 @@
         <testsuite name="Search">
             <directory>tests/Search</directory>
         </testsuite>
+        <!-- Também migra a cada teste: o dump do backup só vê dados confirmados -->
+        <testsuite name="Backup">
+            <directory>tests/Backup</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>

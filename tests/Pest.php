@@ -21,10 +21,11 @@ pest()->extend(TestCase::class)
 
 // O FULLTEXT do InnoDB só enxerga o que foi confirmado, então a busca por
 // texto não roda dentro da transação do RefreshDatabase: cada teste migra o
-// banco do zero (D85). A suíte roda por último.
+// banco do zero (D85). O backup é igual: o dump sai por outra conexão (D107).
+// Essas suítes rodam por último.
 pest()->extend(TestCase::class)
     ->use(DatabaseMigrations::class)
-    ->in('Search');
+    ->in('Search', 'Backup');
 
 /*
 |--------------------------------------------------------------------------
