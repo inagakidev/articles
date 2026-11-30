@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Settings;
 
+use App\Http\Requests\Articles\ArticleImageRequest;
+use App\Rules\MaxImagePixels;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\File;
@@ -19,6 +21,8 @@ class AvatarUpdateRequest extends FormRequest
                 'required',
                 File::types(['jpg', 'jpeg', 'png', 'webp'])->max(self::MAX_KB),
                 'dimensions:min_width=96,min_height=96',
+                // Como nas imagens dos artigos: arquivo pequeno que vira imagem enorme
+                new MaxImagePixels(ArticleImageRequest::MAX_PIXELS),
             ],
         ];
     }
