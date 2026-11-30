@@ -41,32 +41,3 @@ export function LanguageToggle({ className }: { className?: string }) {
         </Button>
     );
 }
-
-/** Lista do rodapé, com os idiomas pelo nome. */
-export function LanguageSelect() {
-    const { locale, t } = useTranslation();
-
-    return (
-        <div className="flex flex-col gap-1.5">
-            <label htmlFor="idioma" className="text-caption font-bold">
-                {t('language.label')}
-            </label>
-            <select
-                id="idioma"
-                value={locale}
-                onChange={(event) => changeLocale(event.target.value as Locale)}
-                className="h-10 rounded-full border border-border-strong bg-surface px-3 text-meta text-text-primary"
-            >
-                {locales.map((option) => (
-                    <option
-                        key={option}
-                        value={option}
-                        lang={option.replace('_', '-')}
-                    >
-                        {localeNames[option].name}
-                    </option>
-                ))}
-            </select>
-        </div>
-    );
-}

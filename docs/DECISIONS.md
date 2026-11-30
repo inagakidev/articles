@@ -1020,3 +1020,13 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **503** (manutenção): página simples em Blade, nos dois temas e sem JavaScript, porque a manutenção responde antes da sessão e do Inertia.
     - **Validação:** todo campo validado tem nome legível em português e inglês (`validation.attributes`), com um teste que falha quando um campo novo fica sem nome.
 - **Alternativas descartadas:** página Inertia para o 503 (precisaria da sessão e dos dados compartilhados, que não existem nesse momento); página para o 419 (a pessoa perderia o que estava fazendo).
+
+### D104 — Rodapé com o mascote que reage
+
+- **Status:** Aprovada (29/11/2026).
+- **Contexto:** o rodapé tinha logo, texto, três links de políticas e as listas de tema e idioma. Entre as ideias propostas, a escolhida foi "Mascote que reage", sem a troca de tema e idioma no rodapé e com mais movimento.
+- **Decisão:**
+    - **Rodapé** (`site-footer.tsx`, nas páginas públicas, na leitura e na apresentação): um balão com a fala do mascote, os links em três grupos (Ler: Artigos, Buscar; Escrever: Meus artigos ou Criar conta, Como funciona a revisão; Políticas: Termos, Privacidade, Pedido de dados) e "Começar a escrever". O mascote muda de pose (lendo, procurando, escrevendo, pensativo, comemorando) e o balão muda de fala com o link sob o mouse ou com o foco; ao sair do rodapé, volta ao descanso. "Começar a escrever" comemora com confete ao receber o mouse ou o foco. A navegação não espera a animação. Embaixo, a logo e o texto sobre o site.
+    - **Acessibilidade:** o mascote é decorativo e o balão não é anunciado a cada troca (seria ruído para quem usa leitor de tela). O flutuar para com "Pausar animações", e o confete some nesse modo; "reduzir movimento" encurta tudo.
+    - **Tema e idioma** saem do rodapé. No celular continuam ao alcance: no menu ☰ do cabeçalho do site, no cabeçalho da apresentação, no cabeçalho da leitura para visitante e, para quem entrou, em Configurações > Aparência. As listas `LanguageSelect` e `ThemeSelect`, sem outro uso, saem do código.
+- **Alternativas descartadas:** balão como região `aria-live` (anunciaria uma frase a cada link percorrido); confete no clique (a página troca antes de a animação aparecer).

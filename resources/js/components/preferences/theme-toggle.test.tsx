@@ -53,16 +53,4 @@ describe('seleção de tema no site', () => {
         expect(localStorage.getItem('appearance')).toBe('system');
         expect(isDark()).toBe(false);
     });
-
-    it('a lista do rodapé aplica a opção escolhida', async () => {
-        const { ThemeSelect } = await loadComponents();
-        render(<ThemeSelect />);
-
-        fireEvent.change(screen.getByLabelText('Tema'), {
-            target: { value: 'dark' },
-        });
-
-        expect(isDark()).toBe(true);
-        expect(screen.getByLabelText('Tema')).toHaveValue('dark');
-    });
 });

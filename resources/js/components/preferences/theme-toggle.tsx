@@ -46,32 +46,3 @@ export function ThemeToggle({ className }: { className?: string }) {
         </Button>
     );
 }
-
-/** Lista do rodapé, com as três opções visíveis. */
-export function ThemeSelect() {
-    const { appearance, updateAppearance } = useAppearance();
-    const { t } = useTranslation();
-
-    return (
-        <div className="flex flex-col gap-1.5">
-            <label htmlFor="tema" className="text-caption font-bold">
-                {t('theme.label')}
-            </label>
-            <select
-                id="tema"
-                value={appearance}
-                onChange={(event) => {
-                    const value = event.target.value as Appearance;
-                    revealFrom(event.target, () => updateAppearance(value));
-                }}
-                className="h-10 rounded-full border border-border-strong bg-surface px-3 text-meta text-text-primary"
-            >
-                {themes.map((theme) => (
-                    <option key={theme.value} value={theme.value}>
-                        {t(theme.key)}
-                    </option>
-                ))}
-            </select>
-        </div>
-    );
-}
