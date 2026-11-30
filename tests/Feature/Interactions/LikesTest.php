@@ -98,3 +98,18 @@ test('Meus artigos mostra as curtidas dos publicados', function () {
     $this->actingAs($article->author)->get(route('articles.mine'))
         ->assertInertia(fn (Assert $page) => $page->where('sections.published.0.likes', 1));
 });
+
+test('excluir o artigo de vez apaga as curtidas dele e as dos comentários (RF-372)', function () {
+    $article = Article::factory()->published()->create();
+    $comment = Comment::factory()->for($article)->create();
+    $reader = User::factory()->create();
+    ArticleLike::query()->insert(['article_id' => $article->id, 'user_id' => $reader->id, 'created_at' => now()]);
+    CommentLike::query()->insert(['comment_id' => $comment->id, 'user_id' => $reader->id, 'created_at' => now()]);
+    $kept = Article::factory()->published()->create();
+    ArticleLike::query()->insert(['article_id' => $kept->id, 'user_id' => $reader->id, 'created_at' => now()]);
+
+    $article->forceDelete();
+
+    expect(ArticleLike::query()->pluck('article_id')->all())->toBe([$kept->id])
+        ->and(CommentLike::query()->count())->toBe(0);
+});

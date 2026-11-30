@@ -1253,6 +1253,7 @@
     "admin.appeals.reopen": "Reopen for 7 days",
     "mail.penalty.suspended.subject": "Your account was suspended",
     "mail.penalty.suspended.intro": "Your account was temporarily suspended.",
+    "mail.penalty.suspended.until": "The suspension ends on :date, and the account comes back on its own.",
     "mail.penalty.banned.subject": "Your account was banned",
     "mail.penalty.banned.intro": "Your account was permanently banned.",
     "mail.penalty.policy": "Content policy item: :item.",
