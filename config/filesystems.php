@@ -40,7 +40,9 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Sem rota pública de arquivos: as imagens saem pelo MediaController,
+            // com a regra de acesso de cada uma (D53)
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

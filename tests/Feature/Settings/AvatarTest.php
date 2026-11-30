@@ -110,3 +110,13 @@ test('arquivo fora das fotos de perfil não sai pela rota de mídia', function (
 test('visitante não envia foto', function () {
     $this->post(route('avatar.update'), ['avatar' => photoWithExif()])->assertRedirect(route('login'));
 });
+
+test('foto com resolução acima de 50 megapixels é recusada, antes de ser aberta', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('avatar.update'), ['avatar' => UploadedFile::fake()->image('enorme.png', 10_000, 5_001)])
+        ->assertSessionHasErrors('avatar');
+
+    expect($user->fresh()->avatar_path)->toBeNull();
+});

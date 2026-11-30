@@ -11,8 +11,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('articles/{article}/comments', [CommentController::class, 'store'])
         ->middleware('throttle:20,1')
         ->name('comments.store');
-    Route::put('comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
-    Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+    Route::put('comments/{comment}', [CommentController::class, 'update'])
+        ->middleware('throttle:30,1')
+        ->name('comments.update');
+    Route::delete('comments/{comment}', [CommentController::class, 'destroy'])
+        ->middleware('throttle:30,1')
+        ->name('comments.destroy');
     Route::delete('comments/{comment}/moderation', [CommentController::class, 'moderate'])->name('comments.moderate');
 
     Route::middleware('throttle:60,1')->group(function () {

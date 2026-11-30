@@ -2,9 +2,8 @@
 
 namespace App\Http\Requests\Articles;
 
-use Closure;
+use App\Rules\MaxImagePixels;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\UploadedFile;
 
 /**
  * Imagem enviada para o artigo (RF-081, RF-083, RF-085): JPG, PNG ou
@@ -18,7 +17,7 @@ class ArticleImageRequest extends FormRequest
     /** 50 megapixels: cobre câmeras e celulares, e cabe na memória do processamento. */
     public const MAX_PIXELS = 50_000_000;
 
-    /** @return array<string, array<int, Closure|string>> */
+    /** @return array<string, array<int, MaxImagePixels|string>> */
     public function rules(): array
     {
         return [
@@ -28,7 +27,7 @@ class ArticleImageRequest extends FormRequest
                 'mimes:jpg,jpeg,png,webp',
                 'mimetypes:image/jpeg,image/png,image/webp',
                 'max:'.self::MAX_KILOBYTES,
-                $this->pixelLimit(),
+                new MaxImagePixels(self::MAX_PIXELS),
             ],
         ];
     }
@@ -37,16 +36,5 @@ class ArticleImageRequest extends FormRequest
     public function attributes(): array
     {
         return ['image' => __('editor.image.label')];
-    }
-
-    private function pixelLimit(): Closure
-    {
-        return function (string $attribute, mixed $value, Closure $fail) {
-            $size = $value instanceof UploadedFile ? @getimagesize($value->getRealPath()) : false;
-
-            if ($size === false || $size[0] * $size[1] > self::MAX_PIXELS) {
-                $fail(__('editor.image.too_many_pixels', ['max' => self::MAX_PIXELS / 1_000_000]));
-            }
-        };
     }
 }
