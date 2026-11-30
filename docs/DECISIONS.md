@@ -1023,10 +1023,21 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
 
 ### D104 — Rodapé com o mascote que reage
 
-- **Status:** Aprovada (29/11/2026).
+- **Status:** Substituída pela D105 (30/11/2026).
 - **Contexto:** o rodapé tinha logo, texto, três links de políticas e as listas de tema e idioma. Entre as ideias propostas, a escolhida foi "Mascote que reage", sem a troca de tema e idioma no rodapé e com mais movimento.
 - **Decisão:**
     - **Rodapé** (`site-footer.tsx`, nas páginas públicas, na leitura e na apresentação): um balão com a fala do mascote, os links em três grupos (Ler: Artigos, Buscar; Escrever: Meus artigos ou Criar conta, Como funciona a revisão; Políticas: Termos, Privacidade, Pedido de dados) e "Começar a escrever". O mascote muda de pose (lendo, procurando, escrevendo, pensativo, comemorando) e o balão muda de fala com o link sob o mouse ou com o foco; ao sair do rodapé, volta ao descanso. "Começar a escrever" comemora com confete ao receber o mouse ou o foco. A navegação não espera a animação. Embaixo, a logo e o texto sobre o site.
     - **Acessibilidade:** o mascote é decorativo e o balão não é anunciado a cada troca (seria ruído para quem usa leitor de tela). O flutuar para com "Pausar animações", e o confete some nesse modo; "reduzir movimento" encurta tudo.
     - **Tema e idioma** saem do rodapé. No celular continuam ao alcance: no menu ☰ do cabeçalho do site, no cabeçalho da apresentação, no cabeçalho da leitura para visitante e, para quem entrou, em Configurações > Aparência. As listas `LanguageSelect` e `ThemeSelect`, sem outro uso, saem do código.
 - **Alternativas descartadas:** balão como região `aria-live` (anunciaria uma frase a cada link percorrido); confete no clique (a página troca antes de a animação aparecer).
+
+### D105 — Rodapé com a marca, os links e a linha da publicação
+
+- **Status:** Aprovada (30/11/2026). Substitui a D104.
+- **Contexto:** depois de ver o rodapé do mascote, a escolha passou a ser a junção de duas ideias da prancha de rodapés: a faixa com a marca e os links ("Rio de artigos") e a "Linha da publicação".
+- **Decisão:**
+    - **Em cima:** a logo com a tagline e os links numa linha: Artigos, Escrever (editor para quem entrou, cadastro para visitante), Termos, Conteúdo, Privacidade e Pedido de dados. No celular, os links quebram embaixo da logo.
+    - **Embaixo:** a linha da publicação, uma lista em ordem com Rascunho, Revisão e Publicado e o que acontece em cada parada. Um documento viaja pela linha em ciclo de 6 s e cada parada acende na cor do seu selo (lavanda, amarelo e menta). As paradas ficam no começo, no meio e no fim da linha, também no celular (na prancha, a do meio saía do lugar).
+    - **Movimento:** decorativo e contínuo, por isso para com "Pausar animações"; com "reduzir movimento", fica parado. O documento e a linha que cresce ficam fora do leitor de tela; a lista é lida normalmente.
+    - **Tema e idioma** continuam fora do rodapé, como na D104. Sai o texto sobre o site, que o cabeçalho e a apresentação já contam.
+- **Alternativas descartadas:** manter o mascote junto (o rodapé ficaria com três assuntos); a linha sem animação (a pessoa pediu os dois desenhos como estão).
