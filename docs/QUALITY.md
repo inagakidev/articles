@@ -192,3 +192,17 @@ Rodam no navegador, pelas telas, com cada pessoa fazendo o seu passo (`tests/Bro
 | Senha errada             | A restauração para com o aviso de `BACKUP_ARCHIVE_PASSWORD`, sem mexer no banco                                                                                                        | `BackupRestoreTest`                              | ok        |
 | Cópia das imagens        | Novas entram, mudadas são recopiadas, apagadas ficam 35 dias                                                                                                                           | `tests/Feature/Backup/MirrorMediaTest.php`       | ok        |
 | Restauração em produção  | Pelo roteiro do `DEPLOY.md`, a partir do bucket de backups                                                                                                                             | Depende do deploy (domínio pendente)             | aberto    |
+
+## p8-09 — Instalação e configuração
+
+**Critério:** passo a passo seguido do início ao fim sem ajustes.
+
+| Passo do `INSTALL.md`                     | Como foi verificado (clone limpo do repositório, 30/11/2026)                                                            | Resultado                                                                                |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Requisitos                                | PHP 8.4 com `pdo_mysql`, `gd`, `exif` e `zip`; cliente do MariaDB                                                       | ok                                                                                       |
+| Bancos e usuário (§2)                     | Não repetido: exige o administrador do MariaDB; o clone usou o banco de testes, que já existia com as mesmas permissões | ok, com a ressalva                                                                       |
+| `cp .env.example .env` e `composer setup` | Dependências, chave, migrations, build e hook, sem erro                                                                 | ok                                                                                       |
+| `php artisan db:seed`                     | Seis artigos de demonstração; início, artigos, login e termos respondem 200                                             | ok                                                                                       |
+| `php artisan admin:create`                | Num terminal: pede nome, username e senha e cria a administradora                                                       | ok                                                                                       |
+| Testes (§4)                               | `composer ci:check` no clone: tudo verde (2209 Vitest, 728 Pest)                                                        | ok; no Linux Mint, o `playwright install` precisa da variável que o próprio passo indica |
+| Backup e restauração                      | `backup:run --only-db` e `backup:restore --force` no clone                                                              | ok                                                                                       |
