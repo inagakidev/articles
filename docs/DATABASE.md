@@ -1,8 +1,8 @@
 # DATABASE — he4rt ink
 
-**Atualizado em:** 22/11/2026
+**Atualizado em:** 30/11/2026
 
-As tabelas do domínio e as convenções de modelagem. As convenções gerais do banco (UTC, collation, datas, migrations reversíveis) estão na seção 3.6 do `DECISIONS.md`. Este documento cresce a cada fatia. O perfil (bio e foto) entra na fatia 6.
+As tabelas do domínio e as convenções de modelagem. As convenções gerais do banco (UTC, collation, datas, migrations reversíveis) estão na seção 3.6 do `DECISIONS.md`. As tabelas do próprio Laravel (`sessions`, `cache`, `jobs`, `failed_jobs`, `password_reset_tokens`) ficam de fora.
 
 ## 1. Convenções de modelagem
 
@@ -16,9 +16,38 @@ As tabelas do domínio e as convenções de modelagem. As convenções gerais do
 | Registro que depende da conta e não tem valor sem ela é apagado junto                                      | `policy_acceptances.user_id` (`cascadeOnDelete`)            |
 | Dado de referência que outros registros citam não é apagado enquanto citado                                | `policy_acceptances.policy_version_id` (`restrictOnDelete`) |
 
-A anonimização de registros de contas excluídas (12 meses, `REQUIREMENTS.md` §2.23) é definida com a exclusão voluntária de conta (fatia 22).
+Na saída de uma conta, os registros de auditoria dela são anonimizados e apagados 12 meses depois (`REQUIREMENTS.md` §2.23, D101).
 
-## 2. Tabelas
+## 2. Diagrama
+
+As tabelas principais e como se ligam. Ficam de fora as colunas, as tabelas de apoio (`policy_*`, `security_events`, `notifications`, `audit_logs`, `data_requests`) e as do Laravel.
+
+```mermaid
+erDiagram
+    users ||--o{ articles : escreve
+    articles ||--|{ article_versions : "tem versões"
+    articles |o--o| article_versions : "versão em vigor"
+    categories ||--o{ article_versions : classifica
+    article_versions }o--o{ tags : "article_version_tag"
+    articles ||--o{ article_images : "imagens enviadas"
+    article_versions }o--o{ article_images : "article_version_image"
+    articles ||--o{ comments : recebe
+    comments ||--o{ comments : "respostas (até 3 níveis)"
+    users ||--o{ comments : escreve
+    users ||--o{ article_likes : curte
+    articles ||--o{ article_likes : ""
+    users ||--o{ comment_likes : curte
+    comments ||--o{ comment_likes : ""
+    users ||--o{ favorites : salva
+    articles ||--o{ favorites : ""
+    users ||--o{ reports : denuncia
+    users ||--o{ penalties : recebe
+    penalties ||--o| appeals : contestação
+```
+
+`reports` aponta para artigo, comentário ou perfil por `target` e `target_id`, sem chave estrangeira, porque a denúncia sobrevive ao conteúdo removido (RF-175).
+
+## 3. Tabelas
 
 ### `users`
 
@@ -139,6 +168,9 @@ Uma cópia completa do conteúdo, com o próprio estado (REQUIREMENTS §5.2, D79
 | `decided_by_id`                               | `users.id`, nulo            | Quem decidiu (`nullOnDelete`)                                              |
 | `decision_reason`                             | text, nulo                  | Justificativa da rejeição ou despublicação                                 |
 | `draft_slot`, `pending_slot`, `approved_slot` | gerada, única               | `article_id` quando o status bate; garante RF-351 no banco                 |
+| `cover_image_id`                              | `article_images.id`, nulo   | Capa (`nullOnDelete`)                                                      |
+| `cover_alt`                                   | string(250), nulo           | Texto alternativo da capa, exigido no envio (RF-318)                       |
+| `cover_decorative`                            | boolean, `false`            | Capa decorativa, sem texto alternativo                                     |
 
 A coluna `decision_policy_item` (string(10), nula) guarda o item da Política de conteúdo citado na rejeição ou despublicação (RF-107, D87).
 
@@ -167,8 +199,6 @@ Imagens enviadas para um artigo (RF-079 a RF-091, D52, D81). Os arquivos ficam n
 ### `article_version_image`
 
 Imagens citadas por cada versão, no texto ou na capa (chave composta). Decide quem pode ver a imagem (RF-090) e o que a limpeza preserva. Recalculada a cada salvamento do rascunho.
-
-A versão ganhou `cover_image_id` (`article_images.id`, nulo, `nullOnDelete`), `cover_alt` (string(250), nulo) e `cover_decorative` (boolean, `false`).
 
 ### `audit_logs`
 
@@ -250,7 +280,7 @@ Suspensões e banimentos (RF-206 a RF-243, D92). O histórico não se reescreve:
 
 ### `appeals`
 
-Contestações (RF-228 a RF-242). Uma por penalidade (índice único em `penalty_id`); `justification` é o texto da pessoa, `status` é `open`, `accepted` ou `rejected`, e a decisão guarda `decided_by_id`, `decision_reason` e `decided_at`.
+Contestações (RF-228 a RF-242). Uma por penalidade (índice único em `penalty_id`), de quem foi penalizada (`user_id`); `justification` é o texto da pessoa, `status` é `open`, `accepted` ou `rejected`, e a decisão guarda `decided_by_id`, `decision_reason` e `decided_at`. A coluna `reopen_deadline_at` não é usada: a reabertura do prazo muda `penalties.appeal_deadline_at` (débito: remover).
 
 ### `data_requests`
 

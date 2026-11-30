@@ -1,6 +1,6 @@
 # ARCHITECTURE — he4rt ink
 
-**Atualizado em:** 24/11/2026
+**Atualizado em:** 30/11/2026
 
 Como o código é organizado e escrito. Os princípios estão no `AGENTS.md`; as decisões técnicas, no `DECISIONS.md`; as convenções do banco, na seção 3.6 do `DECISIONS.md` e no `DATABASE.md`.
 
@@ -16,7 +16,33 @@ Exceção: as ilustrações do mascote têm nomes em português (`procurando`, `
 
 O domínio usa os termos do `REQUIREMENTS.md` traduzidos de forma estável: artigo `Article`, versão `ArticleVersion`, rascunho `draft`, pendente `pending`, aprovada em vigor `current`, rejeitada `rejected`, substituída `superseded`, lixeira `trashed`, denúncia `Report`, penalidade `Penalty`, contestação `Appeal`.
 
-## 2. Backend
+## 2. Visão geral
+
+```mermaid
+flowchart LR
+    pessoa([Navegador]) -->|HTTPS| app
+    subgraph vps [VPS da Vultr em São Paulo, gerenciado pelo Ploi]
+        app[Laravel + Inertia<br/>páginas em React]
+        worker[Worker da fila]
+        cron[Agendador]
+        db[(MariaDB)]
+        app --> db
+        worker --> db
+        cron --> db
+    end
+    app -->|imagens| r2[(R2: imagens)]
+    worker -->|e-mails| resend[Resend]
+    resend -->|webhook de bounce| app
+    cron -->|backup cifrado| r2b[(R2 de outra conta: backups)]
+    r2 -->|cópia das imagens| r2b
+```
+
+- **Aplicação:** o Laravel responde todas as páginas pelo Inertia; o React é só a camada de telas, sem API separada (D78).
+- **Fila:** e-mails, variantes de imagem e notificações saem pelo worker, nunca na requisição (D67).
+- **Agendador:** limpezas de retenção, fim das suspensões, saída das contas na carência e os backups (`routes/console.php`).
+- **Serviços externos:** Cloudflare R2 para imagens e backups (D53, D55, D107) e Resend para e-mails (D106). Nenhum deles entra no domínio: só pelo filesystem e pelo mailer do Laravel, e pelos adaptadores em `Support`.
+
+## 3. Backend
 
 ```
 app/
@@ -40,7 +66,7 @@ app/
 └── Providers/
 ```
 
-### 2.1 Módulos
+### 3.1 Módulos
 
 | Módulo          | Responsabilidade                                                                         |
 | --------------- | ---------------------------------------------------------------------------------------- |
@@ -54,10 +80,33 @@ app/
 | `Notifications` | Notificações internas e escolha dos e-mails                                              |
 | `Audit`         | Registro de auditoria, só inclusões                                                      |
 | `Search`        | Busca e filtros (`ArticleSearch`), a partir da regra única de visibilidade de `Articles` |
+| `Privacy`       | Pedidos de dados pessoais (LGPD): protocolo, confirmação e resposta                      |
 
-**Dependências entre módulos** são explícitas e num sentido só. Um módulo usa outro apenas pelas classes de `Actions` e `Queries` dele, nunca pelos detalhes internos. Quando um módulo precisa reagir a algo de outro sem depender dele, usa um evento: `Articles` dispara `VersionSubmitted`, e `Notifications` reage. Dependências circulares não são permitidas.
+**Dependências entre módulos** são explícitas e num sentido só. Um módulo usa outro apenas pelas classes de `Actions` e `Queries` dele, nunca pelos detalhes internos. Quando um módulo precisa reagir a algo de outro sem depender dele, usa um evento: `Interactions` dispara `CommentPosted`, e `Notifications` reage. Dependências circulares não são permitidas, e o teste `tests/Unit/ModuleDependenciesTest.php` falha se uma aparecer.
 
-### 2.2 Responsabilidade de cada parte
+```mermaid
+flowchart TD
+    Reports --> Moderation
+    Reports --> Articles
+    Reports --> Audit
+    Moderation --> Accounts
+    Moderation --> Articles
+    Moderation --> Interactions
+    Moderation --> Audit
+    Accounts --> Articles
+    Accounts --> Interactions
+    Notifications --> Interactions
+    Interactions --> Articles
+    Search --> Articles
+    Search --> Taxonomy
+    Articles --> Taxonomy
+    Privacy --> Audit
+    Media
+```
+
+A seta vai de quem usa para quem é usado. `Media` não depende de nenhum módulo; `Taxonomy` e `Audit` são usados, mas não usam.
+
+### 3.2 Responsabilidade de cada parte
 
 - **Models:** relações, casts, atributos e escopos simples (`whereState`). Sem regra de negócio e sem efeitos colaterais.
 - **Actions:** cada classe é um caso de uso (`SubmitVersion`, `ApproveVersion`), com um método público `handle()`. Recebem dados já validados, verificam a regra, gravam dentro de `DB::transaction()` quando há mais de uma escrita e disparam eventos. Notificações e e-mails só saem depois da confirmação da transação (`afterCommit`).
@@ -68,11 +117,12 @@ app/
 - **Requests:** toda entrada é validada no servidor, com as mensagens de `lang/`.
 - **Resources:** nenhum modelo vai direto para o Inertia. Cada página recebe só os campos de que precisa, por um `JsonResource`, para não expor dados por acidente.
 - **Policies:** toda operação protegida passa por uma Policy. Não há liberação geral para o administrador (`Gate::before`), porque ele também tem restrições (D56).
-- **Support:** cada integração externa tem um ponto de entrada (`Support/Images`, `Support/Editor`, `Support/Search`). O `Support/Images/ImageProcessor` é o único que usa o Intervention Image (D52); as imagens ficam no disco `config('filesystems.media')` e saem só pela rota `media.show`, que aplica a regra de acesso; como cada imagem chega ao navegador (URL assinada no R2 ou o arquivo local) fica no `Support/Media/MediaDelivery` (D53, D77). Interface só quando houver uma segunda implementação. O Cloudflare R2 é usado pelo filesystem do Laravel (`Storage::disk()`), sem camada própria.
-- **E-mail (D71):** a aplicação só envia por `Notification` ou `Mailable` do Laravel, sempre pela fila. O provedor aparece só em `config/mail.php` e no `.env` (`MAIL_MAILER`), e trocar de provedor não muda código. Nunca usar o SDK de um provedor no domínio. O que for específico de um provedor (webhooks de bounce e reclamação) fica em `Support/Mail`, com um adaptador por provedor que traduz o aviso para eventos próprios (`EmailBounced`, `EmailComplained`). O comando `php artisan mail:test {e-mail}` confere a configuração atual.
+- **Support:** cada integração externa tem um ponto de entrada (`Support/Images`, `Support/Editor`, `Support/Search`, `Support/Mail`, `Support/Backup`). O `Support/Images/ImageProcessor` é o único que usa o Intervention Image (D52); as imagens ficam no disco `config('filesystems.media')` e saem só pela rota `media.show`, que aplica a regra de acesso; como cada imagem chega ao navegador (URL assinada no R2 ou o arquivo local) fica no `Support/Media/MediaDelivery` (D53, D77). Interface só quando houver uma segunda implementação. O Cloudflare R2 é usado pelo filesystem do Laravel (`Storage::disk()`), sem camada própria.
+- **E-mail (D71):** a aplicação só envia por `Notification` ou `Mailable` do Laravel, sempre pela fila. O provedor aparece só em `config/mail.php` e no `.env` (`MAIL_MAILER`), e trocar de provedor não muda código. Nunca usar o SDK de um provedor no domínio. O que for específico de um provedor (webhooks de bounce e reclamação) fica em `Support/Mail`, com um adaptador por provedor que traduz o aviso para eventos próprios (`EmailBounced`, `EmailComplained`); hoje, o do Resend (`Support/Mail/Resend`, D106). O comando `php artisan mail:test {e-mail}` confere a configuração atual.
+- **Backup (D107):** o pacote `spatie/laravel-backup` faz a cópia do banco pela configuração; `Support/Backup` guarda o que o pacote não faz: a cópia das imagens (`MirrorMedia`) e a restauração (`RestoreDatabase`), chamadas pelos comandos `media:backup` e `backup:restore`.
 - **Jobs:** trabalho demorado ou agendado chama uma Action; não repete a regra.
 
-### 2.3 Mapa de autorização
+### 3.3 Mapa de autorização
 
 Cada ação dos perfis de `REQUIREMENTS.md` §3 tem uma regra no servidor. As linhas marcadas "fatia N" ganham a Policy junto com a funcionalidade; o frontend só esconde o que a regra já recusa.
 
@@ -93,11 +143,11 @@ Cada ação dos perfis de `REQUIREMENTS.md` §3 tem uma regra no servidor. As li
 | Abrir o painel da administração                                            | `verified` + Gate `access-admin` + 2FA confirmado (`EnsureTwoFactorConfirmed`)                               | `routes/admin.php`, feito         |
 | Aprovar, rejeitar, despublicar, penalizar, julgar denúncias e contestações | Rotas do painel + ações de `Moderation`, que recusam penalizar a si mesma ou outra administradora (P05, R08) | `routes/admin.php`, feito         |
 
-### 2.4 Configuração
+### 3.4 Configuração
 
 `env()` só aparece em `config/*.php`. O código lê `config('...')`.
 
-## 3. Frontend
+## 4. Frontend
 
 O frontend segue os mesmos módulos do backend: cada área tem a própria pasta em `components/` e em `pages/`, e o que é de interface genérica fica em `ui/`, separado da estrutura das páginas, que fica em `layouts/`.
 
@@ -138,22 +188,23 @@ resources/js/
 - **Rotas:** sempre pelas funções geradas pelo Wayfinder (`login()`, `update()`), nunca URL escrita à mão.
 - **Regras de negócio** vivem no backend. O frontend pode antecipar uma validação para dar retorno rápido, mas a decisão é sempre do servidor.
 
-## 4. Testes
+## 5. Testes
 
 | Tipo           | Ferramenta               | Onde                                 | O que cobre                                              |
 | -------------- | ------------------------ | ------------------------------------ | -------------------------------------------------------- |
 | Unidade        | Pest                     | `tests/Unit`                         | Rules e lógica pura, sem banco                           |
 | Funcionalidade | Pest                     | `tests/Feature/<Área>`               | Fluxos HTTP, Actions, Policies e persistência no MariaDB |
 | Navegador      | Pest + axe               | `tests/Browser`                      | Acessibilidade das telas e fluxos críticos               |
+| Busca e backup | Pest                     | `tests/Search`, `tests/Backup`       | FULLTEXT e dump do banco, que só veem dados confirmados  |
 | Componentes    | Vitest + Testing Library | Ao lado do componente (`*.test.tsx`) | Comportamento visível e acessível dos componentes        |
 
 - **Estilo do Pest:** funções (`it()`, `test()`, `expect()`), com descrições em português. É o estilo próprio do Pest e o único que os testes de navegador aceitam.
-- **Banco:** os testes de funcionalidade usam `RefreshDatabase` no banco `articles_testing`, no mesmo MariaDB da produção.
+- **Banco:** os testes de funcionalidade usam `RefreshDatabase` no banco `articles_testing`, no mesmo MariaDB da produção. As suítes `Search` e `Backup` migram o banco a cada teste, porque o FULLTEXT e o dump não enxergam a transação aberta; elas rodam por último.
 - **Factories** têm estados com nome (`->unverified()`, `->admin()`, `->suspended()`).
 - **Testes validam comportamento**, não detalhes de implementação: a resposta, o que foi gravado, o que a pessoa vê.
 - Cada fatia acrescenta as suas telas ao teste de acessibilidade.
 
-## 5. Ferramentas
+## 6. Ferramentas
 
 | Ferramenta                   | O que verifica                                                 | Comando                |
 | ---------------------------- | -------------------------------------------------------------- | ---------------------- |
@@ -166,7 +217,7 @@ resources/js/
 
 `composer ci:check` roda localmente o mesmo que o CI.
 
-## 6. Uma fatia, do começo ao fim
+## 7. Uma fatia, do começo ao fim
 
 1. Ler os requisitos e as decisões da fatia, e as pranchas do canvas das telas.
 2. Apresentar a abordagem, os riscos e o que muda no que já existe.
