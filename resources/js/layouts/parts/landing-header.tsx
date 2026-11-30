@@ -33,7 +33,10 @@ export default function LandingHeader() {
     const { t } = useTranslation();
 
     return (
-        <header className="sticky top-0 z-20 border-b border-border bg-bg/80 backdrop-blur-md backdrop-saturate-150">
+        <header
+            data-sticky-top
+            className="sticky top-0 z-20 border-b border-border bg-bg/80 backdrop-blur-md backdrop-saturate-150"
+        >
             <div className="mx-auto flex h-17 max-w-300 items-center gap-4 px-[clamp(16px,4vw,32px)]">
                 <SiteLogo compactOnMobile />
                 <nav

@@ -211,3 +211,24 @@ it('não tem problemas de acessibilidade nos pedidos de dados do painel', functi
         ->assertScript(ANIMATIONS_DONE)
         ->assertNoAccessibilityIssues();
 })->with(['claro', 'escuro', 'celular']);
+
+it('não tem problemas de acessibilidade no formulário de contestação', function (string $mode) {
+    $user = User::factory()->create();
+    $this->actingAs(User::factory()->admin()->create())->post(route('admin.users.suspend', $user), [
+        'days' => 7, 'policy_item' => '1.2', 'reason' => 'Três artigos com links de afiliado sem aviso.',
+    ]);
+    $penalty = Penalty::query()->sole();
+    $this->actingAs($user->fresh());
+    $link = URL::temporarySignedRoute('penalty.appeal', $penalty->appeal_deadline_at, ['penalty' => $penalty->id]);
+
+    $page = visit($link)->withLocale('pt-BR');
+    $page = match ($mode) {
+        'escuro' => $page->inDarkMode(),
+        'celular' => $page->on()->mobile(),
+        default => $page,
+    };
+
+    $page->assertSee('Enviar contestação')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues();
+})->with(['claro', 'escuro', 'celular']);

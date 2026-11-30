@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import SkipLink, { MAIN_ID } from '@/components/ui/skip-link';
 import { cn } from '@/lib/utils';
 import BottomNav, { hasBottomNav } from '@/layouts/parts/bottom-nav';
 import SiteFooter from '@/layouts/parts/site-footer';
@@ -21,8 +22,15 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                     'max-md:pb-[calc(6rem+env(safe-area-inset-bottom,0px))]',
             )}
         >
+            <SkipLink />
             <SiteHeader withBottomNav={withNav} />
-            <main className="flex flex-1 flex-col">{children}</main>
+            <main
+                id={MAIN_ID}
+                tabIndex={-1}
+                className="flex flex-1 flex-col outline-none"
+            >
+                {children}
+            </main>
             <SiteFooter />
             {withNav && <BottomNav />}
         </div>

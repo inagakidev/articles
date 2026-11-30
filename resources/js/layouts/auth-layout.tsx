@@ -3,6 +3,7 @@ import type { MascotArt } from '@/components/ui/mascot';
 import Mascot from '@/components/ui/mascot';
 import MascotOrbit from '@/components/ui/mascot-orbit';
 import MotionToggle from '@/components/ui/motion-toggle';
+import SkipLink, { MAIN_ID } from '@/components/ui/skip-link';
 import SiteLogo from '@/layouts/parts/site-logo';
 import TextLink from '@/components/ui/text-link';
 import type { TranslationKey } from '@/lib/i18n';
@@ -56,6 +57,7 @@ function PanelLayout({
 
     return (
         <div className="flex min-h-svh flex-col bg-bg text-text-primary lg:flex-row">
+            <SkipLink />
             <aside className="relative hidden min-h-svh flex-1 flex-col justify-between overflow-hidden bg-surface-muted px-14 pt-10 pb-14 lg:flex">
                 <SiteLogo height={36} className="relative self-start" />
                 <div aria-hidden="true" className="dot-grid absolute inset-0" />
@@ -105,7 +107,11 @@ function PanelLayout({
                 )}
             </div>
 
-            <main className="relative -mt-6 flex flex-1 items-start justify-center rounded-t-section bg-bg px-5 pt-7 pb-8 lg:mt-0 lg:items-center lg:rounded-none lg:px-8 lg:py-12">
+            <main
+                id={MAIN_ID}
+                tabIndex={-1}
+                className="relative -mt-6 flex flex-1 items-start justify-center rounded-t-section bg-bg px-5 pt-7 pb-8 outline-none lg:mt-0 lg:items-center lg:rounded-none lg:px-8 lg:py-12"
+            >
                 <div className="stagger flex w-full max-w-[440px] flex-col gap-[18px] lg:gap-6">
                     <h1 className="font-display text-[2rem]/10 font-extrabold tracking-[-0.02em]">
                         {t(title)}
@@ -125,11 +131,16 @@ function PanelLayout({
 function CardLayout({ children }: CardProps & { children: ReactNode }) {
     return (
         <div className="flex min-h-svh flex-col bg-bg text-text-primary">
+            <SkipLink />
             <header className="flex h-15 items-center px-4 sm:h-18 sm:border-b sm:border-border sm:px-8">
                 <SiteLogo height={31} className="sm:hidden" />
                 <SiteLogo height={36} className="hidden sm:flex" />
             </header>
-            <main className="flex flex-1 items-start justify-center px-5 pt-2 pb-8 sm:px-6 sm:pt-16 sm:pb-24">
+            <main
+                id={MAIN_ID}
+                tabIndex={-1}
+                className="flex flex-1 items-start justify-center px-5 pt-2 pb-8 outline-none sm:px-6 sm:pt-16 sm:pb-24"
+            >
                 <div className="stagger flex w-full max-w-[520px] flex-col items-center gap-[18px] text-center sm:gap-5 sm:rounded-section sm:border sm:border-border sm:bg-surface sm:px-11 sm:py-10 sm:shadow-md">
                     {children}
                 </div>

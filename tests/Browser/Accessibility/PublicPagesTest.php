@@ -3,8 +3,10 @@
 use App\Models\Article;
 use App\Models\ArticleVersion;
 use App\Models\Category;
+use App\Models\DataRequest;
 use App\Models\Tag;
 use App\Models\User;
+use Illuminate\Support\Facades\URL;
 
 /*
  * Páginas públicas: as telas de entrada nos dois temas, nos dois idiomas e no
@@ -170,4 +172,42 @@ it('não tem problemas de acessibilidade no pedido de dados', function (string $
         ->assertSee('Número do pedido')
         ->assertScript(ANIMATIONS_DONE)
         ->assertNoAccessibilityIssues();
+})->with(['claro', 'escuro', 'celular']);
+
+it('não tem problemas de acessibilidade no pedido de dados depois da confirmação', function (string $mode) {
+    $dataRequest = DataRequest::query()->create([
+        'protocol' => 'LGPD-2026-0142', 'type' => 'access', 'name' => 'Lia Martins', 'email' => 'lia@exemplo.dev',
+        'details' => 'Quero saber quais dados de login vocês guardam.', 'locale' => 'pt_BR',
+        'status' => 'awaiting_confirmation',
+    ]);
+    $link = URL::temporarySignedRoute('privacy.request.confirm', now()->addDay(), ['dataRequest' => $dataRequest->id]);
+
+    $page = visit($link)->withLocale('pt-BR');
+    $page = match ($mode) {
+        'escuro' => $page->inDarkMode(),
+        'celular' => $page->on()->mobile(),
+        default => $page,
+    };
+
+    $page->assertSee('LGPD-2026-0142')
+        ->assertSee('Análise')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues();
+})->with(['claro', 'escuro', 'celular']);
+
+it('não tem problemas de acessibilidade na página de manutenção', function (string $mode) {
+    $this->app->maintenanceMode()->activate([]);
+
+    try {
+        $page = visit('/artigos')->withLocale('pt-BR');
+        $page = match ($mode) {
+            'escuro' => $page->inDarkMode(),
+            'celular' => $page->on()->mobile(),
+            default => $page,
+        };
+
+        $page->assertSee('Voltamos já')->assertNoAccessibilityIssues();
+    } finally {
+        $this->app->maintenanceMode()->deactivate();
+    }
 })->with(['claro', 'escuro', 'celular']);
