@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
@@ -36,6 +37,16 @@ export const mascotUrls: Record<string, string> = Object.fromEntries(
 /** Abaixo disso o corpo inteiro perde os detalhes (design/mascote). */
 const FULL_BODY = 96;
 
+/**
+ * No celular, todo mascote de corpo inteiro tem o mesmo tamanho (D108),
+ * qualquer que seja o do computador: 120 px, o do palco das telas de conta.
+ * O rosto (abaixo de 96 px) é um ícone e fica como está. O tamanho do
+ * computador vai em `--mascot-base`, e a classe decide `--mascot-size`: um
+ * valor direto no `style` venceria a classe do celular.
+ */
+const sizing = (size: number) =>
+    ({ '--mascot-base': `${size}px` }) as CSSProperties;
+
 type Props = {
     art: MascotArt;
     /** Largura em pixels. */
@@ -65,15 +76,23 @@ export default function Mascot({
     const image = (
         <img
             src={mascotUrls[name]}
+            data-mascot={name}
             alt=""
             aria-hidden="true"
             width={size}
             className={cn(
                 'block h-auto shrink-0 select-none',
                 float && 'animate-float',
-                grounded ? 'relative w-full' : className,
+                grounded
+                    ? 'relative w-full'
+                    : cn(
+                          'w-(--mascot-size)',
+                          '[--mascot-size:var(--mascot-base)]',
+                          size >= FULL_BODY && 'max-sm:[--mascot-size:7.5rem]',
+                          className,
+                      ),
             )}
-            style={grounded ? undefined : { width: size }}
+            style={grounded ? undefined : sizing(size)}
             draggable={false}
         />
     );
@@ -85,15 +104,20 @@ export default function Mascot({
     return (
         <span
             aria-hidden="true"
-            className={cn('inline-flex shrink-0 flex-col items-center', className)}
-            style={{ width: size }}
+            className={cn(
+                'inline-flex w-(--mascot-size) shrink-0 flex-col items-center',
+                '[--mascot-size:var(--mascot-base)]',
+                          size >= FULL_BODY && 'max-sm:[--mascot-size:7.5rem]',
+                className,
+            )}
+            style={sizing(size)}
         >
             {image}
             <span
                 className={cn('mascot-shadow', float && 'mascot-shadow-float')}
                 style={{
-                    height: Math.max(10, Math.round(size * 0.12)),
-                    marginTop: -Math.round(size * 0.07),
+                    height: 'max(10px, calc(var(--mascot-size) * 0.12))',
+                    marginTop: 'calc(var(--mascot-size) * -0.07)',
                 }}
             />
         </span>

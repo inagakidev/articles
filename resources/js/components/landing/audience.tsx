@@ -16,6 +16,7 @@ import type { KeyboardEvent } from 'react';
 import SectionHeading, {
     LandingContainer,
 } from '@/components/landing/section-heading';
+import ActionRow from '@/components/ui/action-row';
 import { Button } from '@/components/ui/button';
 import Mascot from '@/components/ui/mascot';
 import type { MascotArt } from '@/components/ui/mascot';
@@ -200,7 +201,7 @@ export default function Audience() {
                             ))}
                         </ul>
                         {journey.id === 'ler' && (
-                            <div>
+                            <ActionRow>
                                 <Button
                                     asChild
                                     size="xl"
@@ -214,10 +215,10 @@ export default function Audience() {
                                         {t('landing.cta.explore')}
                                     </Link>
                                 </Button>
-                            </div>
+                            </ActionRow>
                         )}
                         {journey.id === 'escrever' && (
-                            <div>
+                            <ActionRow>
                                 <Button
                                     asChild
                                     size="xl"
@@ -231,7 +232,7 @@ export default function Audience() {
                                         {t('landing.cta.write')}
                                     </Link>
                                 </Button>
-                            </div>
+                            </ActionRow>
                         )}
                     </div>
                 </div>

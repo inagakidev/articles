@@ -7,6 +7,7 @@ import SubmittedBanner from '@/components/my-articles/submitted-banner';
 import type { MyArticle, MySections } from '@/components/my-articles/types';
 import WithdrawDialog from '@/components/my-articles/withdraw-dialog';
 import type { KeepChoice } from '@/components/my-articles/withdraw-dialog';
+import ActionRow from '@/components/ui/action-row';
 import { Button } from '@/components/ui/button';
 import Mascot from '@/components/ui/mascot';
 import { useDates } from '@/lib/dates';
@@ -418,12 +419,14 @@ export default function MyArticles({
                             {t('my_articles.subtitle')}
                         </p>
                     </div>
-                    <Button asChild size="xl">
-                        <Link href={create()}>
-                            <PenLine aria-hidden="true" />
-                            {t('my_articles.new')}
-                        </Link>
-                    </Button>
+                    <ActionRow>
+                        <Button asChild size="xl">
+                            <Link href={create()}>
+                                <PenLine aria-hidden="true" />
+                                {t('my_articles.new')}
+                            </Link>
+                        </Button>
+                    </ActionRow>
                 </div>
 
                 {submitted && (
@@ -453,12 +456,14 @@ export default function MyArticles({
                         <span className="max-w-110 text-text-secondary">
                             {t('my_articles.empty.text')}
                         </span>
-                        <Button asChild size="md" className="mt-2">
-                            <Link href={create()}>
-                                <PenLine aria-hidden="true" />
-                                {t('my_articles.empty.action')}
-                            </Link>
-                        </Button>
+                        <ActionRow align="center" className="mt-2">
+                            <Button asChild size="md">
+                                <Link href={create()}>
+                                    <PenLine aria-hidden="true" />
+                                    {t('my_articles.empty.action')}
+                                </Link>
+                            </Button>
+                        </ActionRow>
                     </div>
                 ) : (
                     <nav

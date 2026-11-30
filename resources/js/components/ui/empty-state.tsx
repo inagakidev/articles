@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import ActionRow from '@/components/ui/action-row';
 import { cn } from '@/lib/utils';
 
 /**
@@ -36,7 +37,11 @@ export default function EmptyState({
                 {title}
             </p>
             <p className="max-w-100 text-meta text-text-secondary">{text}</p>
-            {action && <div className="mt-2">{action}</div>}
+            {action && (
+                <ActionRow align="center" className="mt-2">
+                    {action}
+                </ActionRow>
+            )}
         </div>
     );
 }

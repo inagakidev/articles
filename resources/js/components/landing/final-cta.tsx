@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { PenLine } from 'lucide-react';
 import DraftPreview from '@/components/landing/draft-preview';
+import ActionRow from '@/components/ui/action-row';
 import { Button } from '@/components/ui/button';
 import { useWriteHref } from '@/hooks/use-write-href';
 import { useTranslation } from '@/lib/i18n';
@@ -39,7 +40,7 @@ export default function FinalCta() {
                     <p className="max-w-130 text-[1.125rem]/7 text-text-secondary">
                         {t('landing.final.text')}
                     </p>
-                    <div className="flex flex-wrap gap-3">
+                    <ActionRow>
                         <Button asChild size="xl" className="cta-glow">
                             <Link href={writeHref}>
                                 <PenLine
@@ -56,7 +57,7 @@ export default function FinalCta() {
                                 {t('landing.cta.read')}
                             </Link>
                         </Button>
-                    </div>
+                    </ActionRow>
                 </div>
                 <div className="relative flex min-h-80 flex-[1_1_280px] items-center justify-center pb-6">
                     <DraftPreview />

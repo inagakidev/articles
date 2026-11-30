@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
@@ -29,8 +29,18 @@ export default function MascotStage({
                 <span
                     key={size}
                     aria-hidden="true"
-                    className={cn('ripple', hideRipplesOnMobile && 'max-sm:hidden')}
-                    style={{ width: size, height: size, animationDelay: `${index * step}s` }}
+                    className={cn(
+                        'ripple size-(--ripple-size) max-sm:size-(--ripple-mobile)',
+                        hideRipplesOnMobile && 'max-sm:hidden',
+                    )}
+                    style={
+                        {
+                            '--ripple-size': `${size}px`,
+                            // No celular, as ondas acompanham o mascote de 120 px (D108)
+                            '--ripple-mobile': `${150 + index * 50}px`,
+                            animationDelay: `${index * step}s`,
+                        } as CSSProperties
+                    }
                 />
             ))}
             {children}

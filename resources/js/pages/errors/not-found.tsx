@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { House } from 'lucide-react';
+import ActionRow from '@/components/ui/action-row';
 import { Button } from '@/components/ui/button';
 import SearchForm from '@/components/search/search-form';
 import Mascot from '@/components/ui/mascot';
@@ -50,7 +51,7 @@ export default function NotFound() {
                             t('search.placeholder'),
                         ]}
                     />
-                    <div className="flex w-full flex-wrap gap-2.5">
+                    <ActionRow>
                         <Button asChild size="md">
                             <Link href={home()}>
                                 <House aria-hidden="true" />
@@ -67,7 +68,7 @@ export default function NotFound() {
                                 {t('not_found.categories')}
                             </Link>
                         </Button>
-                    </div>
+                    </ActionRow>
                     <span className="text-caption text-text-secondary">
                         {t('not_found.code')}
                     </span>

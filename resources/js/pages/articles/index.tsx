@@ -17,6 +17,7 @@ import type {
     SearchOptions,
     SearchQuery,
 } from '@/components/search/search-filters';
+import ActionRow from '@/components/ui/action-row';
 import { Button } from '@/components/ui/button';
 import EmptyState from '@/components/ui/empty-state';
 import Mascot from '@/components/ui/mascot';
@@ -210,8 +211,13 @@ function Hero() {
             aria-labelledby="listing-hero-title"
             className="mx-auto mt-8 w-full max-w-page px-4 sm:px-8"
         >
-            <div className="relative flex flex-wrap items-center gap-8 overflow-hidden rounded-section bg-surface-muted px-[clamp(24px,5vw,64px)] py-[clamp(32px,4vw,48px)]">
-                <div aria-hidden="true" className="dot-grid absolute inset-0" />
+            {/* No celular, sem o cartão: o fundo cortava o mascote e as margens
+                apertavam o texto (D108) */}
+            <div className="relative flex flex-wrap items-center gap-8 overflow-hidden sm:rounded-section sm:bg-surface-muted sm:px-[clamp(24px,5vw,64px)] sm:py-[clamp(32px,4vw,48px)]">
+                <div
+                    aria-hidden="true"
+                    className="dot-grid absolute inset-0 max-sm:hidden"
+                />
                 <div className="relative flex min-w-0 flex-[999_1_520px] flex-col gap-5">
                     <Link
                         href={home()}
@@ -242,7 +248,7 @@ function Hero() {
                     <p className="max-w-140 text-[1.125rem]/7 text-text-secondary">
                         {t('listing.hero.lead')}
                     </p>
-                    <div className="mt-1 flex flex-wrap gap-3">
+                    <ActionRow className="mt-1">
                         <Button
                             asChild
                             size="xl"
@@ -270,7 +276,7 @@ function Hero() {
                                 {t('listing.hero.write')}
                             </Link>
                         </Button>
-                    </div>
+                    </ActionRow>
                 </div>
                 <div className="relative flex flex-[1_1_300px] justify-center">
                     <MascotOrbit>

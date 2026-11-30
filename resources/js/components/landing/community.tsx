@@ -4,6 +4,7 @@ import ArticleCard from '@/components/articles/article-card';
 import SectionHeading, {
     LandingContainer,
 } from '@/components/landing/section-heading';
+import ActionRow from '@/components/ui/action-row';
 import { Button } from '@/components/ui/button';
 import Marquee from '@/components/ui/marquee';
 import Mascot from '@/components/ui/mascot';
@@ -97,15 +98,17 @@ export default function Community({
 
             {articles.length > 0 && (
                 <LandingContainer className="mt-10 flex justify-center">
-                    <Button asChild size="xl" variant="outline">
-                        <Link href={allArticles()}>
-                            {t('landing.community.all')}
-                            <ArrowRight
-                                aria-hidden="true"
-                                className="size-[18px]"
-                            />
-                        </Link>
-                    </Button>
+                    <ActionRow align="center">
+                        <Button asChild size="xl" variant="outline">
+                            <Link href={allArticles()}>
+                                {t('landing.community.all')}
+                                <ArrowRight
+                                    aria-hidden="true"
+                                    className="size-[18px]"
+                                />
+                            </Link>
+                        </Button>
+                    </ActionRow>
                 </LandingContainer>
             )}
         </section>
@@ -155,12 +158,17 @@ function Invitation() {
                 <p className="text-body text-text-secondary">
                     {t('landing.community.empty.text')}
                 </p>
-                <Button asChild size="md" className="mt-1 shadow-primary">
-                    <Link href={writeHref}>
-                        <PenLine aria-hidden="true" className="size-[18px]" />
-                        {t('landing.cta.write')}
-                    </Link>
-                </Button>
+                <ActionRow align="center" className="mt-1">
+                    <Button asChild size="md" className="shadow-primary">
+                        <Link href={writeHref}>
+                            <PenLine
+                                aria-hidden="true"
+                                className="size-[18px]"
+                            />
+                            {t('landing.cta.write')}
+                        </Link>
+                    </Button>
+                </ActionRow>
             </div>
         </div>
     );
