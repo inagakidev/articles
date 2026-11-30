@@ -10,6 +10,7 @@ import { ThemeToggle } from '@/components/preferences/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useTranslation } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import { login, search } from '@/routes';
 import { index as articles } from '@/routes/articles';
 import type { TocItem } from '@/types';
@@ -64,8 +65,11 @@ export default function ReadingHeader() {
                             <Search aria-hidden="true" className="size-5" />
                         </Link>
                     </Button>
-                    <ThemeToggle className="max-sm:hidden" />
-                    <LanguageToggle className="max-sm:hidden" />
+                    {/* Visitante não tem o menu da conta (nem Configurações): no celular, tema e idioma ficam aqui */}
+                    <ThemeToggle className={cn(auth.user && 'max-sm:hidden')} />
+                    <LanguageToggle
+                        className={cn(auth.user && 'max-sm:hidden')}
+                    />
                     <NotificationBell />
                     {auth.user ? (
                         <AccountMenu />

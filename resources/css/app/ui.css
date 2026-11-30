@@ -49,7 +49,8 @@
     .motion-paused .skeleton-sweep::after,
     .motion-paused .lang-swap::before,
     .motion-paused .swatch-wave > *,
-    .motion-paused .mascot-shadow-float {
+    .motion-paused .mascot-shadow-float,
+    .motion-paused .footer-pose.is-on {
         animation-play-state: paused;
     }
 
@@ -91,6 +92,74 @@
             transform: translate(var(--confetti-x), var(--confetti-y))
                 rotate(320deg);
         }
+    }
+
+    /*
+     * Rodapé com o mascote que reage (D104): o balão troca de fala, a pose
+     * troca com um pulo e "Começar a escrever" solta confete.
+     */
+    .site-footer {
+        background: radial-gradient(
+            600px 260px at 85% 120%,
+            var(--color-surface-selected),
+            transparent 70%
+        );
+    }
+    .footer-say {
+        display: inline-block;
+        animation: footer-say 0.35s var(--ease-spring);
+    }
+    @keyframes footer-say {
+        from {
+            opacity: 0;
+            transform: translateY(6px) scale(0.96);
+        }
+    }
+    .footer-link {
+        background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px
+            no-repeat;
+        transition: background-size 0.3s var(--ease-emphasized);
+    }
+    .footer-link:hover,
+    .footer-link:focus-visible {
+        background-size: 100% 2px;
+    }
+    .footer-pose {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: auto;
+        opacity: 0;
+        transform: translateY(30px) scale(0.9);
+        transition:
+            opacity 0.25s var(--ease-standard),
+            transform 0.45s var(--ease-spring);
+        user-select: none;
+    }
+    .footer-pose.is-on {
+        opacity: 1;
+        transform: none;
+        animation: float 4s ease-in-out 0.5s infinite;
+    }
+    .footer-confetti {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+    .footer-confetti i {
+        position: absolute;
+        top: 40%;
+        left: 50%;
+        width: 8px;
+        height: 12px;
+        border-radius: 2px;
+        opacity: 0;
+        animation: confetti 1s var(--ease-emphasized);
+    }
+    /* Parado no meio, o confete ficaria solto na tela */
+    .motion-paused .footer-confetti {
+        display: none;
     }
 
     /* Páginas das políticas (D73): texto, seções, tabelas e itens */

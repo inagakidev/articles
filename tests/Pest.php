@@ -117,3 +117,17 @@ register_shutdown_function(function (): void {
         }
     }
 });
+
+/*
+ * A escolha de idioma do navegador fica guardada entre os testes. Quem
+ * procura textos ou botões pelo nome em português começa voltando para ele.
+ */
+function inPortuguese(mixed $page): mixed
+{
+    if ($page->script('document.documentElement.lang') === 'en') {
+        $page->click('header button[aria-label^="Language"]');
+    }
+
+    return $page->assertScript('document.documentElement.lang', 'pt-BR')
+        ->assertScript("document.documentElement.classList.contains('vt-locale')", false);
+}
