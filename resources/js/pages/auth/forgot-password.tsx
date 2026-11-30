@@ -66,7 +66,7 @@ function RequestLink() {
                                     required
                                     autoFocus
                                     autoComplete="email"
-                                    placeholder="voce@exemplo.dev"
+                                    placeholder={t('auth.email_example')}
                                 />
                             )}
                         </FormField>

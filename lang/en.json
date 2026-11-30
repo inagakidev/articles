@@ -1514,5 +1514,7 @@
     "errors.500.text": "The error was logged and we'll look into it. Try again in a moment.",
     "errors.503.title": "Back soon",
     "errors.503.text": "he4rt ink is under maintenance for a few minutes. Nothing you wrote is lost.",
-    "errors.419": "The page was open for too long. Try again."
+    "errors.419": "The page was open for too long. Try again.",
+    "common.loading": "Loading",
+    "auth.email_example": "you@example.com"
 }
