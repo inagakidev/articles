@@ -66,6 +66,10 @@ jobs:
           "CREATE DATABASE articles_testing CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci;
           GRANT ALL PRIVILEGES ON articles_testing.* TO 'articles'@'%';"
 
+      # mariadb-dump e o cliente do MariaDB, para o teste de backup e restauração
+      - name: Install MariaDB Client
+        run: sudo apt-get update && sudo apt-get install -y mariadb-client
+
       - name: Setup Application
         run: composer setup
 

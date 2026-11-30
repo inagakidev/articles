@@ -130,8 +130,12 @@ it('leitora comenta, curte e favorita; a autora recebe os avisos', function () {
         ->type('#novo-comentario', 'Explicação muito clara, obrigada!')
         ->keys('#novo-comentario', ['Control+Enter'])
         ->assertSee('Explicação muito clara, obrigada!')
-        ->click('button[aria-label^="Curtir"]:visible')
-        ->assertPresent('button[aria-label^="Curtir"][aria-pressed="true"]')
+        // Espera a conversa assentar (o texto também aparece no campo enquanto
+        // o comentário ainda está sendo enviado) antes de curtir
+        ->assertPresent('li.comment-new')
+        ->assertMissing('li.comment-new')
+        ->click('button[aria-label^="Curtir,"]:visible')
+        ->assertPresent('button[aria-label^="Curtir,"][aria-pressed="true"]')
         ->click('button[aria-label^="Favoritar"]:visible')
         ->assertPresent('button[aria-label^="Favoritar"][aria-pressed="true"]');
 

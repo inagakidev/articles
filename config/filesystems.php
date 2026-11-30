@@ -35,6 +35,13 @@ return [
 
     'media' => env('MEDIA_DISK', 'media'),
 
+    /*
+    | Disco dos backups (D55): "backups" (pasta local) em desenvolvimento,
+    | "r2-backups" em produção, num bucket de outra conta do Cloudflare.
+    */
+
+    'backups' => env('BACKUP_DISK', 'backups'),
+
     'disks' => [
 
         'local' => [
@@ -76,6 +83,29 @@ return [
             'use_path_style_endpoint' => true,
             'visibility' => 'private',
             'throw' => false,
+            'report' => false,
+        ],
+
+        // Backups locais, para desenvolvimento e para o teste de restauração.
+        'backups' => [
+            'driver' => 'local',
+            'root' => storage_path('app/backups'),
+            'throw' => false,
+            'report' => false,
+        ],
+
+        // Bucket privado de backups no Cloudflare R2, em outra conta (D55).
+        // A credencial acessa só esse bucket.
+        'r2-backups' => [
+            'driver' => 's3',
+            'key' => env('BACKUP_R2_ACCESS_KEY_ID'),
+            'secret' => env('BACKUP_R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('BACKUP_R2_BUCKET'),
+            'endpoint' => env('BACKUP_R2_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'visibility' => 'private',
+            'throw' => true,
             'report' => false,
         ],
 

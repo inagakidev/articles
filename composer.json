@@ -19,6 +19,7 @@
         "laravel/wayfinder": "^0.1.14",
         "league/flysystem-aws-s3-v3": "^3",
         "resend/resend-php": "^1.19",
+        "spatie/laravel-backup": "^10.5",
         "tempest/highlight": "^2.30",
         "ueberdosis/tiptap-php": "^2.2"
     },

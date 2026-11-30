@@ -2,8 +2,8 @@
 
 Hospedagem decidida na D78: um VPS da Vultr em São Paulo, gerenciado pelo
 Ploi, com MariaDB no próprio servidor e imagens no Cloudflare R2. Este
-passo a passo cobre a p8-02 e a p8-04; o backup (p8-05) e a validação
-(p8-06) têm as próprias tarefas.
+passo a passo cobre a p8-02, a p8-04 e o backup (p8-05); a validação
+(p8-06) tem a própria tarefa.
 
 > **Antes de abrir ao público:** o e-mail (seção 5) precisa estar conferido.
 > Sem ele, ninguém confirma a conta nem recupera a senha.
@@ -76,16 +76,51 @@ Se um dia o limite diário estourar, os e-mails que falharem ficam nos jobs
 com falha por 7 dias; no dia seguinte, `php artisan queue:retry all` os
 reenvia.
 
-## 6. Fila e agendador
+## 6. Backup (D55, D107)
+
+O banco é copiado todo dia para um bucket R2 de **outra conta** do
+Cloudflare, num zip cifrado; as imagens ganham uma cópia própria no mesmo
+bucket. Ficam 7 cópias diárias e 4 semanais (cerca de 5 semanas).
+
+1. Numa segunda conta do Cloudflare (gratuita), crie o bucket privado de
+   backups e um token R2 com acesso só a ele; preencha as variáveis
+   `BACKUP_R2_*`.
+2. Em **Settings → Bucket lock** do bucket de backups, crie uma regra para
+   o prefixo `he4rt-ink/` com retenção de 7 dias: nem uma credencial vazada
+   apaga as cópias da última semana. Não bloqueie o prefixo `imagens/`: a
+   cópia das imagens precisa sobrescrever uma foto de perfil trocada.
+3. Gere uma senha longa para `BACKUP_ARCHIVE_PASSWORD` e guarde-a também
+   fora do servidor (num gerenciador de senhas). Sem ela, nenhum backup
+   abre.
+4. Preencha `BACKUP_NOTIFY_EMAIL`: só falhas e backups atrasados geram
+   e-mail.
+5. Confira: `php artisan backup:run --only-db` e `php artisan media:backup`;
+   depois `php artisan backup:list` mostra a cópia.
+
+**Restaurar** (teste obrigatório da p8-05, e o caminho de verdade num
+desastre):
+
+1. `php artisan down`.
+2. `php artisan backup:restore` restaura o backup mais recente (ou o de
+   `--file=`), pede confirmação e, ao terminar, roda as rotinas de
+   retenção, que apagam o que venceu desde a cópia (RF-375).
+3. Se o bucket de imagens foi perdido, copie a pasta `imagens/` do bucket
+   de backups de volta para ele.
+4. Reaplique os pedidos de exclusão de conta feitos depois do backup, a
+   partir dos e-mails de confirmação (RF-376).
+5. `php artisan up`.
+
+## 7. Fila e agendador
 
 1. Em **Queue**, crie um worker: conexão `database`, fila `default`,
    `--tries=3 --max-time=3600`. O deploy reinicia o worker sozinho.
 2. Em **Scheduler**, adicione `php artisan schedule:run` a cada minuto. Ele
    apaga as contas não confirmadas, as trocas de e-mail vencidas, as imagens
    de artigo sem uso há 24 horas, as versões substituídas além das cinco
-   mais recentes de cada artigo e os registros antigos.
+   mais recentes de cada artigo e os registros antigos, e faz os backups
+   entre 1h e 3h no horário de Brasília.
 
-## 7. Primeiro deploy
+## 8. Primeiro deploy
 
 1. Clique em **Deploy**.
 2. Pelo terminal do Ploi (SSH), crie a administradora:
