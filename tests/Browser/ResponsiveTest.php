@@ -97,7 +97,10 @@ const MOBILE_SIZES = <<<'JS'
 (() => {
     const visible = (el) => el.getBoundingClientRect().width > 0;
     return {
+        // Numa cena (data-mascot-scene), o mascote acompanha a cena (D117)
         mascots: [...document.querySelectorAll('[data-mascot]:not([data-mascot="rosto"])')]
+            .filter((el) => visible(el) && !el.closest('[data-mascot-scene]')).map((el) => el.offsetWidth),
+        scenes: [...document.querySelectorAll('[data-mascot-scene] [data-mascot]')]
             .filter(visible).map((el) => el.offsetWidth),
         actions: [...document.querySelectorAll('[data-action-row] > *')].filter(visible).map((el) => {
             const row = el.parentElement.getBoundingClientRect();
@@ -119,6 +122,9 @@ it('no celular, os mascotes têm o mesmo tamanho e os botões de ação ocupam a
         expect($sizes['mascots'])->not->toBeEmpty("{$url} sem mascote à vista")
             ->each->toBe(120);
         expect($sizes['actions'])->each->toBeTrue();
+        // Na colagem da página inicial, o mascote fica maior que os 120 px
+        // de sempre, para não sumir entre as folhas (D117)
+        expect($sizes['scenes'])->each->toBeGreaterThan(120);
     }
 })->with([
     'visitante' => ['visitante', ['/', '/artigos', '/login', '/busca?q=zzzz', '/nada-por-aqui']],

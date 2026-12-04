@@ -111,6 +111,7 @@ function Collage({ categories }: { categories: CategorySummary[] }) {
     return (
         <div
             aria-hidden="true"
+            data-mascot-scene
             className="relative mx-auto h-[37.5em] w-[26em] text-[clamp(10px,3.4vw,16px)] lg:text-[clamp(12px,1.25vw,16px)]"
         >
             <Sheet
