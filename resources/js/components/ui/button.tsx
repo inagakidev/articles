@@ -20,7 +20,7 @@ const buttonVariants = cva(
         ghost: "text-text-primary hover:bg-surface-hover",
         // Ação secundária sem fundo, na cor de link (prancha "Link enviado")
         subtle: "font-bold text-primary-text hover:bg-surface-hover disabled:bg-transparent",
-        link: "text-primary-text underline underline-offset-4 hover:text-text-primary",
+        link: "rounded-full px-2 py-1 font-semibold text-primary-text hover:bg-surface-hover transition-colors",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",

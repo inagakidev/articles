@@ -58,10 +58,10 @@ export default function LandingHeader() {
                     <LanguageToggle className={toolClass} />
                     <MotionToggle variant="icon" />
                     <Link
-                        href={articles()}
-                        className="hidden rounded-full px-2.5 text-label font-bold whitespace-nowrap hover:underline min-[1180px]:inline"
+                        href={login()}
+                        className="hidden rounded-full px-2.5 py-1.5 text-label font-bold whitespace-nowrap text-primary-text transition-colors hover:bg-surface-hover min-[561px]:inline"
                     >
-                        {t('landing.cta.read_short')}
+                        {t('site.nav.login')}
                     </Link>
                     {auth.user ? (
                         <>
