@@ -181,8 +181,62 @@
     /* Animações das pranchas. Com "reduzir movimento", o bloco base as zera. */
     --animate-float: float 4s ease-in-out infinite;
     --animate-rise: rise 0.75s var(--ease-emphasized) both;
-    /* Ícone ou rótulo que entra girando ao trocar (tema, idioma, pausa) */
-    --animate-icon-swap: icon-swap 0.45s var(--ease-spring) both;
+    /* Ícone ou rótulo que entra girando ao trocar (tema, idioma, pausa).
+       Só "backwards": depois de entrar, o ícone fica livre para o hover
+       inclinar. */
+    --animate-icon-swap: icon-swap 0.45s var(--ease-spring) backwards;
+    /* Cabeçalho da apresentação: a estrelinha da seção em leitura entra
+       girando, o sino balança no hover e o menu do celular desce */
+    --animate-star-pop: star-pop 0.5s var(--ease-spring) both;
+    --animate-bell-ring: bell-ring 0.6s var(--ease-standard);
+    --animate-menu-drop: menu-drop var(--duration-normal) var(--ease-emphasized)
+        both;
+    --animate-fade-in: fade-in var(--duration-normal) var(--ease-standard) both;
+
+    @keyframes star-pop {
+        from {
+            opacity: 0;
+            transform: scale(0) rotate(-140deg);
+        }
+        60% {
+            opacity: 1;
+        }
+        to {
+            transform: none;
+        }
+    }
+
+    @keyframes bell-ring {
+        20% {
+            transform: rotate(14deg);
+        }
+        40% {
+            transform: rotate(-12deg);
+        }
+        60% {
+            transform: rotate(8deg);
+        }
+        80% {
+            transform: rotate(-4deg);
+        }
+    }
+
+    @keyframes menu-drop {
+        from {
+            opacity: 0;
+            transform: translateY(-8px) scale(0.97);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    @keyframes fade-in {
+        from {
+            opacity: 0;
+        }
+    }
 
     @keyframes icon-swap {
         from {

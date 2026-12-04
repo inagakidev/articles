@@ -1,4 +1,10 @@
-import { render, screen, within } from '@testing-library/react';
+import {
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+    within,
+} from '@testing-library/react';
 import { describe, expect, it, vi } from 'vite-plus/test';
 import { testPage } from '@/test/inertia';
 import SiteHeader from '@/layouts/parts/site-header';
@@ -97,5 +103,48 @@ describe('cabeçalho do site', () => {
         expect(screen.getByRole('button', { name: 'Menu' })).toHaveClass(
             'hidden',
         );
+    });
+
+    it('marca a página atual com a estrelinha, na barra flutuante e presa ao topo', () => {
+        const { container } = renderIn('pt_BR', null, '/artigos');
+        const nav = screen.getAllByRole('navigation', { name: 'Principal' })[0];
+
+        expect(
+            within(nav)
+                .getByRole('link', { name: 'Artigos' })
+                .querySelector('svg'),
+        ).not.toBeNull();
+        expect(container.querySelector('header')).toHaveAttribute(
+            'data-sticky-top',
+        );
+    });
+
+    it('no celular, o menu desce com Artigos, tema, idioma e Entrar, e fecha com Esc', async () => {
+        renderIn('pt_BR', null, '/artigos');
+        const button = screen.getByRole('button', { name: 'Menu' });
+
+        fireEvent.click(button);
+
+        expect(button).toHaveAttribute('aria-expanded', 'true');
+        const menu = document.getElementById(
+            button.getAttribute('aria-controls')!,
+        )!;
+        expect(
+            within(menu).getByRole('link', { name: 'Artigos' }),
+        ).toHaveAttribute('aria-current', 'page');
+        expect(
+            within(menu).getByRole('link', { name: 'Entrar' }),
+        ).toHaveAttribute('href', '/login');
+        expect(
+            within(menu).getByRole('button', { name: /Tema/ }),
+        ).toHaveTextContent('Tema');
+        expect(
+            within(menu).getByRole('button', { name: /Idioma/ }),
+        ).toHaveTextContent('PT');
+
+        fireEvent.keyDown(document, { key: 'Escape' });
+
+        expect(document.getElementById(menu.id)).toBeNull();
+        await waitFor(() => expect(button).toHaveFocus());
     });
 });

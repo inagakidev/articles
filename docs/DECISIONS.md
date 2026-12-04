@@ -1080,3 +1080,25 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Topos:** no celular, a abertura da listagem fica sem o cartão e sem o fundo pontilhado, como a da apresentação.
     - **Teste:** `ResponsiveTest` confere, no celular, que os mascotes à vista medem 120 px e que os botões de ação ocupam a largura toda.
 - **Fora:** botões dentro de listas (ações de cada artigo em Meus artigos) e botões de formulário, que já seguiam a prancha.
+
+### D109 — Cabeçalho da apresentação em barra flutuante
+
+- **Status:** Aprovada (04/12/2026).
+- **Contexto:** o protótipo "Navbar he4rt ink — redesign" (canvas de design) redesenhou o cabeçalho da apresentação: barra flutuante, a seção em leitura marcada e microanimações. No celular e no tablet, as seções não apareciam em lugar nenhum (só acima de 1180 px).
+- **Decisão:**
+    - **Barra:** flutuante, a 12 px do topo, translúcida (`surface` a 80% com desfoque), `rounded-inner`, borda lavanda leve. Links, ferramentas e "Entrar" ganham a pílula lavanda translúcida no hover e afundam um pouco ao clicar; os ícones de tema, idioma e pausa inclinam no hover; o idioma mostra o globo. Tudo com os tokens, nos dois temas, em vez dos hex do protótipo (que só tinha o escuro).
+    - **Seção em leitura:** marcada pela rolagem (`useActiveSection`, com IntersectionObserver) com `aria-current="location"` e uma estrelinha lavanda que entra girando. Na abertura, nenhuma.
+    - **"Escrever":** sobe 3 px sobre uma base sólida mais escura e a caneta inclina, no lugar do brilho `shadow-primary`. O sino balança no hover; o avatar ganha um anel lavanda.
+    - **Menu (abaixo de 1180 px):** botão ☰ que abre um painel logo abaixo da barra, com as seções, ladrilhos de tema, idioma e pausa e, para visitante, "Entrar". "Ler artigos" saiu da barra e do menu. Como escurece a página, é um diálogo modal (Radix), como os outros menus e folhas que abrem por cima: prende o foco e fecha com Esc, ao tocar fora, ao escolher uma seção e ao alargar a janela, devolvendo o foco ao botão ☰.
+    - **Movimento:** as animações novas (`star-pop`, `bell-ring`, `menu-drop`, `fade-in`) são curtas e disparadas por interação; o "reduzir movimento" as zera pelo bloco base. O `icon-swap` passa a `backwards`, para o hover poder inclinar o ícone depois que ele entra.
+- **Diferenças do protótipo:** o foco segue o anel lavanda do DESIGN §2.8, e não o amarelo; as ferramentas ficam redondas (D74, D76); o botão de idioma não tem a setinha, porque alterna entre dois idiomas e não abre menu; o de animações continua com pausar e retomar, porque o lucide não tem o ícone de brilho riscado; no celular, o avatar fica na barra (com o menu da conta e "Sair"), em vez da linha "Sua conta" do painel.
+
+### D110 — Barra flutuante em todos os cabeçalhos do site
+
+- **Status:** Aprovada (04/12/2026).
+- **Contexto:** depois da D109, o cabeçalho da apresentação ficou diferente dos das páginas públicas e da leitura.
+- **Decisão:**
+    - **Peças comuns:** a barra flutuante (`HeaderBar`), os estilos de links, ferramentas, "Escrever", sino e avatar (`header-bar.tsx`) e o menu do celular (`header-menu.tsx`: estado, botão ☰ e painel) saem do cabeçalho da apresentação e passam a ser usados pelos três cabeçalhos.
+    - **Páginas públicas (e Configurações):** o cabeçalho passa a ficar preso ao topo, na barra flutuante. "Artigos", quando é a página atual, ganha a estrelinha no lugar do fundo `surface-selected` (revisa o DESIGN §8.2 nesse ponto; `aria-current="page"` continua). No celular, o menu lateral (`Sheet`) dá lugar ao painel que desce da barra, com "Artigos", tema, idioma e "Entrar". As regras da barra de baixo (D97) não mudam.
+    - **Leitura:** a mesma barra, ainda discreta (volta aos artigos, sumário, busca, tema, idioma, sino e conta); a barra do quanto já foi lido fica na borda de baixo dela. O sumário no celular continua abrindo por baixo.
+- **Fora:** o painel da administração, as telas de entrar e criar conta e o editor, que têm cabeçalhos com outra função (DESIGN §8.1).
