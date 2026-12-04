@@ -30,15 +30,46 @@ describe('página de apresentação', () => {
         });
     });
 
-    it('dá ao título animado um nome completo para leitores de tela', () => {
+    it('lê o título em faixas como uma frase só (D117)', () => {
         render(<Home {...empty} />);
 
         expect(
             screen.getByRole('heading', {
                 level: 1,
-                name: 'Escreva o que aprendeu, o que construiu ou o que quebrou em produção.',
+                name: 'Escreva o que construiu. A gente revisa, a comunidade lê.',
             }),
         ).toBeInTheDocument();
+    });
+
+    it('a colagem da abertura é decorativa e usa as primeiras categorias (D117)', () => {
+        render(
+            <Home
+                {...empty}
+                categories={[
+                    { name: 'Acessibilidade', color: 'mint' },
+                    { name: 'DevOps', color: 'pink' },
+                    { name: 'Banco de dados', color: 'yellow' },
+                    { name: 'Front-end', color: 'lavender' },
+                ]}
+            />,
+        );
+
+        const collage = screen
+            .getByText('Revisado')
+            .closest('[aria-hidden="true"]')!;
+        expect(collage).not.toBeNull();
+        expect(
+            within(collage as HTMLElement).getByText('Banco de dados'),
+        ).toBeInTheDocument();
+        expect(
+            within(collage as HTMLElement).queryByText('Front-end'),
+        ).toBeNull();
+        expect(
+            within(collage as HTMLElement).getByText('Rascunho salvo às 14:32'),
+        ).toBeInTheDocument();
+        expect(
+            collage.querySelector('[data-mascot="escrevendo"]'),
+        ).not.toBeNull();
     });
 
     it('sem conteúdo publicado, convida a publicar e esconde categorias e autores', () => {

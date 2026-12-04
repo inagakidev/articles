@@ -1172,3 +1172,15 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - As outras categorias continuam nos chips da listagem.
     - Abaixo de 1280 px, onde os seis não cabem, o leque rola de lado, com respiro em cima e embaixo para os cartões girados não serem cortados.
 - **Revisa:** a abertura da listagem da D108 (o cartão e o mascote `apresentando` em órbita).
+
+### D117 — Abertura da página inicial em faixas coladas
+
+- **Status:** Aprovada (04/12/2026).
+- **Contexto:** a abertura da página inicial tinha o título com palavras que se revezavam e o mascote `apresentando` em órbita. O redesenho da navbar (canvas "Navbar he4rt ink — redesign", "Hero da landing · 3 · Colagem de etiquetas") propôs um título fixo em faixas pastel coladas e uma colagem ao lado.
+- **Decisão:**
+    - O título é "Escreva / o que construiu. / A gente revisa, / a comunidade lê.", com as três últimas linhas em faixas lavanda, amarela e menta, levemente giradas e com um pedaço de fita. O título é texto de verdade, lido como uma frase só; as fitas são decorativas. As palavras que se revezavam (`.flip-words`) saem, e com elas o título só para leitores de tela.
+    - Ao lado, a colagem: duas folhas de rascunho, o mascote `escrevendo`, o selo "Revisado", até três etiquetas com as primeiras categorias (nas cores delas) e o aviso "Rascunho salvo". É toda decorativa (`aria-hidden`); sem categorias, ficam só as outras peças.
+    - Selo, textos e ações continuam os mesmos, assim como a faixa de categorias embaixo.
+    - A colagem é medida em `em`, então encolhe inteira no celular e entre 1024 e 1280 px, onde fica ao lado do título. Por isso, nela, o mascote acompanha a cena em vez de ter os 120 px de sempre no celular (D108).
+    - Cores só dos tokens (D60): faixas, folhas e etiquetas usam os pastéis e `brand-paper`, iguais nos dois temas; o contorno é `pastel-lavender-fg`.
+- **Revisa:** a abertura da página inicial com o mascote `apresentando` em órbita.

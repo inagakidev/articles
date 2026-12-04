@@ -6,22 +6,165 @@ import {
     PenLine,
     Sparkles,
 } from 'lucide-react';
+import type { CSSProperties, ReactNode } from 'react';
 import CategoriesMarquee from '@/components/landing/categories-marquee';
 import { LandingContainer } from '@/components/landing/section-heading';
 import ActionRow from '@/components/ui/action-row';
 import { Button } from '@/components/ui/button';
 import Mascot from '@/components/ui/mascot';
-import MascotOrbit from '@/components/ui/mascot-orbit';
-import StatusBadge from '@/components/articles/status-badge';
+import { pastelTones } from '@/components/ui/pill';
 import { useWriteHref } from '@/hooks/use-write-href';
 import { useTranslation } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import { index as articles } from '@/routes/articles';
-import type { CategorySummary } from '@/types';
+import type { CategorySummary, PastelTone } from '@/types';
+
+/** Contorno das peças da colagem: o mesmo tom nos dois temas. */
+const OUTLINE = 'shadow-[0_0_0_2.5px_var(--color-pastel-lavender-fg)]';
+const LIFT = 'drop-shadow-[0_14px_14px_rgb(12_10_20/0.28)]';
 
 /**
- * Abertura: o que é a plataforma, a chamada para escrever e o mascote em
- * órbita. O título animado tem uma versão completa só para leitores de tela.
- * A faixa de categorias só aparece quando houver categorias.
+ * Faixa colada do título: um pastel levemente girado com um pedaço de fita.
+ * A fita é decorativa; o texto continua fazendo parte do título.
+ */
+function Strip({
+    tone,
+    className,
+    tape,
+    children,
+}: {
+    tone: PastelTone;
+    className: string;
+    tape: string;
+    children: ReactNode;
+}) {
+    return (
+        <span
+            className={cn(
+                'relative inline-block max-w-full rounded-[0.24em] px-[0.2em] pt-[0.02em] pb-[0.06em] shadow-[0_12px_24px_-14px_rgb(12_10_20/0.8)]',
+                pastelTones[tone],
+                className,
+            )}
+        >
+            <span
+                aria-hidden="true"
+                className={cn(
+                    'absolute h-[0.3em] w-[0.86em] rounded-[4px] bg-text-secondary/30',
+                    tape,
+                )}
+            />
+            {children}
+        </span>
+    );
+}
+
+/** Onde cada etiqueta de categoria fica na colagem. */
+const TAG_SLOTS = [
+    'top-[14.75em] -right-[0.375em] rotate-7',
+    'top-[29.375em] -left-[0.5em] -rotate-8',
+    'top-[31.25em] right-[1.25em] -rotate-4',
+];
+
+function Sparkle({ className }: { className: string }) {
+    return (
+        <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className={cn('absolute fill-current', className)}
+        >
+            <path d="M12 1.5c.9 5.6 4.9 9.6 10.5 10.5-5.6.9-9.6 4.9-10.5 10.5C11.1 16.9 7.1 12.9 1.5 12 7.1 11.1 11.1 7.1 12 1.5z" />
+        </svg>
+    );
+}
+
+/** Folha de rascunho com linhas de texto. */
+function Sheet({ className, lines }: { className: string; lines: string[] }) {
+    return (
+        <div
+            className={cn(
+                'absolute h-[17.5em] w-[13.75em] rounded-[1.5em] pt-[1.75em]',
+                OUTLINE,
+                className,
+            )}
+        >
+            {lines.map((width, index) => (
+                <span
+                    key={index}
+                    className="mx-[1.375em] mt-[0.75em] block h-[0.5625em] rounded-full bg-pastel-lavender-fg/20"
+                    style={{ width } as CSSProperties}
+                />
+            ))}
+        </div>
+    );
+}
+
+/**
+ * A colagem ao lado do título (D117): o mascote escrevendo entre folhas, o
+ * selo de revisado, as primeiras categorias como etiquetas e o aviso de
+ * rascunho salvo. É toda decorativa; as medidas em `em` deixam a cena
+ * encolher inteira no celular. Por isso o mascote acompanha a cena
+ * no celular, em vez dos 120 px de sempre (D108).
+ */
+function Collage({ categories }: { categories: CategorySummary[] }) {
+    const { t } = useTranslation();
+
+    return (
+        <div
+            aria-hidden="true"
+            className="relative mx-auto h-[37.5em] w-[26em] text-[clamp(10px,3.4vw,16px)] lg:text-[clamp(12px,1.25vw,16px)]"
+        >
+            <Sheet
+                className="top-[4.375em] left-[2.5em] -rotate-9 bg-pastel-blue"
+                lines={['60%', '75%', '50%']}
+            />
+            <Sheet
+                className="top-[2.5em] left-[10em] rotate-6 bg-brand-paper"
+                lines={['70%', '55%', '80%', '40%']}
+            />
+            <div className="absolute top-[10.625em] left-[4.375em] flex h-[22em] w-[16.25em] items-end justify-center">
+                <Mascot
+                    art="escrevendo"
+                    size={260}
+                    className="max-sm:[--mascot-size:16.25em]"
+                />
+            </div>
+
+            <span className="absolute top-[1.125em] right-0 rotate-12 rounded-[0.875em] border-[3px] border-current px-[1em] py-[0.625em] text-[1.25em] leading-none font-extrabold tracking-[0.12em] text-primary-text uppercase shadow-[inset_0_0_0_3px_var(--color-bg),inset_0_0_0_5px_currentColor]">
+                {t('landing.hero.stamp')}
+            </span>
+
+            {categories.slice(0, TAG_SLOTS.length).map((category, index) => (
+                <span
+                    key={category.name}
+                    className={cn(
+                        'absolute inline-flex h-[2.125em] items-center rounded-full px-[0.875em] text-[0.8125em] font-extrabold whitespace-nowrap shadow-[0_0_0_2px_var(--color-pastel-lavender-fg)]',
+                        pastelTones[category.color],
+                        TAG_SLOTS[index],
+                    )}
+                >
+                    {category.name}
+                </span>
+            ))}
+
+            <span
+                className={cn(
+                    'absolute top-[33.75em] left-[1.25em] inline-flex h-[2.375em] rotate-2 items-center gap-[0.5em] rounded-full border border-border bg-surface px-[0.875em] text-[0.8125em] font-bold whitespace-nowrap',
+                    LIFT,
+                )}
+            >
+                <CloudCheck className="size-[1.2em] text-primary-text" />
+                {t('landing.hero.saved')}
+            </span>
+
+            <Sparkle className="top-[1.25em] left-[0.625em] size-[1.625em] text-pastel-yellow" />
+            <Sparkle className="top-[26.25em] right-[7.5em] size-[1em] text-pastel-lavender" />
+        </div>
+    );
+}
+
+/**
+ * Abertura: o título em faixas coladas, a chamada para escrever e a colagem
+ * do mascote. A faixa de categorias só aparece quando houver categorias.
  */
 export default function Hero({
     categories,
@@ -34,11 +177,11 @@ export default function Hero({
     return (
         <section
             aria-labelledby="hero-title"
-            className="relative overflow-hidden pt-[clamp(40px,7vw,88px)]"
+            className="relative overflow-hidden pt-[clamp(40px,6vw,72px)]"
         >
             <div aria-hidden="true" className="dot-grid absolute inset-0" />
-            <LandingContainer className="relative flex flex-wrap items-center gap-[clamp(32px,5vw,56px)]">
-                <div className="stagger flex min-w-0 flex-[999_1_520px] flex-col gap-6">
+            <LandingContainer className="relative flex flex-wrap items-center gap-x-12 gap-y-10">
+                <div className="stagger flex min-w-0 flex-[1_1_520px] flex-col gap-6">
                     <a
                         href="#como"
                         className="inline-flex h-9.5 items-center gap-2.5 self-start rounded-full bg-surface-muted pr-4 pl-2.5 ring-1 ring-pastel-lavender ring-inset dark:ring-border"
@@ -58,28 +201,33 @@ export default function Hero({
 
                     <h1
                         id="hero-title"
-                        className="text-[clamp(2.5rem,6vw,4.25rem)] leading-[1.06] font-extrabold tracking-[-0.035em]"
+                        className="flex flex-col items-start gap-[0.08em] text-[clamp(2rem,8.4vw,4.625rem)] leading-[1.12] font-extrabold tracking-[-0.035em] lg:text-[clamp(3rem,5.2vw,4.625rem)]"
                     >
-                        <span className="sr-only">
-                            {t('landing.hero.title')}
-                        </span>
-                        <span aria-hidden="true">
-                            {t('landing.hero.write')}{' '}
-                            <span className="flip-words">
-                                <span>{t('landing.hero.word1')}</span>
-                                <span>{t('landing.hero.word2')}</span>
-                                <span>{t('landing.hero.word3')}</span>
-                            </span>
-                            <br />
-                            {t('landing.hero.line2_before')}{' '}
-                            <span className="highlight-mark">
-                                {t('landing.hero.line2_mark')}
-                            </span>
-                            {t('landing.hero.line2_after')}
-                        </span>
+                        <span>{t('landing.hero.write')}</span>{' '}
+                        <Strip
+                            tone="lavender"
+                            className="-rotate-2"
+                            tape="-top-[0.11em] -left-[0.24em] -rotate-28"
+                        >
+                            {t('landing.hero.line1')}
+                        </Strip>{' '}
+                        <Strip
+                            tone="yellow"
+                            className="ml-[0.3em] rotate-[1.4deg] sm:ml-[0.55em]"
+                            tape="-top-[0.08em] -right-[0.22em] rotate-24"
+                        >
+                            {t('landing.hero.line2')}
+                        </Strip>{' '}
+                        <Strip
+                            tone="mint"
+                            className="ml-[0.16em] -rotate-1"
+                            tape="-bottom-[0.14em] left-[46%] -rotate-6"
+                        >
+                            {t('landing.hero.line3')}
+                        </Strip>
                     </h1>
 
-                    <p className="max-w-140 text-[clamp(1.0625rem,1.6vw,1.25rem)] leading-[1.6] text-text-secondary">
+                    <p className="mt-2 max-w-135 text-[clamp(1.0625rem,1.6vw,1.125rem)] leading-[1.6] text-text-secondary">
                         {t('landing.hero.lead')}
                     </p>
 
@@ -109,34 +257,8 @@ export default function Hero({
                     </ActionRow>
                 </div>
 
-                <div className="flex flex-[1_1_360px] animate-rise justify-center [animation-delay:200ms]">
-                    <div className="relative flex w-[min(460px,92vw)] justify-center">
-                        <MascotOrbit size="lg" float={false}>
-                            <Mascot
-                                art="apresentando"
-                                size={230}
-                                float
-                                grounded
-                                className="max-w-[42vw]"
-                            />
-                        </MascotOrbit>
-                        <div
-                            aria-hidden="true"
-                            className="absolute bottom-[14%] left-0 flex animate-rise items-center gap-2 rounded-full border border-border bg-surface px-4 py-2.5 text-meta font-bold shadow-lg [animation-delay:450ms]"
-                        >
-                            <CloudCheck
-                                aria-hidden="true"
-                                className="size-4 text-success-fg"
-                            />
-                            {t('landing.hero.saved')}
-                        </div>
-                        <div
-                            aria-hidden="true"
-                            className="absolute top-[12%] right-0 animate-rise rounded-full shadow-lg [animation-delay:600ms]"
-                        >
-                            <StatusBadge status="published" />
-                        </div>
-                    </div>
+                <div className="flex min-w-0 flex-[1_1_330px] animate-rise justify-center [animation-delay:200ms]">
+                    <Collage categories={categories} />
                 </div>
             </LandingContainer>
             {categories.length > 0 ? (
