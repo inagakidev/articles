@@ -1160,3 +1160,15 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - A página atual fica marcada com fundo `surface-selected`, uma estrela e `aria-current="page"`. "Sair" vem em lavanda.
     - O avatar ganha um anel enquanto o menu está aberto.
     - A folha segue o tema com os tokens: creme (`bg`) no claro e `surface-elevated` no escuro. O protótipo deixava a folha sempre creme, mas isso exigiria cores fixas fora dos tokens (D60). A ponta dobrada usa o pastel lavanda, que é igual nos dois temas.
+
+### D116 — Abertura da listagem com a vitrine de categorias
+
+- **Status:** Aprovada (04/12/2026).
+- **Contexto:** a abertura de `/artigos` era um cartão com o texto à esquerda e o mascote em órbita à direita. O redesenho da navbar (canvas "Navbar he4rt ink — redesign", "Hero · 2 · Vitrine de categorias") propôs o texto centralizado e as categorias como cartões em leque.
+- **Decisão:**
+    - O selo, o título com o marca-texto, o texto e as duas ações ficam centralizados, sem o cartão de fundo, sobre a grade de pontos.
+    - Embaixo, o mascote `lendo` fica em cima de um leque com as seis primeiras categorias, em cartões pastel com o contorno `pastel-lavender-fg`. Mais perto do centro, o cartão fica mais alto e com outro giro.
+    - Cada cartão é um link para os artigos da categoria e mantém a ordem e os filtros atuais, como os chips. Ao passar o mouse ou receber o foco, o cartão sobe e fica reto; com movimento reduzido, a troca não é animada.
+    - As outras categorias continuam nos chips da listagem.
+    - Abaixo de 1280 px, onde os seis não cabem, o leque rola de lado, com respiro em cima e embaixo para os cartões girados não serem cortados.
+- **Revisa:** a abertura da listagem da D108 (o cartão e o mascote `apresentando` em órbita).

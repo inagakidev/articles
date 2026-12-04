@@ -90,6 +90,30 @@ describe('listagem de artigos', () => {
         ).toBeInTheDocument();
     });
 
+    it('a abertura mostra as categorias num leque, cada uma levando aos artigos dela (D116)', () => {
+        render(
+            <ArticlesIndex
+                categories={categories}
+                query={query()}
+                filterCount={0}
+                options={options}
+                articles={page([article(1)])}
+            />,
+        );
+
+        const fan = screen.getByRole('list', { name: 'Categorias' });
+        expect(within(fan).getAllByRole('link')).toHaveLength(2);
+        expect(
+            within(fan).getByRole('link', { name: 'DevOps' }),
+        ).toHaveAttribute('href', '/artigos?categoria=devops#artigos');
+        expect(
+            screen.getByRole('heading', {
+                level: 1,
+                name: /revisados antes de ir ao ar/,
+            }),
+        ).toBeInTheDocument();
+    });
+
     it('na categoria escolhida, o título e o filtro dizem qual é', () => {
         render(
             <ArticlesIndex
@@ -104,10 +128,11 @@ describe('listagem de artigos', () => {
         expect(
             screen.getByRole('heading', { name: 'Artigos de DevOps' }),
         ).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'DevOps' })).toHaveAttribute(
-            'aria-current',
-            'true',
-        );
+        expect(
+            within(
+                screen.getByRole('navigation', { name: 'Categorias' }),
+            ).getByRole('link', { name: 'DevOps' }),
+        ).toHaveAttribute('aria-current', 'true');
         expect(screen.getByRole('status')).toHaveTextContent(
             'Mostrando 1 artigo',
         );
