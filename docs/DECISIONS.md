@@ -1102,3 +1102,18 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Páginas públicas (e Configurações):** o cabeçalho passa a ficar preso ao topo, na barra flutuante. "Artigos", quando é a página atual, ganha a estrelinha no lugar do fundo `surface-selected` (revisa o DESIGN §8.2 nesse ponto; `aria-current="page"` continua). No celular, o menu lateral (`Sheet`) dá lugar ao painel que desce da barra, com "Artigos", tema, idioma e "Entrar". As regras da barra de baixo (D97) não mudam.
     - **Leitura:** a mesma barra, ainda discreta (volta aos artigos, sumário, busca, tema, idioma, sino e conta); a barra do quanto já foi lido fica na borda de baixo dela. O sumário no celular continua abrindo por baixo.
 - **Fora:** o painel da administração, as telas de entrar e criar conta e o editor, que têm cabeçalhos com outra função (DESIGN §8.1).
+
+### D111 — Editor com prévia lado a lado
+
+- **Status:** Aprovada (04/12/2026).
+- **Contexto:** a prancha "Editor · imersiva + prévia lado a lado" junta a escrita imersiva com a prévia ao lado. Até aqui, a prévia era outra página (D80), e a barra de formatação e os detalhes ocupavam o topo e uma coluna fixa.
+- **Decisão:**
+    - **Modos:** o cabeçalho do editor ganha o seletor "Escrever / Lado a lado / Prévia", lembrado entre as visitas. "Lado a lado" só existe a partir de 1280 px; abaixo disso, quem estava nele volta a escrever. No celular, o seletor vira um botão que alterna entre escrever e a prévia.
+    - **Prévia vinda do servidor:** a prévia continua sendo o HTML do `ArticleRenderer` (D80), igual à página pública. Depois de cada salvamento automático, o editor pede `GET /articles/{id}/draft/preview`, que devolve em JSON o mesmo `ArticlePage` da página de prévia. Nada é montado no navegador. O custo é a prévia andar um pouco atrás da digitação (a pausa do salvamento mais a resposta) e só aparecer depois do primeiro salvamento (D82).
+    - **Acompanha o cursor:** só para essa rota, o renderizador marca cada bloco de primeiro nível com a posição dele no documento (`data-block`). O editor sabe em que bloco está o cursor, e a prévia marca esse bloco com um fundo amarelo-claro e o traz à vista. Sem a marcação, o HTML é o mesmo, e a página pública não muda.
+    - **Lado a lado, a prévia é uma coluna estreita:** capa, categoria, título, autoria, "Neste artigo" (o sumário, recolhido), o texto e as tags, na largura de computador ou de celular. Sozinha, a prévia é o próprio `ArticleView` da página pública.
+    - **Barra de formatação flutuante:** fica embaixo do texto, numa pílula, com o tipo de bloco, negrito, itálico, código, link, lista, citação e imagem. Lista numerada, bloco de código, tabela, separador, alinhamento, cores, desfazer e refazer abrem em "Mais", por cima. No celular, a pílula fica presa à borda de baixo e rola de lado.
+    - **Trilho de detalhes:** a coluna fixa com o que falta, os detalhes e as contagens dá lugar a um trilho à direita (Envio com "x/y", Categoria, Capa, Idioma, Tags e Abrir). Cada atalho abre o painel de detalhes, o mesmo de antes, e leva o foco ao campo. As contagens de caracteres e de imagens (RF-070, RF-078, RF-080) ficam nesse painel; o cabeçalho mostra só palavras e tempo de leitura. No celular, os detalhes continuam na folha de baixo.
+    - **A página de prévia continua** (`/articles/{id}/preview`, RF-072): é para onde leva "Meus artigos" e de onde também se envia.
+- **Revisa:** a D80 no ponto da prévia (agora também dentro do editor) e o DESIGN §7.4 (barra e detalhes).
+- **Diferenças do protótipo:** as cores saem dos tokens, então o editor funciona também no tema claro; o seletor de modo é o `SegmentedControl` do design system; a linha do "Neste artigo" mostra o número de seções que o sumário tem.

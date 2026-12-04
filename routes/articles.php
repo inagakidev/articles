@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Articles\ArticleImageController;
 use App\Http\Controllers\Articles\DraftController;
+use App\Http\Controllers\Articles\DraftPreviewController;
 use App\Http\Controllers\Articles\EditorController;
 use App\Http\Controllers\Articles\MyArticlesController;
 use App\Http\Controllers\Articles\PreviewController;
@@ -14,6 +15,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('write', [EditorController::class, 'create'])->name('articles.create');
     Route::get('articles/{article}/edit', [EditorController::class, 'edit'])->name('articles.edit');
     Route::get('articles/{article}/preview', PreviewController::class)->name('articles.preview');
+    Route::get('articles/{article}/draft/preview', DraftPreviewController::class)->name('articles.draft.preview');
 
     // Meus artigos e lixeira (RF-112 a RF-119)
     Route::get('my-articles', MyArticlesController::class)->name('articles.mine');

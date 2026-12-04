@@ -986,6 +986,13 @@ do sistema:
 - Feedback de salvamento e erros próximo ao contexto da edição.
 - Evitar elementos decorativos que distraiam durante a escrita.
 
+Organização (D111): o texto numa coluna própria, com a barra de formatação
+flutuando embaixo dele (o principal à mostra e o resto em "Mais"); a prévia
+ao lado, a partir de 1280 px, ou sozinha, pelo seletor "Escrever / Lado a
+lado / Prévia" do cabeçalho; e um trilho à direita com o que falta para
+enviar e os atalhos para categoria, capa, idioma e tags, que abrem o painel
+de detalhes.
+
 ### 7.5 Modais e diálogos
 
 - Estrutura minimalista, cantos arredondados e pequenos detalhes da

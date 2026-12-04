@@ -22,11 +22,19 @@ class ArticlePage
         private readonly ArticleImageSources $sources,
     ) {}
 
-    /** @return array<string, mixed> */
-    public function for(Article $article, ArticleVersion $version): array
+    /**
+     * @param  bool  $markBlocks  marca a posição de cada bloco no HTML, para a prévia ao
+     *                            lado do editor seguir o cursor (D111)
+     * @return array<string, mixed>
+     */
+    public function for(Article $article, ArticleVersion $version, bool $markBlocks = false): array
     {
         $images = $version->images()->get();
-        $rendered = $this->renderer->render($this->sanitizer->sanitize($version->content ?? DocumentSanitizer::empty()), $this->sources->for($images));
+        $rendered = $this->renderer->render(
+            $this->sanitizer->sanitize($version->content ?? DocumentSanitizer::empty()),
+            $this->sources->for($images),
+            $markBlocks,
+        );
         $category = $version->category;
         $cover = $images->firstWhere('id', $version->cover_image_id);
 

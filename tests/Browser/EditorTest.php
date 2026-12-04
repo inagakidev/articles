@@ -25,9 +25,15 @@ it('salva sozinho o artigo novo e mostra a prévia', function () {
     expect($article->user_id)->toBe($user->id)
         ->and($article->versions()->sole()->title)->toBe('Filas no Laravel');
 
+    // A prévia fica no próprio editor (D111), vinda do servidor depois do salvamento
     $page->assertPathIs("/articles/{$article->id}/edit")
-        ->click('a[href$="/preview"], button:has-text("Prévia")')
-        ->assertPathIs("/articles/{$article->id}/preview")
+        ->click('label:has-text("Prévia")')
+        ->assertSee('Prévia · ainda não publicado')
+        ->assertSee('Filas no Laravel');
+
+    // A página de prévia continua, para quem chega por Meus artigos (RF-072)
+    visit("/articles/{$article->id}/preview")
+        ->withLocale('pt-BR')
         ->assertSee('Filas no Laravel')
         ->assertSee('Voltar a editar');
 });
@@ -43,6 +49,7 @@ it('envia o rascunho pronto e retira da fila pelo aviso', function () {
 
     visit("/articles/{$article->id}/edit")
         ->withLocale('pt-BR')
+        ->click('Abrir')
         ->assertSee('Pronto para enviar')
         ->click('Enviar para revisão')
         ->assertPathIs('/my-articles')

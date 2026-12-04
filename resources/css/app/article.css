@@ -13,6 +13,33 @@
     .article-body > * + * {
         margin-top: 1.25em;
     }
+    /*
+     * Na prévia ao lado do editor (D111), o bloco em que está o cursor:
+     * um fundo amarelo-claro, como um marca-texto, sem mexer no texto.
+     */
+    .article-body .live-preview-current {
+        border-radius: var(--radius-sm);
+        background-color: color-mix(
+            in oklab,
+            var(--color-pastel-yellow) 40%,
+            transparent
+        );
+        box-shadow: 0 0 0 0.5rem
+            color-mix(in oklab, var(--color-pastel-yellow) 40%, transparent);
+        transition:
+            background-color var(--duration-normal),
+            box-shadow var(--duration-normal);
+    }
+    /* No escuro, só um véu: o texto claro continua legível por cima */
+    .dark .article-body .live-preview-current {
+        background-color: color-mix(
+            in oklab,
+            var(--color-pastel-yellow) 12%,
+            transparent
+        );
+        box-shadow: 0 0 0 0.5rem
+            color-mix(in oklab, var(--color-pastel-yellow) 12%, transparent);
+    }
     .article-body h2,
     .article-body h3 {
         font-family: var(--font-display);

@@ -1,11 +1,18 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { EditorContent, useEditor } from '@tiptap/react';
-import { ArrowLeft, Eye, Send, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, Eye, PenLine, Send, SlidersHorizontal } from 'lucide-react';
 import { toast } from 'sonner';
 import { useRef, useState } from 'react';
 import CoverField from '@/components/editor/cover-field';
 import type { Cover } from '@/components/editor/cover-field';
 import DetailsPanel from '@/components/editor/details-panel';
+import DetailsRail, { sectionTargets } from '@/components/editor/details-rail';
+import type { DetailsSection } from '@/components/editor/details-rail';
+import {
+    EditorModeSwitch,
+    useEditorMode,
+} from '@/components/editor/editor-mode';
+import LivePreview from '@/components/editor/live-preview';
 import type { EditorCategory } from '@/components/editor/details-panel';
 import EditorStats from '@/components/editor/editor-stats';
 import EmptyTips from '@/components/editor/empty-tips';
@@ -22,12 +29,19 @@ import { needsAlt } from '@/components/editor/image-alt-field';
 import { useAutosave } from '@/hooks/use-autosave';
 import type { DraftFields } from '@/hooks/use-autosave';
 import { IMAGE_ACCEPT, useImageUpload } from '@/hooks/use-image-upload';
-import { useTranslation } from '@/lib/i18n';
-import { mine, preview } from '@/routes/articles';
+import { localeNames, useTranslation } from '@/lib/i18n';
+import type { Locale } from '@/lib/i18n';
+import { mine } from '@/routes/articles';
 import * as submission from '@/routes/articles/submission';
 import SaveIndicator from '@/components/editor/save-indicator';
 import TitleField from '@/components/editor/title-field';
 import { useEditorCounts } from '@/hooks/use-editor-counts';
+import { useCurrentBlock } from '@/hooks/use-current-block';
+import { useLivePreview } from '@/hooks/use-live-preview';
+import { cn } from '@/lib/utils';
+
+/** A partir daqui, os detalhes ficam no trilho à direita; abaixo, na folha. */
+const DESKTOP = '(min-width: 1024px)';
 type Props = {
     articleId: number | null;
     published: boolean;
@@ -60,9 +74,10 @@ type Props = {
 };
 
 /**
- * O editor (pranchas "Editor", "Editor vazio" e "Detalhes do artigo ·
- * mobile"): título, texto, detalhes e o que falta para enviar. Tudo é
- * salvo sozinho (RF-071). O envio para revisão entra na fatia 10.
+ * O editor (pranchas "Editor · imersiva + prévia lado a lado", "Editor
+ * vazio" e "Detalhes do artigo · mobile", D111): título e texto com a barra
+ * de formatação flutuando embaixo, a prévia ao lado (ou sozinha) e o trilho
+ * com os detalhes e o que falta para enviar. Tudo é salvo sozinho (RF-071).
  */
 export default function Edit(props: Props) {
     const { t, tc } = useTranslation();
@@ -81,6 +96,10 @@ export default function Edit(props: Props) {
         tags: draft.tags,
     });
     const [detailsOpen, setDetailsOpen] = useState(false);
+    const [panelOpen, setPanelOpen] = useState(false);
+    const panel = useRef<HTMLDivElement>(null);
+    const sheet = useRef<HTMLDivElement>(null);
+    const { mode, wide, choose } = useEditorMode();
     const [cover, setCover] = useState(draft.cover);
     const [submitting, setSubmitting] = useState(false);
     // Lido pelo nó de imagem a cada desenho; cresce a cada envio.
@@ -113,6 +132,16 @@ export default function Edit(props: Props) {
             autosave.change({ content: current.getJSON() }),
     });
     const counts = useEditorCounts(editor);
+    const currentBlock = useCurrentBlock(editor);
+    const livePreview = useLivePreview({
+        articleId: autosave.articleId,
+        savedAt: autosave.savedAt,
+        enabled: mode !== 'write',
+    });
+    const minutes = Math.max(
+        1,
+        Math.ceil(counts.words / limits.wordsPerMinute),
+    );
 
     async function insertImage(file: File | undefined) {
         const image = file ? await images.upload(file) : null;
@@ -175,8 +204,11 @@ export default function Edit(props: Props) {
     async function submit() {
         if (missing.length > 0) {
             toast.error(tc('editor.checklist.missing', missing.length));
-            missing[0].fix?.();
-            setDetailsOpen(window.matchMedia('(max-width: 1023px)').matches);
+            if (missing[0].fix) {
+                missing[0].fix();
+            } else {
+                openDetails('submit');
+            }
 
             return;
         }
@@ -229,7 +261,7 @@ export default function Edit(props: Props) {
                 : null);
 
         if (field === null) {
-            setDetailsOpen(true);
+            openDetails('cover');
 
             return;
         }
@@ -238,19 +270,55 @@ export default function Edit(props: Props) {
         field.focus();
     }
 
+    /**
+     * Abre os detalhes na parte pedida: o painel ao lado do trilho, no
+     * computador, ou a folha de baixo, no celular. O foco vai para o campo.
+     */
+    function openDetails(section: DetailsSection) {
+        const desktop =
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia(DESKTOP).matches;
+
+        if (desktop) {
+            setPanelOpen(true);
+        } else {
+            setDetailsOpen(true);
+        }
+
+        // Espera o painel aparecer (a folha monta no quadro seguinte)
+        window.setTimeout(() => {
+            const target = (
+                desktop ? panel : sheet
+            ).current?.querySelector<HTMLElement>(sectionTargets[section]);
+
+            if (!target) {
+                return;
+            }
+
+            if (target.tabIndex < 0 && !target.matches('input, select')) {
+                target.tabIndex = -1;
+            }
+
+            target.scrollIntoView?.({ block: 'center' });
+            target.focus();
+        }, 50);
+    }
+
     const side = (
         <div className="flex flex-col gap-6">
             <SubmitChecklist items={checklist} />
             <DetailsPanel
                 cover={
-                    <CoverField
-                        cover={cover}
-                        maxMegabytes={limits.imageMegabytes}
-                        textMax={limits.imageText}
-                        uploading={images.uploading}
-                        upload={images.upload}
-                        onChange={changeCover}
-                    />
+                    <div id="details-cover">
+                        <CoverField
+                            cover={cover}
+                            maxMegabytes={limits.imageMegabytes}
+                            textMax={limits.imageText}
+                            uploading={images.uploading}
+                            upload={images.upload}
+                            onChange={changeCover}
+                        />
+                    </div>
                 }
                 fields={details}
                 categories={props.categories}
@@ -278,25 +346,52 @@ export default function Edit(props: Props) {
 
             <header
                 data-sticky-top
-                className="sticky top-0 z-30 border-b border-border bg-bg/90 backdrop-blur-md"
+                className="sticky top-0 z-30 border-b border-border bg-bg/90 backdrop-blur-md lg:border-b-0"
             >
-                <div className="mx-auto flex h-16 max-w-page items-center gap-3 px-4 sm:px-6">
+                <div className="flex h-16 items-center gap-3 px-4 sm:px-5">
                     <Link
                         href={mine()}
                         aria-label={t('editor.back')}
-                        className="inline-flex items-center gap-1.5 rounded-full text-meta font-bold text-primary-text hover:underline"
+                        className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-primary-text hover:bg-primary/10"
                     >
-                        <ArrowLeft aria-hidden="true" className="size-4" />
-                        <span aria-hidden="true" className="hidden sm:inline">
-                            {t('editor.back')}
-                        </span>
+                        <ArrowLeft aria-hidden="true" className="size-5" />
                     </Link>
                     <StatusBadge status="draft" size="sm" />
                     <SaveIndicator
                         status={autosave.status}
                         savedAt={autosave.savedAt}
                     />
-                    <div className="ml-auto flex items-center gap-2">
+                    <div className="hidden flex-1 justify-center md:flex">
+                        <EditorModeSwitch
+                            mode={mode}
+                            wide={wide}
+                            onChange={choose}
+                        />
+                    </div>
+                    <div className="ml-auto flex items-center gap-2 md:ml-0">
+                        <span className="hidden text-meta font-semibold whitespace-nowrap text-text-secondary xl:inline">
+                            {tc('editor.header.words', counts.words)} ·{' '}
+                            {t('article.reading_time', { minutes })}
+                        </span>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            aria-pressed={mode === 'preview'}
+                            className="md:hidden"
+                            onClick={() =>
+                                choose(mode === 'preview' ? 'write' : 'preview')
+                            }
+                        >
+                            {mode === 'preview' ? (
+                                <PenLine aria-hidden="true" />
+                            ) : (
+                                <Eye aria-hidden="true" />
+                            )}
+                            <span className="sr-only">
+                                {t('editor.mode.preview')}
+                            </span>
+                        </Button>
                         <Button
                             type="button"
                             variant="outline"
@@ -305,24 +400,8 @@ export default function Edit(props: Props) {
                             onClick={() => setDetailsOpen(true)}
                         >
                             <SlidersHorizontal aria-hidden="true" />
-                            {t('editor.details_button')}
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={autosave.articleId === null}
-                            onClick={async () => {
-                                await autosave.flush();
-
-                                if (autosave.articleId !== null) {
-                                    router.visit(preview(autosave.articleId));
-                                }
-                            }}
-                        >
-                            <Eye aria-hidden="true" />
                             <span className="sr-only sm:not-sr-only">
-                                {t('editor.preview')}
+                                {t('editor.details_button')}
                             </span>
                         </Button>
                         <Button
@@ -349,83 +428,132 @@ export default function Edit(props: Props) {
                 </div>
             </header>
 
-            {editor && (
-                <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface/95 px-2 py-1.5 backdrop-blur-md lg:sticky lg:top-16 lg:bottom-auto lg:border-t-0 lg:border-b lg:bg-bg/90">
-                    <Toolbar
-                        editor={editor}
-                        colors={props.colors}
-                        codeLanguages={props.codeLanguages}
-                        image={{
-                            onPick: () => imageInput.current?.click(),
-                            disabled:
-                                images.uploading ||
-                                counts.images >= limits.images,
-                        }}
-                        className="mx-auto max-w-page [scrollbar-width:none] flex-nowrap overflow-x-auto lg:flex-wrap lg:px-4"
+            <main
+                id={MAIN_ID}
+                tabIndex={-1}
+                className="outline-none lg:flex lg:h-[calc(100svh-4rem)]"
+            >
+                <h1 className="sr-only">
+                    {t(isNew ? 'editor.page_title_new' : 'editor.page_title')}
+                </h1>
+
+                <section
+                    aria-label={t('editor.mode.write')}
+                    className={cn(
+                        'relative min-w-0 flex-1 lg:flex lg:flex-col',
+                        mode === 'preview' && 'hidden lg:hidden',
+                    )}
+                >
+                    <div className="min-h-0 flex-1 px-4 pt-8 pb-40 sm:px-8 lg:overflow-y-auto lg:px-12 lg:pb-32">
+                        <div className="mx-auto w-full max-w-reading">
+                            <TitleField
+                                value={title}
+                                max={limits.title}
+                                error={autosave.errors.title}
+                                onChange={(value) => {
+                                    setTitle(value);
+                                    autosave.change({ title: value });
+                                }}
+                                onEnter={() => {
+                                    // Foco já, sem esperar o próximo quadro: quem
+                                    // digita rápido não perde as primeiras letras.
+                                    editor?.view.dom.focus();
+                                    editor?.commands.setTextSelection(1);
+                                }}
+                            />
+                            {autosave.errors.content && (
+                                <p
+                                    role="alert"
+                                    className="mb-3 text-meta font-semibold text-danger-fg"
+                                >
+                                    {autosave.errors.content}
+                                </p>
+                            )}
+                            <input
+                                ref={imageInput}
+                                type="file"
+                                accept={IMAGE_ACCEPT}
+                                hidden
+                                tabIndex={-1}
+                                onChange={(event) => {
+                                    void insertImage(event.target.files?.[0]);
+                                    event.target.value = '';
+                                }}
+                            />
+                            <EditorContent editor={editor} />
+                            {counts.empty && title.trim() === '' && (
+                                <EmptyTips />
+                            )}
+                        </div>
+                    </div>
+
+                    {editor && (
+                        // Flutua embaixo do texto; no celular, presa à borda de baixo
+                        <div className="fixed inset-x-2 bottom-2 z-20 flex justify-center lg:absolute lg:inset-x-4 lg:bottom-6">
+                            <Toolbar
+                                editor={editor}
+                                colors={props.colors}
+                                codeLanguages={props.codeLanguages}
+                                image={{
+                                    onPick: () => imageInput.current?.click(),
+                                    disabled:
+                                        images.uploading ||
+                                        counts.images >= limits.images,
+                                }}
+                                className="max-w-full animate-rise rounded-[1.375rem] border border-border bg-surface/95 p-1.5 shadow-lg backdrop-blur-md max-lg:w-full max-lg:[&>div]:[scrollbar-width:none] max-lg:[&>div]:overflow-x-auto"
+                            />
+                        </div>
+                    )}
+                </section>
+
+                {mode !== 'write' && (
+                    <div
+                        className={cn(
+                            'min-w-0 flex-1',
+                            mode === 'split'
+                                ? 'hidden pt-2 lg:block'
+                                : 'lg:overflow-y-auto',
+                        )}
+                    >
+                        <LivePreview
+                            preview={livePreview}
+                            saved={autosave.articleId !== null}
+                            layout={mode === 'split' ? 'side' : 'full'}
+                            currentBlock={currentBlock}
+                        />
+                    </div>
+                )}
+
+                <aside
+                    ref={panel}
+                    aria-label={t('editor.details.sheet_title')}
+                    className={cn(
+                        'hidden w-80 shrink-0 overflow-y-auto border-l border-border bg-surface p-5',
+                        panelOpen && 'lg:block',
+                    )}
+                >
+                    {side}
+                </aside>
+
+                <div className="hidden lg:flex">
+                    <DetailsRail
+                        done={checklist.length - missing.length}
+                        total={checklist.length}
+                        language={
+                            details.language
+                                ? localeNames[details.language as Locale]
+                                : null
+                        }
+                        open={panelOpen}
+                        onSelect={openDetails}
+                        onToggle={() => setPanelOpen((open) => !open)}
                     />
                 </div>
-            )}
-
-            <div className="mx-auto flex max-w-page gap-10 px-4 pt-8 pb-32 sm:px-6 lg:pb-16">
-                <main
-                    id={MAIN_ID}
-                    tabIndex={-1}
-                    className="mx-auto w-full max-w-reading min-w-0 outline-none"
-                >
-                    <h1 className="sr-only">
-                        {t(
-                            isNew
-                                ? 'editor.page_title_new'
-                                : 'editor.page_title',
-                        )}
-                    </h1>
-                    <TitleField
-                        value={title}
-                        max={limits.title}
-                        error={autosave.errors.title}
-                        onChange={(value) => {
-                            setTitle(value);
-                            autosave.change({ title: value });
-                        }}
-                        onEnter={() => {
-                            // Foco já, sem esperar o próximo quadro: quem digita
-                            // rápido não perde as primeiras letras no título.
-                            editor?.view.dom.focus();
-                            editor?.commands.setTextSelection(1);
-                        }}
-                    />
-                    {autosave.errors.content && (
-                        <p
-                            role="alert"
-                            className="mb-3 text-meta font-semibold text-danger-fg"
-                        >
-                            {autosave.errors.content}
-                        </p>
-                    )}
-                    <input
-                        ref={imageInput}
-                        type="file"
-                        accept={IMAGE_ACCEPT}
-                        hidden
-                        tabIndex={-1}
-                        onChange={(event) => {
-                            void insertImage(event.target.files?.[0]);
-                            event.target.value = '';
-                        }}
-                    />
-                    <EditorContent editor={editor} />
-                    {counts.empty && title.trim() === '' && <EmptyTips />}
-                </main>
-
-                <aside className="hidden w-80 shrink-0 lg:block">
-                    <div className="sticky top-32 rounded-card border border-border bg-surface p-5">
-                        {side}
-                    </div>
-                </aside>
-            </div>
+            </main>
 
             <Sheet open={detailsOpen} onOpenChange={setDetailsOpen}>
                 <SheetContent
+                    ref={sheet}
                     side="bottom"
                     className="max-h-[85svh] overflow-y-auto rounded-t-section p-5 lg:hidden"
                 >

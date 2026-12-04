@@ -75,3 +75,22 @@ test('o texto puro tem um bloco por linha', function () {
 
     expect($result->text)->toBe("Título\nOlá mundo");
 });
+
+test('para a prévia ao lado do editor, cada bloco sai marcado com a posição, e o resto do HTML não muda (D111)', function () {
+    $document = (new DocumentSanitizer)->sanitize(['type' => 'doc', 'content' => [
+        ['type' => 'heading', 'attrs' => ['level' => 2], 'content' => [['type' => 'text', 'text' => 'Começo']]],
+        ['type' => 'paragraph'],
+        ['type' => 'bulletList', 'content' => [['type' => 'listItem', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'um']]]]]]],
+        ['type' => 'codeBlock', 'attrs' => ['language' => 'php'], 'content' => [['type' => 'text', 'text' => 'echo 1;']]],
+    ]]);
+    $renderer = new ArticleRenderer;
+
+    $marked = $renderer->render($document, markBlocks: true)->html;
+
+    expect($marked)
+        ->toContain('<h2 data-block="0" id="comeco">')
+        ->toContain('<p data-block="1"></p>')
+        ->toContain('<ul data-block="2"><li>')
+        ->toContain('<pre data-block="3" class="code-block"')
+        ->and(preg_replace('/ data-block="\d+"/', '', $marked))->toBe($renderer->render($document)->html);
+});
