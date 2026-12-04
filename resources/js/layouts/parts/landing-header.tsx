@@ -57,12 +57,14 @@ export default function LandingHeader() {
                     <ThemeToggle className={toolClass} />
                     <LanguageToggle className={toolClass} />
                     <MotionToggle variant="icon" />
-                    <Link
-                        href={login()}
-                        className="hidden rounded-full px-2.5 py-1.5 text-label font-bold whitespace-nowrap text-primary-text transition-colors hover:bg-surface-hover min-[561px]:inline"
-                    >
-                        {t('site.nav.login')}
-                    </Link>
+                    {!auth.user && (
+                        <Link
+                            href={login()}
+                            className="hidden rounded-full px-2.5 py-1.5 text-label font-bold whitespace-nowrap text-primary-text transition-colors hover:bg-surface-hover min-[561px]:inline"
+                        >
+                            {t('site.nav.login')}
+                        </Link>
+                    )}
                     {auth.user ? (
                         <>
                             <Button
@@ -79,12 +81,6 @@ export default function LandingHeader() {
                         </>
                     ) : (
                         <>
-                            <Link
-                                href={login()}
-                                className="hidden rounded-full px-2.5 text-label font-bold whitespace-nowrap text-primary-text hover:underline min-[561px]:inline"
-                            >
-                                {t('site.nav.login')}
-                            </Link>
                             <Button
                                 asChild
                                 size="md"
