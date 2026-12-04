@@ -44,6 +44,15 @@ describe('editor do artigo', () => {
     beforeEach(() => {
         vi.useFakeTimers();
         vi.stubGlobal('fetch', vi.fn());
+        // O tema e o "Lado a lado" consultam a tela; aqui, estreita e clara
+        vi.stubGlobal(
+            'matchMedia',
+            vi.fn(() => ({
+                matches: false,
+                addEventListener: vi.fn(),
+                removeEventListener: vi.fn(),
+            })),
+        );
         Object.assign(testPage, { url: '/write' });
         Object.assign(testPage.props, {
             locale: 'pt_BR',
@@ -69,6 +78,16 @@ describe('editor do artigo', () => {
             screen.getByRole('button', { name: 'Negrito' }),
         ).toBeInTheDocument();
         expect(screen.getByText('Ainda sem alterações')).toBeInTheDocument();
+    });
+
+    it('a barra de cima tem a troca de tema, como os outros cabeçalhos', () => {
+        render(<Edit {...props} />);
+
+        expect(
+            within(screen.getByRole('banner')).getByRole('button', {
+                name: /^Tema: /,
+            }),
+        ).toBeInTheDocument();
     });
 
     it('digitar o título conta os caracteres e só salva depois da pausa', () => {

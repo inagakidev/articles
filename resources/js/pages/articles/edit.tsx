@@ -21,6 +21,7 @@ import type { PaletteColor } from '@/components/editor/palette-marks';
 import SubmitChecklist from '@/components/editor/submit-checklist';
 import type { ChecklistItem } from '@/components/editor/submit-checklist';
 import Toolbar from '@/components/editor/toolbar';
+import { ThemeToggle } from '@/components/preferences/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { MAIN_ID } from '@/components/ui/skip-link';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
@@ -39,6 +40,7 @@ import { useEditorCounts } from '@/hooks/use-editor-counts';
 import { useCurrentBlock } from '@/hooks/use-current-block';
 import { useLivePreview } from '@/hooks/use-live-preview';
 import { cn } from '@/lib/utils';
+import { toolClass } from '@/layouts/parts/header-bar';
 
 /** Folga que o cursor guarda do cabeçalho fixo (em cima) e da barra (embaixo). */
 const EDITOR_SCROLL_MARGIN = { top: 88, bottom: 128, left: 0, right: 0 };
@@ -366,7 +368,12 @@ export default function Edit(props: Props) {
                     >
                         <ArrowLeft aria-hidden="true" className="size-5" />
                     </Link>
-                    <StatusBadge status="draft" size="sm" />
+                    {/* No editor é sempre rascunho: em telas menores, o espaço fica para o salvamento e o tema */}
+                    <StatusBadge
+                        status="draft"
+                        size="sm"
+                        className="max-lg:hidden"
+                    />
                     <SaveIndicator
                         status={autosave.status}
                         savedAt={autosave.savedAt}
@@ -414,6 +421,8 @@ export default function Edit(props: Props) {
                                 {t('editor.details_button')}
                             </span>
                         </Button>
+                        {/* Como nos outros cabeçalhos; também serve para ver a prévia no outro tema */}
+                        <ThemeToggle className={toolClass} />
                         <Button
                             type="button"
                             size="sm"

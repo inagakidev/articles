@@ -1140,6 +1140,15 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
         - Uma falha da prévia é anunciada ao leitor de tela (4.1.3).
 - **Revisa:** a D111 na prévia ao lado, que agora usa o mesmo topo da leitura.
 
+### D114 — Troca de tema na barra do editor
+
+- **Status:** Aprovada (04/12/2026).
+- **Contexto:** o editor tem barra própria, sem o cabeçalho do site, e não tinha como trocar o tema. Isso também ajuda quem escreve a conferir na prévia como o artigo fica no outro tema.
+- **Decisão:**
+    - O botão de tema (`ThemeToggle`, o mesmo dos outros cabeçalhos) fica na barra de cima do editor, à direita, antes de "Enviar para revisão".
+    - Não fica no trilho, que é a navegação dos detalhes do artigo e some abaixo de `lg`.
+    - Para caber no celular, o selo "Rascunho", que no editor é sempre o mesmo, aparece só a partir de `lg`. Com isso, a barra cabe em 320 px (WCAG 1.4.10), o que antes não acontecia.
+
 ### D115 — Menu da conta como folha de papel
 
 - **Status:** Aprovada (04/12/2026).
