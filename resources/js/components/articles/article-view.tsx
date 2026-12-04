@@ -13,9 +13,10 @@ import { show as profile } from '@/routes/profiles';
 import type { ReadableArticle } from '@/types';
 
 /**
- * O artigo como se lê (pranchas "Leitura" e "Prévia"): cabeçalho na largura
- * do texto, capa na largura da página e, abaixo, o texto com o sumário ao
- * lado. A prévia e a página pública usam este mesmo componente (p4-06).
+ * O artigo como se lê (pranchas "Leitura" e "Prévia"): a capa em cima e o
+ * cabeçalho, na largura do texto, como na prévia ao lado do editor (D112),
+ * e, abaixo, o texto com o sumário ao lado. A prévia e a página pública
+ * usam este mesmo componente (p4-06).
  */
 export default function ArticleView({
     article,
@@ -42,7 +43,19 @@ export default function ArticleView({
             lang={article.language?.replace('_', '-') ?? undefined}
             className="mx-auto w-full max-w-page px-4 pt-10 pb-24 sm:px-8 sm:pt-14"
         >
-            <header className="mb-8 flex max-w-reading flex-col gap-5">
+            {article.cover && (
+                <img
+                    src={article.cover.src}
+                    srcSet={article.cover.srcset || undefined}
+                    sizes="(min-width: 46.5rem) 42.5rem, 100vw"
+                    width={article.cover.width}
+                    height={article.cover.height}
+                    alt={article.cover.alt}
+                    className="mb-8 aspect-video w-full max-w-reading rounded-card bg-surface-muted object-cover"
+                />
+            )}
+
+            <header className="mb-12 flex max-w-reading flex-col gap-5">
                 <div className="flex flex-wrap items-center gap-2.5 text-meta font-semibold text-text-secondary">
                     {article.category && (
                         <Pill tone={article.category.color}>
@@ -82,18 +95,6 @@ export default function ArticleView({
                     </div>
                 </div>
             </header>
-
-            {article.cover && (
-                <img
-                    src={article.cover.src}
-                    srcSet={article.cover.srcset || undefined}
-                    sizes="(min-width: 1152px) 1104px, 100vw"
-                    width={article.cover.width}
-                    height={article.cover.height}
-                    alt={article.cover.alt}
-                    className="mb-12 aspect-video w-full rounded-card bg-surface-muted object-cover"
-                />
-            )}
 
             <div className="flex gap-6 xl:gap-4">
                 {actions && (

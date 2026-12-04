@@ -1138,7 +1138,7 @@ Estilo **editorial moderno**:
 - Coluna central com largura confortável para textos longos.
 - Hierarquia tipográfica expressiva.
 - Título e informações do autor organizados.
-- Capa em destaque.
+- Capa em destaque, em cima do título, na largura do texto (D112).
 - Pequenos detalhes coloridos sem competir com o conteúdo.
 - Espaçamento generoso entre parágrafos e seções.
 - Links no corpo do artigo são sempre sublinhados, além da cor
