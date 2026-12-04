@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import * as reportRoutes from '@/routes/admin/reports';
 import PersonLine from '@/components/reports/person-line';
 import type { Outcome, Selected } from '@/components/reports/types';
+import NativeSelect from '@/components/ui/native-select';
 /** A análise: o conteúdo como está agora, os motivos e a decisão. */
 export default function ReportAnalysis({
     selected,
@@ -220,11 +221,12 @@ export default function ReportAnalysis({
                                             >
                                                 {t('penalties.fields.days')}
                                             </label>
-                                            <select
+                                            <NativeSelect
                                                 id={`denuncia-penalidade-${selected.id}`}
                                                 name="penalty_days"
                                                 defaultValue={durations[0]}
-                                                className="h-11 w-full rounded-xl border border-border-strong bg-surface px-3 text-[0.9375rem] sm:w-60"
+                                                size="md"
+                                                className="w-full sm:w-60"
                                             >
                                                 {durations.map((days) => (
                                                     <option
@@ -236,7 +238,7 @@ export default function ReportAnalysis({
                                                         })}
                                                     </option>
                                                 ))}
-                                            </select>
+                                            </NativeSelect>
                                             <span className="text-caption text-text-secondary">
                                                 {t(
                                                     'reports.admin.penalize_hint',

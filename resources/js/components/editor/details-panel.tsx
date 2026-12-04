@@ -6,6 +6,7 @@ import SegmentedControl from '@/components/ui/segmented-control';
 import { localeNames, locales, useTranslation } from '@/lib/i18n';
 import type { Locale } from '@/lib/i18n';
 import type { PastelTone } from '@/types';
+import NativeSelect from '@/components/ui/native-select';
 
 export type EditorCategory = { id: number; name: string; color: PastelTone };
 
@@ -39,7 +40,7 @@ export default function DetailsPanel({
                 error={errors.category_id}
             >
                 {(field) => (
-                    <select
+                    <NativeSelect
                         {...field}
                         value={fields.category_id ?? ''}
                         onChange={(event) =>
@@ -49,7 +50,7 @@ export default function DetailsPanel({
                                     : null,
                             })
                         }
-                        className="h-12 rounded-full border border-border-strong bg-surface px-5 text-body text-text-primary"
+                        size="lg"
                     >
                         <option value="">
                             {t('editor.details.category_placeholder')}
@@ -59,7 +60,7 @@ export default function DetailsPanel({
                                 {category.name}
                             </option>
                         ))}
-                    </select>
+                    </NativeSelect>
                 )}
             </FormField>
 

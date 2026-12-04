@@ -21,6 +21,7 @@ import type {
     Selected,
     Key,
 } from '@/components/reports/types';
+import NativeSelect from '@/components/ui/native-select';
 
 type Props = {
     filters: { status: Status; tipo: TypeFilter | null };
@@ -106,7 +107,7 @@ export default function Reports({
                                 : t(`reports.admin.status.${status}`),
                     }))}
                 />
-                <select
+                <NativeSelect
                     aria-label={t('reports.admin.type_label')}
                     value={filters.tipo ?? ''}
                     onChange={(event) =>
@@ -120,7 +121,7 @@ export default function Reports({
                             { preserveScroll: true, replace: true },
                         )
                     }
-                    className="h-11 rounded-xl border border-border-strong bg-surface px-3 text-[0.9375rem]"
+                    size="md"
                 >
                     <option value="">{t('reports.admin.types.all')}</option>
                     <option value="artigos">
@@ -132,7 +133,7 @@ export default function Reports({
                     <option value="perfis">
                         {t('reports.admin.types.perfis')}
                     </option>
-                </select>
+                </NativeSelect>
             </div>
 
             {groups.total === 0 ? (

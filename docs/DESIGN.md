@@ -973,6 +973,11 @@ Tratamento misto:
 - Cantos arredondados.
 - Rótulos persistentes; placeholder não deve substituir label.
 - Mensagens de validação próximas ao campo correspondente.
+- Selects (D113): sempre o `NativeSelect`, o `<select>` nativo em pílula,
+  com a seta do app num lugar fixo e borda `border-strong`. Três alturas:
+  `sm` (36 px, só na barra de formatação do editor), `md` (44 px, filtros e
+  ordenação ao lado de botões `md`) e `lg` (48 px, formulários, com a
+  altura do `Input`). Nada de `rounded-xl` nem da seta do navegador.
 
 ### 7.4 Editor de artigos
 
