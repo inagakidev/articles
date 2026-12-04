@@ -4,11 +4,16 @@ FROM php:8.4-cli
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         curl \
-	libicu-dev \
+        libfreetype-dev \
+        libicu-dev \
+        libjpeg62-turbo-dev \
+        libpng-dev \
+        libwebp-dev \
         libzip-dev \
         unzip \
         xz-utils \
-    && docker-php-ext-install sockets pdo_mysql zip intl \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+    && docker-php-ext-install sockets pdo_mysql zip intl gd \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
