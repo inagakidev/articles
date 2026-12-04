@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react';
+import { Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Locale } from '@/lib/i18n';
 import { locales, localeNames, useTranslation } from '@/lib/i18n';
@@ -19,8 +20,17 @@ export function changeLocale(locale: Locale) {
     );
 }
 
-/** Botão do cabeçalho: alterna entre os dois idiomas. */
-export function LanguageToggle({ className }: { className?: string }) {
+/**
+ * Botão do cabeçalho: alterna entre os dois idiomas. Com `withIcon`, o
+ * código do idioma vem com o globo.
+ */
+export function LanguageToggle({
+    className,
+    withIcon = false,
+}: {
+    className?: string;
+    withIcon?: boolean;
+}) {
     const { locale, t } = useTranslation();
     const next = locales[(locales.indexOf(locale) + 1) % locales.length];
 
@@ -35,6 +45,7 @@ export function LanguageToggle({ className }: { className?: string }) {
             })}
             onClick={() => changeLocale(next)}
         >
+            {withIcon && <Globe aria-hidden="true" className="size-4.5" />}
             <span key={locale} className="animate-icon-swap">
                 {localeNames[locale].code}
             </span>

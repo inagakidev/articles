@@ -14,8 +14,17 @@ export const themes: { value: Appearance; key: TranslationKey }[] = [
 
 const icons = { system: Monitor, light: Sun, dark: Moon };
 
-/** Botão do cabeçalho: alterna entre dispositivo, claro e escuro. */
-export function ThemeToggle({ className }: { className?: string }) {
+/**
+ * Botão do cabeçalho: alterna entre dispositivo, claro e escuro. Com
+ * `withLabel`, mostra "Tema" embaixo do ícone (menu do celular).
+ */
+export function ThemeToggle({
+    className,
+    withLabel = false,
+}: {
+    className?: string;
+    withLabel?: boolean;
+}) {
     const { appearance, updateAppearance } = useAppearance();
     const { t } = useTranslation();
     const current = themes.findIndex((theme) => theme.value === appearance);
@@ -43,6 +52,7 @@ export function ThemeToggle({ className }: { className?: string }) {
                 aria-hidden="true"
                 className="size-5 animate-icon-swap"
             />
+            {withLabel && t('theme.label')}
         </Button>
     );
 }

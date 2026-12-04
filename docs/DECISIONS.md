@@ -1080,3 +1080,15 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Topos:** no celular, a abertura da listagem fica sem o cartão e sem o fundo pontilhado, como a da apresentação.
     - **Teste:** `ResponsiveTest` confere, no celular, que os mascotes à vista medem 120 px e que os botões de ação ocupam a largura toda.
 - **Fora:** botões dentro de listas (ações de cada artigo em Meus artigos) e botões de formulário, que já seguiam a prancha.
+
+### D109 — Cabeçalho da apresentação em barra flutuante
+
+- **Status:** Aprovada (04/12/2026).
+- **Contexto:** o protótipo "Navbar he4rt ink — redesign" (canvas de design) redesenhou o cabeçalho da apresentação: barra flutuante, a seção em leitura marcada e microanimações. No celular e no tablet, as seções não apareciam em lugar nenhum (só acima de 1180 px).
+- **Decisão:**
+    - **Barra:** flutuante, a 12 px do topo, translúcida (`surface` a 80% com desfoque), `rounded-inner`, borda lavanda leve. Links, ferramentas e "Entrar" ganham a pílula lavanda translúcida no hover e afundam um pouco ao clicar; os ícones de tema, idioma e pausa inclinam no hover; o idioma mostra o globo. Tudo com os tokens, nos dois temas, em vez dos hex do protótipo (que só tinha o escuro).
+    - **Seção em leitura:** marcada pela rolagem (`useActiveSection`, com IntersectionObserver) com `aria-current="location"` e uma estrelinha lavanda que entra girando. Na abertura, nenhuma.
+    - **"Escrever":** sobe 3 px sobre uma base sólida mais escura e a caneta inclina, no lugar do brilho `shadow-primary`. O sino balança no hover; o avatar ganha um anel lavanda.
+    - **Menu (abaixo de 1180 px):** botão ☰ que abre um painel logo abaixo da barra, com as seções, ladrilhos de tema, idioma e pausa e os links "Ler artigos" e "Entrar". Fecha com Esc (o foco volta ao botão), ao tocar fora, ao escolher uma seção e ao alargar a janela. É uma navegação que abre e fecha (`aria-expanded`), não um diálogo.
+    - **Movimento:** as animações novas (`star-pop`, `bell-ring`, `menu-drop`, `fade-in`) são curtas e disparadas por interação; o "reduzir movimento" as zera pelo bloco base. O `icon-swap` passa a `backwards`, para o hover poder inclinar o ícone depois que ele entra.
+- **Diferenças do protótipo:** o foco segue o anel lavanda do DESIGN §2.8, e não o amarelo; as ferramentas ficam redondas (D74, D76); o botão de idioma não tem a setinha, porque alterna entre dois idiomas e não abre menu; o de animações continua com pausar e retomar, porque o lucide não tem o ícone de brilho riscado; no celular, o avatar fica na barra (com o menu da conta e "Sair"), em vez da linha "Sua conta" do painel.

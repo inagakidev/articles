@@ -471,6 +471,16 @@
         }
     }
 
+    /* "Escrever" do cabeçalho da apresentação: no hover, sobe sobre uma base
+       sólida, mais escura que o botão nos dois temas (no escuro o
+       primary-active é mais claro, por isso a lavanda fixa da marca) */
+    .nav-write {
+        --nav-write-base: var(--color-primary-active);
+    }
+    .dark .nav-write {
+        --nav-write-base: var(--color-brand-lavender);
+    }
+
     /* Cabeçalho fixo no topo (leitura, apresentação, editor e prévia): o
        foco do teclado não para embaixo dele (WCAG 2.4.11) */
     html:has([data-sticky-top]) {
