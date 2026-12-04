@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import {
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+    within,
+} from '@testing-library/react';
 import { describe, expect, it, vi } from 'vite-plus/test';
 import { testPage } from '@/test/inertia';
 import SiteHeader from '@/layouts/parts/site-header';
@@ -113,7 +119,7 @@ describe('cabeçalho do site', () => {
         );
     });
 
-    it('no celular, o menu desce com Artigos, tema, idioma e Entrar, e fecha com Esc', () => {
+    it('no celular, o menu desce com Artigos, tema, idioma e Entrar, e fecha com Esc', async () => {
         renderIn('pt_BR', null, '/artigos');
         const button = screen.getByRole('button', { name: 'Menu' });
 
@@ -139,6 +145,6 @@ describe('cabeçalho do site', () => {
         fireEvent.keyDown(document, { key: 'Escape' });
 
         expect(document.getElementById(menu.id)).toBeNull();
-        expect(button).toHaveFocus();
+        await waitFor(() => expect(button).toHaveFocus());
     });
 });

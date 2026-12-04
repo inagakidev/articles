@@ -1,3 +1,4 @@
+import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Menu, X } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode, RefObject } from 'react';
@@ -7,9 +8,10 @@ import { pressable } from '@/layouts/parts/header-bar';
 
 /*
  * Menu dos cabeçalhos no celular (D109, D110): um botão ☰ que abre um
- * painel logo abaixo da barra. É uma navegação que abre e fecha
- * (`aria-expanded`), não um diálogo: fecha com Esc (o foco volta ao botão),
- * ao tocar fora, ao escolher um link e ao alargar a janela.
+ * painel logo abaixo da barra, por cima da página escurecida. Como os outros
+ * menus e folhas que abrem por cima, é um diálogo modal (Radix): prende o
+ * foco enquanto aberto e fecha com Esc, ao tocar fora, ao escolher um link e
+ * ao alargar a janela, devolvendo o foco ao botão ☰.
  */
 
 export type HeaderMenuState = {
@@ -17,8 +19,8 @@ export type HeaderMenuState = {
     id: string;
     buttonRef: RefObject<HTMLButtonElement | null>;
     toggle: () => void;
-    /** `returnFocus`: o foco volta ao botão que abriu o menu. */
-    close: (returnFocus: boolean) => void;
+    /** Fecha o menu; o foco volta ao botão ☰. */
+    close: () => void;
 };
 
 /** Estado do menu; `desktop` é a media query em que ele some. */
@@ -45,13 +47,7 @@ export function useHeaderMenu(desktop: string): HeaderMenuState {
         return () => wide.removeEventListener('change', onChange);
     }, [desktop]);
 
-    const close = useCallback((returnFocus: boolean) => {
-        setOpen(false);
-
-        if (returnFocus) {
-            buttonRef.current?.focus();
-        }
-    }, []);
+    const close = useCallback(() => setOpen(false), []);
 
     const toggle = useCallback(() => setOpen((value) => !value), []);
 
@@ -110,7 +106,11 @@ export const stagger = (index: number): CSSProperties => ({
     animationDelay: `${60 + index * 35}ms`,
 });
 
-/** O painel e o fundo escurecido. Renderizar só com o menu aberto. */
+/**
+ * O painel e o fundo escurecido. Fica fora de um portal, para descer logo
+ * abaixo da barra; o botão ☰ fica fora do diálogo, então tocar nele também
+ * conta como tocar fora.
+ */
 export function HeaderMenuPanel({
     menu,
     children,
@@ -118,36 +118,37 @@ export function HeaderMenuPanel({
     menu: HeaderMenuState;
     children: ReactNode;
 }) {
-    const { close } = menu;
-
-    useEffect(() => {
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                close(true);
-            }
-        };
-
-        document.addEventListener('keydown', onKeyDown);
-
-        return () => document.removeEventListener('keydown', onKeyDown);
-    }, [close]);
+    const { t } = useTranslation();
 
     return (
-        <>
-            {/* Escurece a página atrás do menu; tocar nela fecha */}
-            <div
-                aria-hidden="true"
+        <DialogPrimitive.Root
+            open={menu.open}
+            onOpenChange={(open) => !open && menu.close()}
+        >
+            <DialogPrimitive.Overlay
                 data-testid="header-menu-overlay"
-                onClick={() => close(false)}
+                onClick={menu.close}
                 className="fixed inset-0 -z-10 animate-fade-in bg-overlay"
             />
-            <div
+            <DialogPrimitive.Content
                 id={menu.id}
-                className="absolute inset-x-0 top-full mt-2 flex max-h-[calc(100svh-6rem)] origin-top animate-menu-drop flex-col gap-1.5 overflow-y-auto rounded-xl border border-primary/12 bg-surface p-2.5 shadow-lg"
+                aria-describedby={undefined}
+                onCloseAutoFocus={(event) => {
+                    event.preventDefault();
+                    menu.buttonRef.current?.focus();
+                }}
+                className="absolute inset-x-0 top-full mt-2 flex max-h-[calc(100svh-6rem)] origin-top animate-menu-drop flex-col gap-1.5 overflow-y-auto rounded-xl border border-primary/12 bg-surface p-2.5 shadow-lg outline-none"
             >
+                <DialogPrimitive.Title className="sr-only">
+                    {t('site.nav.menu')}
+                </DialogPrimitive.Title>
                 {children}
-            </div>
-        </>
+                {/* Para quem navega por leitor de tela ou toque, sem o Esc */}
+                <DialogPrimitive.Close className="sr-only focus:not-sr-only focus:mt-1 focus:flex focus:h-11 focus:items-center focus:justify-center focus:rounded-full focus:font-bold">
+                    {t('dialog.close')}
+                </DialogPrimitive.Close>
+            </DialogPrimitive.Content>
+        </DialogPrimitive.Root>
     );
 }
 

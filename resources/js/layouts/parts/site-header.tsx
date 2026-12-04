@@ -77,68 +77,61 @@ export default function SiteHeader({
         <HeaderBar
             className="max-w-page"
             below={
-                menu.open && (
-                    <HeaderMenuPanel menu={menu}>
-                        <nav aria-label={t('site.nav.label')}>
-                            <ul className="flex flex-col gap-0.5">
-                                {nav.map(
-                                    ({ href, label, Icon, current }, index) => (
-                                        <li
-                                            key={label}
-                                            className="animate-rise"
-                                            style={stagger(index)}
+                <HeaderMenuPanel menu={menu}>
+                    <nav aria-label={t('site.nav.label')}>
+                        <ul className="flex flex-col gap-0.5">
+                            {nav.map(
+                                ({ href, label, Icon, current }, index) => (
+                                    <li
+                                        key={label}
+                                        className="animate-rise"
+                                        style={stagger(index)}
+                                    >
+                                        <Link
+                                            href={href}
+                                            aria-current={
+                                                current ? 'page' : undefined
+                                            }
+                                            onClick={() => menu.close()}
+                                            className={menuLinkClass}
                                         >
-                                            <Link
-                                                href={href}
-                                                aria-current={
-                                                    current ? 'page' : undefined
-                                                }
-                                                onClick={() =>
-                                                    menu.close(false)
-                                                }
-                                                className={menuLinkClass}
-                                            >
-                                                <Icon
-                                                    aria-hidden="true"
-                                                    className="size-5 text-primary-text"
-                                                />
-                                                <span className="relative pr-4">
-                                                    {label}
-                                                    {current && (
-                                                        <CurrentStar className="-top-1 right-0" />
-                                                    )}
-                                                </span>
-                                            </Link>
-                                        </li>
-                                    ),
-                                )}
-                            </ul>
-                        </nav>
-                        <HeaderMenuDivider />
-                        <div
-                            className="grid animate-rise grid-cols-2 gap-2"
-                            style={stagger(nav.length)}
+                                            <Icon
+                                                aria-hidden="true"
+                                                className="size-5 text-primary-text"
+                                            />
+                                            <span className="relative pr-4">
+                                                {label}
+                                                {current && (
+                                                    <CurrentStar className="-top-1 right-0" />
+                                                )}
+                                            </span>
+                                        </Link>
+                                    </li>
+                                ),
+                            )}
+                        </ul>
+                    </nav>
+                    <HeaderMenuDivider />
+                    <div
+                        className="grid animate-rise grid-cols-2 gap-2"
+                        style={stagger(nav.length)}
+                    >
+                        <ThemeToggle withLabel className={menuTileClass} />
+                        <LanguageToggle withIcon className={menuTileClass} />
+                    </div>
+                    {!auth.user && (
+                        <Link
+                            href={login()}
+                            className={cn(
+                                menuPillClass,
+                                'mt-1.5 animate-rise text-primary-text',
+                            )}
+                            style={stagger(nav.length + 1)}
                         >
-                            <ThemeToggle withLabel className={menuTileClass} />
-                            <LanguageToggle
-                                withIcon
-                                className={menuTileClass}
-                            />
-                        </div>
-                        {!auth.user && (
-                            <Link
-                                href={login()}
-                                className={cn(
-                                    menuPillClass,
-                                    'mt-1.5 animate-rise text-primary-text',
-                                )}
-                                style={stagger(nav.length + 1)}
-                            >
-                                {t('site.nav.login')}
-                            </Link>
-                        )}
-                    </HeaderMenuPanel>
-                )
+                            {t('site.nav.login')}
+                        </Link>
+                    )}
+                </HeaderMenuPanel>
             }
         >
             <SiteLogo compactOnMobile className="mr-2" />
