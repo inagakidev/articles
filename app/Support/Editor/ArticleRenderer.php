@@ -27,8 +27,11 @@ final class ArticleRenderer
     /**
      * @param  array<string, mixed>  $document
      * @param  array<string, ImageSource>  $images  as imagens do artigo, pelo id
+     * @param  bool  $markBlocks  marca cada bloco de primeiro nível com a posição dele no
+     *                            documento (`data-block`), para a prévia ao lado do editor
+     *                            seguir o cursor (D111); a página pública não usa
      */
-    public function render(array $document, array $images = []): RenderedArticle
+    public function render(array $document, array $images = [], bool $markBlocks = false): RenderedArticle
     {
         [$document, $toc] = $this->anchorHeadings($document);
 
@@ -52,18 +55,36 @@ final class ArticleRenderer
             new TextAlign(['types' => ['heading', 'paragraph'], 'alignments' => EditorSchema::ALIGNMENTS]),
         ]]);
 
-        $editor->setContent($document);
         $text = $this->text($document);
         $words = self::countWords($text);
 
         return new RenderedArticle(
-            html: $editor->getHTML(),
+            html: $markBlocks ? $this->markedHtml($editor, $document) : $editor->setContent($document)->getHTML(),
             toc: $toc,
             text: $text,
             words: $words,
             characters: mb_strlen($text),
             readingMinutes: self::readingMinutes($words),
         );
+    }
+
+    /**
+     * O mesmo HTML, bloco a bloco, com `data-block` no elemento de fora de
+     * cada um. Um bloco que não gera nada (imagem que não existe mais) só
+     * fica de fora, sem mudar a posição dos outros.
+     *
+     * @param  array<string, mixed>  $document
+     */
+    private function markedHtml(Editor $editor, array $document): string
+    {
+        $html = '';
+
+        foreach (array_values($document['content'] ?? []) as $index => $node) {
+            $block = $editor->setContent(['type' => 'doc', 'content' => [$node]])->getHTML();
+            $html .= preg_replace('/^<([a-z][a-z0-9]*)/i', '<$1 data-block="'.$index.'"', $block, 1) ?? $block;
+        }
+
+        return $html;
     }
 
     /**

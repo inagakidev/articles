@@ -128,6 +128,7 @@ test('só quem escreveu edita, salva ou vê a prévia', function () {
     $this->actingAs($other)->get(route('articles.edit', $article))->assertForbidden();
     $this->actingAs($other)->putJson(route('articles.draft.update', $article), ['title' => 'x'])->assertForbidden();
     $this->actingAs($other)->get(route('articles.preview', $article))->assertForbidden();
+    $this->actingAs($other)->getJson(route('articles.draft.preview', $article))->assertForbidden();
 });
 
 test('artigo na lixeira não é editado', function () {
@@ -211,4 +212,34 @@ test('a prévia mostra o rascunho como vai ao ar', function () {
             ->where('article.author.name', 'Rafa Moreira')
             ->missing('article.author.email'),
         );
+});
+
+test('a prévia ao lado do editor vem em JSON, com cada bloco marcado (D111)', function () {
+    $user = User::factory()->create(['name' => 'Rafa Moreira']);
+    $article = Article::factory()->for($user, 'author')->create();
+    ArticleVersion::factory()->for($article)->create([
+        'title' => 'Filas',
+        'content' => ['type' => 'doc', 'content' => [
+            ['type' => 'heading', 'attrs' => ['level' => 2], 'content' => [['type' => 'text', 'text' => 'Quem tira o job']]],
+            ['type' => 'codeBlock', 'attrs' => ['language' => 'php'], 'content' => [['type' => 'text', 'text' => 'echo 1;']]],
+        ]],
+    ]);
+
+    $this->actingAs($user)
+        ->getJson(route('articles.draft.preview', $article))
+        ->assertOk()
+        ->assertJsonPath('title', 'Filas')
+        ->assertJsonPath('toc.0.id', 'quem-tira-o-job')
+        ->assertJsonPath('author.name', 'Rafa Moreira')
+        ->assertJsonMissingPath('author.email')
+        ->assertJson(fn ($json) => $json->where('html', fn (string $html) => str_contains($html, '<h2 data-block="0" id="quem-tira-o-job">')
+            && str_contains($html, '<pre data-block="1" class="code-block"')
+            && str_contains($html, 'hl-keyword'))->etc());
+});
+
+test('a prévia ao lado do editor de um artigo sem versão dá 404', function () {
+    $user = User::factory()->create();
+    $article = Article::factory()->for($user, 'author')->create();
+
+    $this->actingAs($user)->getJson(route('articles.draft.preview', $article))->assertNotFound();
 });
