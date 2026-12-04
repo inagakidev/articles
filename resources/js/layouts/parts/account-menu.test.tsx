@@ -19,6 +19,7 @@ function open(user: object | null) {
 describe('menu da conta', () => {
     beforeEach(() => {
         document.body.innerHTML = '';
+        Object.assign(testPage, { url: '/' });
     });
 
     it('não aparece para visitante', () => {
@@ -56,5 +57,22 @@ describe('menu da conta', () => {
         expect(
             screen.getByRole('menuitem', { name: 'Painel da administração' }),
         ).toHaveAttribute('href', '/admin');
+    });
+
+    it('marca a página atual e mostra quem entrou (D115)', () => {
+        Object.assign(testPage, { url: '/my-articles?status=draft' });
+        open({
+            name: 'Amanda Inagaki',
+            email: 'amanda@exemplo.dev',
+            is_admin: false,
+        });
+
+        expect(
+            screen.getByRole('menuitem', { name: 'Meus artigos' }),
+        ).toHaveAttribute('aria-current', 'page');
+        expect(
+            screen.getByRole('menuitem', { name: 'Configurações' }),
+        ).not.toHaveAttribute('aria-current');
+        expect(screen.getByText('amanda@exemplo.dev')).toBeInTheDocument();
     });
 });
