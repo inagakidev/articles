@@ -1183,4 +1183,5 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - Selo, textos e ações continuam os mesmos, assim como a faixa de categorias embaixo.
     - A colagem é medida em `em`, então encolhe inteira no celular e entre 1024 e 1280 px, onde fica ao lado do título. Por isso, nela, o mascote acompanha a cena em vez de ter os 120 px de sempre no celular (D108).
     - Cores só dos tokens (D60): faixas, folhas e etiquetas usam os pastéis e `brand-paper`, iguais nos dois temas; o contorno é `pastel-lavender-fg`.
+    - As faixas rolantes (categorias e artigos) repetem o conteúdo dentro de cada metade até cobrir a largura da tela. Antes, com poucas categorias numa tela larga, sobrava um vazio antes de o ciclo recomeçar. O tempo do ciclo cresce com as repetições, para a velocidade não mudar, e as cópias ficam ocultas para leitores de tela, fora do foco e somem com movimento reduzido.
 - **Revisa:** a abertura da página inicial com o mascote `apresentando` em órbita.

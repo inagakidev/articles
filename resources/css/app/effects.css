@@ -131,18 +131,22 @@
         display: flex;
         gap: 20px;
         width: max-content;
-        animation: marquee 60s linear infinite;
+        animation: marquee calc(60s * var(--marquee-repeat, 1)) linear infinite;
     }
     .marquee-track > * {
         display: flex;
         gap: 20px;
     }
+    /* Repetições do conteúdo dentro de cada metade: os itens seguem no fluxo */
+    .marquee-repeat {
+        display: contents;
+    }
     .marquee-reverse {
         animation-direction: reverse;
-        animation-duration: 70s;
+        animation-duration: calc(70s * var(--marquee-repeat, 1));
     }
     .marquee-fast {
-        animation-duration: 40s;
+        animation-duration: calc(40s * var(--marquee-repeat, 1));
     }
     .marquee:hover .marquee-track,
     .marquee:focus-within .marquee-track {

@@ -22,7 +22,8 @@
             width: auto;
             animation: none;
         }
-        .marquee-track > [aria-hidden='true'] {
+        .marquee-copy,
+        .marquee-repeat {
             display: none;
         }
         .reveal,
