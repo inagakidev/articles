@@ -5,6 +5,7 @@ import FormField from '@/components/ui/form-field';
 import Textarea from '@/components/ui/textarea';
 import { useTranslation } from '@/lib/i18n';
 import { content } from '@/routes/policies';
+import NativeSelect from '@/components/ui/native-select';
 
 export type PolicyItem = { id: string; title: string };
 
@@ -54,12 +55,13 @@ export default function DecisionFields({
                     }
                 >
                     {(field) => (
-                        <select
+                        <NativeSelect
                             {...field}
                             name="policy_item"
                             value={item}
                             onChange={(event) => setItem(event.target.value)}
-                            className="h-11 w-full rounded-xl border border-border-strong bg-surface px-3 text-[0.9375rem] text-text-primary focus-visible:outline-offset-[-1px]"
+                            size="md"
+                            className="w-full"
                         >
                             <option value="">
                                 {t('moderation.fields.policy_item_placeholder')}
@@ -69,7 +71,7 @@ export default function DecisionFields({
                                     {option.id} · {option.title}
                                 </option>
                             ))}
-                        </select>
+                        </NativeSelect>
                     )}
                 </FormField>
             )}

@@ -91,9 +91,11 @@ export default function DetailsRail({
                             ? language.code
                             : t(label)
                     }
+                    // O nome lido começa pelo que se vê ("PT"), para quem
+                    // fala o rótulo ao comando de voz (WCAG 2.5.3)
                     fullLabel={
                         section === 'language' && language
-                            ? `${t(label)}: ${language.name}`
+                            ? t('editor.rail.language_full', language)
                             : undefined
                     }
                     onClick={() => onSelect(section)}

@@ -13,6 +13,7 @@ import { useTranslation } from '@/lib/i18n';
 import type { Locale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { queue, review } from '@/routes/admin';
+import NativeSelect from '@/components/ui/native-select';
 
 type QueuedVersion = {
     id: number;
@@ -103,7 +104,7 @@ export default function Queue({ versions, filters, lateHours }: Props) {
                         className="h-11 w-full rounded-xl border border-border-strong bg-surface pr-3 pl-10 text-[0.9375rem] placeholder:text-text-secondary focus-visible:outline-offset-[-1px]"
                     />
                 </form>
-                <select
+                <NativeSelect
                     aria-label={t('admin.queue.type.label')}
                     value={filters.tipo ?? ''}
                     onChange={(event) =>
@@ -112,7 +113,7 @@ export default function Queue({ versions, filters, lateHours }: Props) {
                                 (event.target.value as 'new' | 'edit') || null,
                         })
                     }
-                    className="h-11 rounded-xl border border-border-strong bg-surface px-3 text-[0.9375rem]"
+                    size="md"
                 >
                     <option value="">{t('admin.queue.type.all')}</option>
                     <option value="new">
@@ -121,7 +122,7 @@ export default function Queue({ versions, filters, lateHours }: Props) {
                     <option value="edit">
                         {t('admin.queue.type.edit_plural')}
                     </option>
-                </select>
+                </NativeSelect>
                 <span className="text-meta text-text-secondary">
                     {t('admin.queue.order', { hours: lateHours })}
                 </span>

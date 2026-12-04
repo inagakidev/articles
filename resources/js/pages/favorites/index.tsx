@@ -11,6 +11,7 @@ import { useTranslation } from '@/lib/i18n';
 import { index as articlesIndex } from '@/routes/articles';
 import * as favoriteRoutes from '@/routes/favorites';
 import type { ArticleSummary } from '@/types';
+import NativeSelect from '@/components/ui/native-select';
 
 type Sort = 'salvos' | 'publicados';
 
@@ -101,7 +102,7 @@ export default function Favorites({ sort, favorites }: Props) {
                             >
                                 {t('favorites.sort.label')}
                             </label>
-                            <select
+                            <NativeSelect
                                 id="favoritos-ordem"
                                 value={sort}
                                 onChange={(event) =>
@@ -115,7 +116,8 @@ export default function Favorites({ sort, favorites }: Props) {
                                         },
                                     )
                                 }
-                                className="h-11 min-w-55 rounded-xl border border-border-strong bg-surface px-3 text-[0.9375rem]"
+                                size="md"
+                                className="min-w-55"
                             >
                                 <option value="salvos">
                                     {t('favorites.sort.saved')}
@@ -123,7 +125,7 @@ export default function Favorites({ sort, favorites }: Props) {
                                 <option value="publicados">
                                     {t('favorites.sort.published')}
                                 </option>
-                            </select>
+                            </NativeSelect>
                         </div>
                     )}
                 </div>

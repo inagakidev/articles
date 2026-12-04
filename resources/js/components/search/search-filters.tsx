@@ -4,6 +4,7 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import ChoiceChips from '@/components/ui/choice-chips';
 import { useTranslation } from '@/lib/i18n';
 import type { Locale } from '@/lib/i18n';
+import NativeSelect from '@/components/ui/native-select';
 
 /** Os parâmetros da busca, como estão no endereço. */
 export type SearchQuery = {
@@ -31,8 +32,9 @@ export const MAX_TAGS = 5;
 /** Espera antes de buscar enquanto a pessoa digita o autor. */
 const AUTHOR_DELAY = 400;
 
-const selectClass =
-    'h-11 w-full rounded-xl border border-border-strong bg-surface px-3 text-[0.9375rem] text-text-primary focus-visible:outline-offset-[-1px]';
+/** O campo do autor, na mesma pílula dos selects ao lado (D76, D113). */
+const authorClass =
+    'h-11 w-full rounded-full border border-border-strong bg-surface px-4 text-[0.9375rem] text-text-primary placeholder:text-text-secondary';
 
 /**
  * Os filtros da busca (RF-131, prancha "Busca com filtros"): categoria,
@@ -69,13 +71,14 @@ export default function SearchFilters({
     return (
         <div className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-3">
             <Field legend={t('search.filters.category')}>
-                <select
+                <NativeSelect
                     aria-label={t('search.filters.category')}
                     value={query.categoria ?? ''}
                     onChange={(event) =>
                         onChange({ categoria: event.target.value || null })
                     }
-                    className={selectClass}
+                    size="md"
+                    className="w-full"
                 >
                     <option value="">
                         {t('search.filters.all_categories')}
@@ -85,7 +88,7 @@ export default function SearchFilters({
                             {category.name}
                         </option>
                     ))}
-                </select>
+                </NativeSelect>
             </Field>
 
             <Field legend={t('search.filters.author')}>
@@ -97,18 +100,19 @@ export default function SearchFilters({
                     placeholder={t('search.filters.author_placeholder')}
                     maxLength={60}
                     autoComplete="off"
-                    className={`${selectClass} px-3.5 placeholder:text-text-secondary`}
+                    className={authorClass}
                 />
             </Field>
 
             <Field legend={t('search.filters.language')}>
-                <select
+                <NativeSelect
                     aria-label={t('search.filters.language')}
                     value={query.idioma ?? ''}
                     onChange={(event) =>
                         onChange({ idioma: event.target.value || null })
                     }
-                    className={selectClass}
+                    size="md"
+                    className="w-full"
                 >
                     <option value="">
                         {t('search.filters.all_languages')}
@@ -118,7 +122,7 @@ export default function SearchFilters({
                             {t(`search.filters.languages.${language}`)}
                         </option>
                     ))}
-                </select>
+                </NativeSelect>
             </Field>
 
             <Field legend={t('search.filters.tags')}>

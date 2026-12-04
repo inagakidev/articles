@@ -177,7 +177,7 @@ describe('editor do artigo', () => {
             within(rail).getByRole('button', { name: 'Envio: 1 de 4 prontos' }),
         ).toBeInTheDocument();
         expect(
-            within(rail).getByRole('button', { name: 'Idioma: Português' }),
+            within(rail).getByRole('button', { name: 'PT, idioma: Português' }),
         ).toBeInTheDocument();
 
         fireEvent.click(toggle);

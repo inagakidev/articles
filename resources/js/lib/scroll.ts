@@ -3,7 +3,7 @@ import type { MouseEvent } from 'react';
 /** Sem "reduzir movimento" nem animações pausadas, a rolagem desliza. */
 function behavior(): ScrollBehavior {
     const calm =
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
         document.documentElement.classList.contains('motion-paused');
 
     return calm ? 'auto' : 'smooth';
@@ -14,7 +14,8 @@ export function scrollToElement(
     element: Element | null,
     block: ScrollLogicalPosition = 'start',
 ): void {
-    element?.scrollIntoView({ block, behavior: behavior() });
+    // `scrollIntoView` falta em alguns ambientes (jsdom nos testes)
+    element?.scrollIntoView?.({ block, behavior: behavior() });
 }
 
 /**

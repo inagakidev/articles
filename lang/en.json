@@ -427,6 +427,7 @@
     "editor.rail.cover": "Cover",
     "editor.rail.label": "Article details",
     "editor.rail.language": "Language",
+    "editor.rail.language_full": ":code, language: :name",
     "editor.rail.open": "Open",
     "editor.rail.submit": "Submit",
     "editor.rail.submit_label": "Submit: :done of :total ready",

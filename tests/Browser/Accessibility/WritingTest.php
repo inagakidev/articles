@@ -53,6 +53,31 @@ it('não tem problemas de acessibilidade no editor e na prévia', function () {
     }
 });
 
+it('não tem problemas de acessibilidade no editor lado a lado e com os detalhes abertos', function (bool $dark) {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    $article = Article::factory()->for($user, 'author')->create();
+    ArticleVersion::factory()->for($article)->create([
+        'title' => 'Filas no Laravel',
+        'category_id' => Category::query()->value('id'),
+    ]);
+
+    $page = visit("/articles/{$article->id}/edit");
+    $page = $dark ? $page->inDarkMode() : $page;
+
+    // A prévia ao lado mostra o artigo com o mesmo topo da leitura (D113)
+    $page->withLocale('pt-BR')
+        ->click('label:has-text("Lado a lado")')
+        ->assertSee('Prévia · ainda não publicado')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues()
+        // O painel de detalhes, com os selects do design system
+        ->click('Abrir')
+        ->assertSee('Idioma do artigo')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues();
+})->with(['claro' => false, 'escuro' => true]);
+
 it('não tem problemas de acessibilidade em Meus artigos e na Lixeira', function () {
     $user = User::factory()->create();
     $this->actingAs($user);

@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils';
 import { reopen } from '@/routes/admin/penalties';
 import { ban, reactivate, suspend } from '@/routes/admin/users';
 import { show as profile } from '@/routes/profiles';
+import NativeSelect from '@/components/ui/native-select';
 
 type PenaltyRow = {
     id: number;
@@ -399,14 +400,15 @@ function PenaltyDialog({
                                     >
                                         {t('penalties.fields.days')}
                                     </label>
-                                    <select
+                                    <NativeSelect
                                         id="penalidade-dias"
                                         name="days"
                                         value={days}
                                         onChange={(event) =>
                                             setDays(Number(event.target.value))
                                         }
-                                        className="h-11 w-full rounded-xl border border-border-strong bg-surface px-3 text-[0.9375rem]"
+                                        size="md"
+                                        className="w-full"
                                     >
                                         {durations.map((option) => (
                                             <option key={option} value={option}>
@@ -415,7 +417,7 @@ function PenaltyDialog({
                                                 })}
                                             </option>
                                         ))}
-                                    </select>
+                                    </NativeSelect>
                                 </div>
                             )}
 

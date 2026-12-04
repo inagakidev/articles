@@ -12,6 +12,7 @@ import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { search } from '@/routes';
 import { index as articles } from '@/routes/articles';
+import NativeSelect from '@/components/ui/native-select';
 
 /** Onde os filtros moram: a listagem (`/artigos`) ou a busca (`/busca`). */
 export type FilterPage = 'articles' | 'search';
@@ -159,7 +160,7 @@ export function useFilterBar({
                     >
                         {t('search.sort.label')}
                     </label>
-                    <select
+                    <NativeSelect
                         id={`${page}-ordem`}
                         value={query.ordem}
                         onChange={(event) =>
@@ -168,7 +169,8 @@ export function useFilterBar({
                                     .value as SearchQuery['ordem'],
                             })
                         }
-                        className="h-11 min-w-55 rounded-xl border border-border-strong bg-surface px-3 text-[0.9375rem] focus-visible:outline-offset-[-1px]"
+                        size="md"
+                        className="min-w-55"
                     >
                         <option value="curtidos">
                             {t('search.sort.liked')}
@@ -179,7 +181,7 @@ export function useFilterBar({
                         <option value="antigos">
                             {t('search.sort.oldest')}
                         </option>
-                    </select>
+                    </NativeSelect>
                 </div>
                 {toggleButton}
             </div>

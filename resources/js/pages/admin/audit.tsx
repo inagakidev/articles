@@ -10,6 +10,7 @@ import { useDates } from '@/lib/dates';
 import { useTranslation } from '@/lib/i18n';
 import { audit } from '@/routes/admin';
 import { exportMethod } from '@/routes/admin/audit';
+import NativeSelect from '@/components/ui/native-select';
 
 type AuditRecord = {
     id: number;
@@ -117,13 +118,13 @@ export default function Audit({ records, filters, actions, periods }: Props) {
                         className="h-11 w-full rounded-xl border border-border-strong bg-surface pr-3 pl-10 text-[0.9375rem] placeholder:text-text-secondary focus-visible:outline-offset-[-1px]"
                     />
                 </form>
-                <select
+                <NativeSelect
                     aria-label={t('audit.filters.action')}
                     value={filters.acao ?? ''}
                     onChange={(event) =>
                         go({ acao: event.target.value || null })
                     }
-                    className="h-11 rounded-xl border border-border-strong bg-surface px-3 text-[0.9375rem]"
+                    size="md"
                 >
                     <option value="">{t('audit.filters.all_actions')}</option>
                     {actions.map((action) => (
@@ -131,14 +132,14 @@ export default function Audit({ records, filters, actions, periods }: Props) {
                             {action.label}
                         </option>
                     ))}
-                </select>
-                <select
+                </NativeSelect>
+                <NativeSelect
                     aria-label={t('audit.filters.period')}
                     value={filters.periodo ?? ''}
                     onChange={(event) =>
                         go({ periodo: Number(event.target.value) || null })
                     }
-                    className="h-11 rounded-xl border border-border-strong bg-surface px-3 text-[0.9375rem]"
+                    size="md"
                 >
                     <option value="">{t('audit.filters.all_time')}</option>
                     {periods.map((days) => (
@@ -146,7 +147,7 @@ export default function Audit({ records, filters, actions, periods }: Props) {
                             {t('audit.filters.last_days', { days })}
                         </option>
                     ))}
-                </select>
+                </NativeSelect>
             </div>
 
             <p className="flex items-center gap-2 rounded-2xl bg-surface-muted px-4 py-3 text-meta">

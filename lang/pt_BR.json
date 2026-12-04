@@ -427,6 +427,7 @@
     "editor.rail.cover": "Capa",
     "editor.rail.label": "Detalhes do artigo",
     "editor.rail.language": "Idioma",
+    "editor.rail.language_full": ":code, idioma: :name",
     "editor.rail.open": "Abrir",
     "editor.rail.submit": "Envio",
     "editor.rail.submit_label": "Envio: :done de :total prontos",

@@ -1124,3 +1124,18 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
 - **Contexto:** com a D111, a prévia lado a lado mostra a capa em cima da categoria e do título. A prévia sozinha e a página pública, que usam o `ArticleView`, tinham a capa entre o cabeçalho e o texto, na largura da página. O mesmo artigo aparecia de dois jeitos.
 - **Decisão:** o `ArticleView` mostra a capa em cima de tudo, na largura do texto, alinhada com o cabeçalho logo abaixo. O sumário continua como estava (D83): numa coluna presa ao lado do texto em telas largas e, abaixo disso, no botão da barra de leitura, que abre por baixo. Prévia e página pública continuam o mesmo componente (p4-06).
 - **Revisa:** a D83 na posição e na largura da capa.
+
+### D113 — Revisão com o topo da leitura, select do design system e ajustes da WCAG
+
+- **Status:** Aprovada (04/12/2026).
+- **Contexto:** a revisão da administração montava o próprio topo: o título vinha antes da capa e não mostrava quem escreveu. A prévia ao lado do editor também repetia o topo à mão. Com isso, quem modera não via o artigo como ele vai ao ar, como combinado na D112. Os 13 selects do app usavam a seta do navegador e três alturas diferentes. Alguns usavam `rounded-xl` em vez da pílula (D76) e outros a borda `border`, que não chega a 3:1 (WCAG 1.4.11).
+- **Decisão:**
+    - O topo do artigo (capa, categoria, tempo de leitura, título e autoria) e a lista de tags viram `ArticleHeader` e `ArticleTags`. A leitura, a prévia, a prévia ao lado e a revisão usam os mesmos componentes. A revisão troca o tempo de leitura pelos dados que já mostrava (idioma, minutos e palavras), usa `h2` e mostra as tags sem link.
+    - Todos os selects passam a ser o `NativeSelect` (DESIGN §7.3). O controle continua nativo, pelo leitor de tela e pelo teclado do celular.
+    - Ajustes da WCAG 2.2 AA:
+        - O rótulo do botão de idioma no trilho do editor começa pelo texto visível (2.5.3).
+        - A escolha entre computador e celular na prévia ao lado passa a ser o `SegmentedControl`, com rádios de verdade e o nome no `title` (4.1.2).
+        - A rolagem da prévia e do sumário respeita `prefers-reduced-motion` (2.3.3).
+        - O cursor do editor não fica escondido sob as barras fixas (2.4.11).
+        - Uma falha da prévia é anunciada ao leitor de tela (4.1.3).
+- **Revisa:** a D111 na prévia ao lado, que agora usa o mesmo topo da leitura.

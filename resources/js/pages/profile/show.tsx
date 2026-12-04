@@ -11,6 +11,7 @@ import { useTranslation } from '@/lib/i18n';
 import { edit } from '@/routes/profile';
 import { show } from '@/routes/profiles';
 import type { ArticleSummary } from '@/types';
+import NativeSelect from '@/components/ui/native-select';
 
 type Props = {
     profile: {
@@ -164,7 +165,7 @@ export default function ProfileShow({
                                 >
                                     {t('search.sort.label')}
                                 </label>
-                                <select
+                                <NativeSelect
                                     id="perfil-ordem"
                                     value={order}
                                     onChange={(event) =>
@@ -177,7 +178,8 @@ export default function ProfileShow({
                                             { preserveScroll: true },
                                         )
                                     }
-                                    className="h-11 min-w-50 rounded-xl border border-border-strong bg-surface px-3 text-[0.9375rem] focus-visible:outline-offset-[-1px]"
+                                    size="md"
+                                    className="min-w-50"
                                 >
                                     <option value="recentes">
                                         {t('search.sort.recent')}
@@ -185,7 +187,7 @@ export default function ProfileShow({
                                     <option value="antigos">
                                         {t('search.sort.oldest')}
                                     </option>
-                                </select>
+                                </NativeSelect>
                             </div>
                         )}
                     </div>

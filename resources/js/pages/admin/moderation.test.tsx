@@ -107,6 +107,56 @@ describe('moderação no painel', () => {
         expect(screen.getByText(/· 1 palavra$/)).toBeInTheDocument();
     });
 
+    it('a revisão mostra o artigo como vai ao ar: capa, título, autoria e tags (D113)', () => {
+        render(
+            <Review
+                version={{
+                    id: 7,
+                    submittedAt: new Date().toISOString(),
+                    late: false,
+                    edit: false,
+                    liveUrl: null,
+                    words: 640,
+                    images: 1,
+                    imagesWithAlt: 1,
+                    links: 0,
+                }}
+                article={{
+                    ...article,
+                    cover: {
+                        src: '/media/images/a/960.webp',
+                        srcset: '',
+                        width: 1600,
+                        height: 900,
+                        alt: 'Fila de jobs',
+                    },
+                }}
+                policyItems={[]}
+                queue={{ count: 1, previous: null, next: null }}
+                lateHours={6}
+            />,
+        );
+        const version = screen.getByRole('region', {
+            name: 'Filas no Laravel',
+        });
+        const cover = within(version).getByRole('img', {
+            name: 'Fila de jobs',
+        });
+
+        expect(
+            cover.compareDocumentPosition(
+                within(version).getByRole('heading', {
+                    level: 2,
+                    name: 'Filas no Laravel',
+                }),
+            ) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+        expect(within(version).getByText('Lia Martins')).toBeInTheDocument();
+        expect(
+            within(version).getByRole('list', { name: 'Tags' }),
+        ).toHaveTextContent('#laravel');
+    });
+
     it('a revisão pede item e justificativa só para rejeitar', () => {
         render(
             <Review

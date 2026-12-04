@@ -10,11 +10,12 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import ArticleBody from '@/components/articles/article-body';
+import ArticleHeader from '@/components/articles/article-header';
+import ArticleTags from '@/components/articles/article-tags';
 import DecisionFields from '@/components/moderation/decision-fields';
 import { waiting } from '@/components/moderation/waiting';
 import type { PolicyItem } from '@/components/moderation/decision-fields';
 import { Button } from '@/components/ui/button';
-import Pill from '@/components/ui/pill';
 import { Spinner } from '@/components/ui/spinner';
 import UserAvatar from '@/components/ui/user-avatar';
 import { useDates } from '@/lib/dates';
@@ -104,68 +105,39 @@ export default function Review({
                         lang={article.language?.replace('_', '-') ?? undefined}
                         className="rounded-card border border-border bg-surface p-[clamp(20px,3vw,36px)]"
                     >
-                        <div className="mb-4 flex flex-wrap items-center gap-2.5 text-meta text-text-secondary">
-                            {article.category && (
-                                <Pill tone={article.category.color}>
-                                    {article.category.name}
-                                </Pill>
-                            )}
-                            <span>
-                                {t('admin.review.meta', {
-                                    language: article.language
-                                        ? t(
-                                              `search.filters.languages.${article.language}` as never,
-                                          )
-                                        : '—',
-                                    minutes: article.readingMinutes,
-                                    words: tc(
-                                        'admin.review.words',
-                                        version.words,
-                                        {
-                                            count: version.words.toLocaleString(
-                                                locale.replace('_', '-'),
-                                            ),
-                                        },
-                                    ),
-                                })}
-                            </span>
-                        </div>
-                        <h2
-                            id="versao-titulo"
-                            className="mb-6 font-display text-[clamp(1.75rem,3vw,2.25rem)] leading-[1.2] font-extrabold tracking-[-0.02em] break-words"
-                        >
-                            {article.title || t('preview.untitled')}
-                        </h2>
-                        {article.cover && (
-                            <img
-                                src={article.cover.src}
-                                srcSet={article.cover.srcset || undefined}
-                                sizes="(min-width: 1280px) 760px, 100vw"
-                                width={article.cover.width}
-                                height={article.cover.height}
-                                alt={article.cover.alt}
-                                className="mb-8 aspect-video w-full rounded-card bg-surface-muted object-cover"
-                            />
-                        )}
+                        <ArticleHeader
+                            article={article}
+                            as="h2"
+                            headingId="versao-titulo"
+                            byline={t('preview.not_published')}
+                            meta={
+                                <span>
+                                    {t('admin.review.meta', {
+                                        language: article.language
+                                            ? t(
+                                                  `search.filters.languages.${article.language}` as never,
+                                              )
+                                            : '—',
+                                        minutes: article.readingMinutes,
+                                        words: tc(
+                                            'admin.review.words',
+                                            version.words,
+                                            {
+                                                count: version.words.toLocaleString(
+                                                    locale.replace('_', '-'),
+                                                ),
+                                            },
+                                        ),
+                                    })}
+                                </span>
+                            }
+                            className="mb-10"
+                        />
                         <ArticleBody
                             html={article.html}
                             lang={article.language}
                         />
-                        {article.tags.length > 0 && (
-                            <ul
-                                aria-label={t('article.tags')}
-                                className="mt-8 flex flex-wrap gap-2"
-                            >
-                                {article.tags.map((tag) => (
-                                    <li
-                                        key={tag}
-                                        className="rounded-full bg-surface-muted px-3 py-1 font-mono text-caption font-bold"
-                                    >
-                                        #{tag}
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
+                        <ArticleTags tags={article.tags} linked={false} />
                     </section>
                 </div>
 

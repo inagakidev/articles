@@ -11,6 +11,7 @@ import FormField from '@/components/ui/form-field';
 import { Spinner } from '@/components/ui/spinner';
 import { useTranslation } from '@/lib/i18n';
 import { destroy } from '@/routes/admin/categories';
+import NativeSelect from '@/components/ui/native-select';
 
 /**
  * Excluir uma categoria (RF-126): com artigos, a pessoa escolhe para onde
@@ -66,11 +67,11 @@ export default function DeleteCategoryDialog({
                                             error={errors.transfer_to}
                                         >
                                             {(field) => (
-                                                <select
+                                                <NativeSelect
                                                     {...field}
                                                     name="transfer_to"
                                                     required
-                                                    className="h-12 rounded-full border border-border-strong bg-surface px-5 text-body text-text-primary"
+                                                    size="lg"
                                                 >
                                                     {others.map((option) => (
                                                         <option
@@ -80,7 +81,7 @@ export default function DeleteCategoryDialog({
                                                             {name(option)}
                                                         </option>
                                                     ))}
-                                                </select>
+                                                </NativeSelect>
                                             )}
                                         </FormField>
                                     )}

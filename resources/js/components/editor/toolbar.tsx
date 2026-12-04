@@ -35,6 +35,7 @@ import {
 import { useTranslation } from '@/lib/i18n';
 import type { TranslationKey } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
+import NativeSelect from '@/components/ui/native-select';
 
 /**
  * Barra de formatação (prancha "Editor · imersiva + prévia lado a lado",
@@ -203,7 +204,7 @@ export default function Toolbar({
             </div>
 
             <div className="flex items-center gap-0.5">
-                <select
+                <NativeSelect
                     aria-label={t('editor.toolbar.block')}
                     value={state.block}
                     onChange={(event) => {
@@ -217,12 +218,13 @@ export default function Toolbar({
                                 .run();
                         }
                     }}
-                    className="mr-1 h-9 shrink-0 rounded-full border border-border bg-surface pr-8 pl-3.5 text-meta font-semibold text-text-primary"
+                    size="sm"
+                    className="mr-1 shrink-0"
                 >
                     <option value="p">{t('editor.toolbar.paragraph')}</option>
                     <option value="h2">{t('editor.toolbar.heading2')}</option>
                     <option value="h3">{t('editor.toolbar.heading3')}</option>
-                </select>
+                </NativeSelect>
 
                 <Group>
                     <Tool
@@ -273,7 +275,7 @@ export default function Toolbar({
                 </Group>
 
                 {state.codeBlock && (
-                    <select
+                    <NativeSelect
                         aria-label={t('editor.toolbar.language')}
                         value={state.language}
                         onChange={(event) =>
@@ -283,7 +285,8 @@ export default function Toolbar({
                                 })
                                 .run()
                         }
-                        className="ml-1 h-9 shrink-0 rounded-full border border-border bg-surface pr-8 pl-3.5 text-meta text-text-primary"
+                        size="sm"
+                        className="ml-1 shrink-0"
                     >
                         <option value="">
                             {t('editor.toolbar.language_none')}
@@ -293,7 +296,7 @@ export default function Toolbar({
                                 {language}
                             </option>
                         ))}
-                    </select>
+                    </NativeSelect>
                 )}
 
                 <Group>

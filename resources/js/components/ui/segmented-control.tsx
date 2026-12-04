@@ -19,6 +19,7 @@ export default function SegmentedControl<T extends string>({
     value,
     options,
     onChange,
+    iconOnly = false,
     className,
 }: {
     name: string;
@@ -27,6 +28,8 @@ export default function SegmentedControl<T extends string>({
     value: T;
     options: Option<T>[];
     onChange: (value: T) => void;
+    /** Só os ícones, menor; o rótulo fica para leitores de tela e no `title`. */
+    iconOnly?: boolean;
     className?: string;
 }) {
     return (
@@ -34,7 +37,8 @@ export default function SegmentedControl<T extends string>({
             role="radiogroup"
             aria-label={label}
             className={cn(
-                'inline-flex flex-wrap gap-1 rounded-full bg-surface-muted p-1',
+                'inline-flex flex-wrap rounded-full bg-surface-muted',
+                iconOnly ? 'gap-0.5 p-0.5' : 'gap-1 p-1',
                 className,
             )}
         >
@@ -42,7 +46,12 @@ export default function SegmentedControl<T extends string>({
                 <label
                     key={option.value}
                     lang={option.lang}
-                    className="relative inline-flex h-10 cursor-pointer items-center gap-2 rounded-full px-4 text-meta font-semibold text-text-secondary transition-colors duration-(--duration-fast) has-checked:bg-surface has-checked:font-extrabold has-checked:text-text-primary has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
+                    title={iconOnly ? option.label : undefined}
+                    className={cn(
+                        'relative inline-flex cursor-pointer items-center gap-2 rounded-full text-meta',
+                        'font-semibold text-text-secondary transition-colors duration-(--duration-fast) has-checked:bg-surface has-checked:font-extrabold has-checked:text-text-primary has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus',
+                        iconOnly ? 'size-8 justify-center' : 'h-10 px-4',
+                    )}
                 >
                     <input
                         type="radio"
@@ -55,7 +64,11 @@ export default function SegmentedControl<T extends string>({
                     {option.Icon && (
                         <option.Icon aria-hidden="true" className="size-4" />
                     )}
-                    {option.label}
+                    {iconOnly ? (
+                        <span className="sr-only">{option.label}</span>
+                    ) : (
+                        option.label
+                    )}
                 </label>
             ))}
         </div>
