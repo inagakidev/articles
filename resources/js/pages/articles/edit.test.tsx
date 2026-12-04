@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import {
     afterEach,
     beforeEach,
@@ -141,5 +141,68 @@ describe('editor do artigo', () => {
             screen.getByRole('button', { name: 'Imagem' }),
         ).toBeInTheDocument();
         expect(screen.getAllByText('limite de 5').length).toBeGreaterThan(0);
+    });
+
+    it('a barra mostra o principal e abre o resto em "Mais"', () => {
+        render(<Edit {...props} />);
+        const more = screen.getByRole('button', {
+            name: 'Mais opções de formatação',
+        });
+
+        expect(
+            screen.queryByRole('button', { name: 'Lista numerada' }),
+        ).toBeNull();
+        expect(more).toHaveAttribute('aria-expanded', 'false');
+
+        fireEvent.click(more);
+
+        expect(more).toHaveAttribute('aria-expanded', 'true');
+        expect(
+            screen.getByRole('button', { name: 'Lista numerada' }),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('button', { name: 'Desfazer' }),
+        ).toBeInTheDocument();
+    });
+
+    it('o trilho mostra quanto do envio está pronto e abre os detalhes', () => {
+        render(<Edit {...props} />);
+        const rail = screen.getByRole('navigation', {
+            name: 'Detalhes do artigo',
+        });
+        const toggle = within(rail).getByRole('button', { name: 'Abrir' });
+
+        expect(
+            within(rail).getByRole('button', { name: 'Envio: 1 de 4 prontos' }),
+        ).toBeInTheDocument();
+        expect(
+            within(rail).getByRole('button', { name: 'Idioma: Português' }),
+        ).toBeInTheDocument();
+
+        fireEvent.click(toggle);
+
+        expect(
+            within(rail).getByRole('button', { name: 'Fechar' }),
+        ).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('troca entre escrever e a prévia; sem tela larga, não há "Lado a lado"', () => {
+        render(<Edit {...props} />);
+        const modes = screen.getByRole('radiogroup', {
+            name: 'Modo de visualização',
+        });
+
+        expect(
+            within(modes).queryByRole('radio', { name: 'Lado a lado' }),
+        ).toBeNull();
+        expect(
+            within(modes).getByRole('radio', { name: 'Escrever' }),
+        ).toBeChecked();
+
+        fireEvent.click(within(modes).getByRole('radio', { name: 'Prévia' }));
+
+        expect(
+            screen.getByText(/A prévia aparece depois do primeiro salvamento/),
+        ).toBeInTheDocument();
     });
 });

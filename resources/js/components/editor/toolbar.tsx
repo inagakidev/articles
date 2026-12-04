@@ -7,6 +7,7 @@ import {
     Baseline,
     Bold,
     Code,
+    Ellipsis,
     Highlighter,
     ImagePlus,
     Italic,
@@ -21,7 +22,7 @@ import {
     Undo2,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import LinkDialog from '@/components/editor/link-dialog';
 import type { PaletteColor } from '@/components/editor/palette-marks';
@@ -36,8 +37,11 @@ import type { TranslationKey } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 /**
- * Barra de formatação (prancha "Editor"). Só oferece o que o esquema aceita
- * (RF-066 a RF-069); cada botão diz o próprio nome e se está ligado.
+ * Barra de formatação (prancha "Editor · imersiva + prévia lado a lado",
+ * D111). À mostra ficam o tipo de bloco, negrito, itálico, código, link,
+ * lista, citação e imagem; o resto abre em "Mais". Só oferece o que o
+ * esquema aceita (RF-066 a RF-069); cada botão diz o próprio nome e se está
+ * ligado.
  */
 export default function Toolbar({
     editor,
@@ -55,6 +59,8 @@ export default function Toolbar({
 }) {
     const { t } = useTranslation();
     const [linkOpen, setLinkOpen] = useState(false);
+    const [more, setMore] = useState(false);
+    const moreId = useId();
     const state = useEditorState({
         editor,
         selector: ({ editor: current }) => ({
@@ -92,79 +98,14 @@ export default function Toolbar({
     });
     const chain = () => editor.chain().focus();
 
-    return (
-        <div
-            role="toolbar"
-            aria-label={t('editor.toolbar.label')}
-            aria-controls="article-content"
-            className={cn('flex flex-wrap items-center gap-0.5', className)}
-        >
-            <select
-                aria-label={t('editor.toolbar.block')}
-                value={state.block}
-                onChange={(event) => {
-                    const value = event.target.value;
-
-                    if (value === 'p') {
-                        chain().setParagraph().run();
-                    } else {
-                        chain()
-                            .setHeading({ level: value === 'h2' ? 2 : 3 })
-                            .run();
-                    }
-                }}
-                className="mr-1 h-9 rounded-full border border-border bg-surface pr-8 pl-3.5 text-meta font-semibold text-text-primary"
-            >
-                <option value="p">{t('editor.toolbar.paragraph')}</option>
-                <option value="h2">{t('editor.toolbar.heading2')}</option>
-                <option value="h3">{t('editor.toolbar.heading3')}</option>
-            </select>
-
+    const secondary = (
+        <>
             <Group>
-                <Tool
-                    Icon={Bold}
-                    label="editor.toolbar.bold"
-                    active={state.bold}
-                    onClick={() => chain().toggleBold().run()}
-                />
-                <Tool
-                    Icon={Italic}
-                    label="editor.toolbar.italic"
-                    active={state.italic}
-                    onClick={() => chain().toggleItalic().run()}
-                />
-                <Tool
-                    Icon={Code}
-                    label="editor.toolbar.code"
-                    active={state.code}
-                    onClick={() => chain().toggleCode().run()}
-                />
-                <Tool
-                    Icon={Link2}
-                    label="editor.toolbar.link"
-                    active={state.link}
-                    onClick={() => setLinkOpen(true)}
-                />
-            </Group>
-
-            <Group>
-                <Tool
-                    Icon={List}
-                    label="editor.toolbar.bullet_list"
-                    active={state.bulletList}
-                    onClick={() => chain().toggleBulletList().run()}
-                />
                 <Tool
                     Icon={ListOrdered}
                     label="editor.toolbar.ordered_list"
                     active={state.orderedList}
                     onClick={() => chain().toggleOrderedList().run()}
-                />
-                <Tool
-                    Icon={Quote}
-                    label="editor.toolbar.blockquote"
-                    active={state.blockquote}
-                    onClick={() => chain().toggleBlockquote().run()}
                 />
                 <Tool
                     Icon={SquareCode}
@@ -173,12 +114,6 @@ export default function Toolbar({
                     onClick={() => chain().toggleCodeBlock().run()}
                 />
                 <TableTool editor={editor} active={state.table} />
-                <Tool
-                    Icon={ImagePlus}
-                    label="editor.toolbar.image"
-                    disabled={image.disabled}
-                    onClick={image.onPick}
-                />
                 <Tool
                     Icon={Minus}
                     label="editor.toolbar.divider"
@@ -248,30 +183,137 @@ export default function Toolbar({
                     onClick={() => chain().redo().run()}
                 />
             </Group>
+        </>
+    );
 
-            {state.codeBlock && (
+    return (
+        <div
+            role="toolbar"
+            aria-label={t('editor.toolbar.label')}
+            aria-controls="article-content"
+            className={cn('flex flex-col gap-1', className)}
+        >
+            {/* "Mais" abre por cima, já que a barra fica embaixo do texto */}
+            <div
+                id={moreId}
+                hidden={!more}
+                className="flex-wrap items-center gap-0.5 border-b border-border pb-1 [&:not([hidden])]:flex"
+            >
+                {secondary}
+            </div>
+
+            <div className="flex items-center gap-0.5">
                 <select
-                    aria-label={t('editor.toolbar.language')}
-                    value={state.language}
-                    onChange={(event) =>
-                        chain()
-                            .updateAttributes('codeBlock', {
-                                language: event.target.value || null,
-                            })
-                            .run()
-                    }
-                    className="h-9 rounded-full border border-border bg-surface pr-8 pl-3.5 text-meta text-text-primary"
+                    aria-label={t('editor.toolbar.block')}
+                    value={state.block}
+                    onChange={(event) => {
+                        const value = event.target.value;
+
+                        if (value === 'p') {
+                            chain().setParagraph().run();
+                        } else {
+                            chain()
+                                .setHeading({ level: value === 'h2' ? 2 : 3 })
+                                .run();
+                        }
+                    }}
+                    className="mr-1 h-9 shrink-0 rounded-full border border-border bg-surface pr-8 pl-3.5 text-meta font-semibold text-text-primary"
                 >
-                    <option value="">
-                        {t('editor.toolbar.language_none')}
-                    </option>
-                    {codeLanguages.map((language) => (
-                        <option key={language} value={language}>
-                            {language}
-                        </option>
-                    ))}
+                    <option value="p">{t('editor.toolbar.paragraph')}</option>
+                    <option value="h2">{t('editor.toolbar.heading2')}</option>
+                    <option value="h3">{t('editor.toolbar.heading3')}</option>
                 </select>
-            )}
+
+                <Group>
+                    <Tool
+                        Icon={Bold}
+                        label="editor.toolbar.bold"
+                        active={state.bold}
+                        onClick={() => chain().toggleBold().run()}
+                    />
+                    <Tool
+                        Icon={Italic}
+                        label="editor.toolbar.italic"
+                        active={state.italic}
+                        onClick={() => chain().toggleItalic().run()}
+                    />
+                    <Tool
+                        Icon={Code}
+                        label="editor.toolbar.code"
+                        active={state.code}
+                        onClick={() => chain().toggleCode().run()}
+                    />
+                    <Tool
+                        Icon={Link2}
+                        label="editor.toolbar.link"
+                        active={state.link}
+                        onClick={() => setLinkOpen(true)}
+                    />
+                </Group>
+
+                <Group>
+                    <Tool
+                        Icon={List}
+                        label="editor.toolbar.bullet_list"
+                        active={state.bulletList}
+                        onClick={() => chain().toggleBulletList().run()}
+                    />
+                    <Tool
+                        Icon={Quote}
+                        label="editor.toolbar.blockquote"
+                        active={state.blockquote}
+                        onClick={() => chain().toggleBlockquote().run()}
+                    />
+                    <Tool
+                        Icon={ImagePlus}
+                        label="editor.toolbar.image"
+                        disabled={image.disabled}
+                        onClick={image.onPick}
+                    />
+                </Group>
+
+                {state.codeBlock && (
+                    <select
+                        aria-label={t('editor.toolbar.language')}
+                        value={state.language}
+                        onChange={(event) =>
+                            chain()
+                                .updateAttributes('codeBlock', {
+                                    language: event.target.value || null,
+                                })
+                                .run()
+                        }
+                        className="ml-1 h-9 shrink-0 rounded-full border border-border bg-surface pr-8 pl-3.5 text-meta text-text-primary"
+                    >
+                        <option value="">
+                            {t('editor.toolbar.language_none')}
+                        </option>
+                        {codeLanguages.map((language) => (
+                            <option key={language} value={language}>
+                                {language}
+                            </option>
+                        ))}
+                    </select>
+                )}
+
+                <Group>
+                    <button
+                        type="button"
+                        aria-label={t('editor.toolbar.more')}
+                        title={t('editor.toolbar.more')}
+                        aria-expanded={more}
+                        aria-controls={moreId}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => setMore((open) => !open)}
+                        className={cn(
+                            'inline-flex size-9 shrink-0 items-center justify-center rounded-full text-text-primary hover:bg-surface-hover',
+                            more && 'bg-surface-selected text-text-on-selected',
+                        )}
+                    >
+                        <Ellipsis aria-hidden="true" className="size-[18px]" />
+                    </button>
+                </Group>
+            </div>
 
             <LinkDialog
                 editor={editor}
@@ -284,7 +326,7 @@ export default function Toolbar({
 
 function Group({ children }: { children: ReactNode }) {
     return (
-        <div className="flex items-center gap-0.5 border-l border-border pl-1 first:border-l-0">
+        <div className="flex shrink-0 items-center gap-0.5 border-l border-border pl-1 first:border-l-0">
             {children}
         </div>
     );

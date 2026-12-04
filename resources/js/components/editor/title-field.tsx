@@ -21,10 +21,30 @@ export default function TitleField({
         const element = input.current;
 
         if (element) {
-            element.style.height = 'auto';
-            element.style.height = `${element.scrollHeight}px`;
+            fit(element);
         }
     }, [value]);
+
+    // E acompanha a largura da coluna, que muda ao abrir a prévia ou os
+    // detalhes (D111).
+    useEffect(() => {
+        const element = input.current;
+
+        if (!element || typeof ResizeObserver !== 'function') {
+            return;
+        }
+
+        let width = element.clientWidth;
+        const observer = new ResizeObserver(() => {
+            if (element.clientWidth !== width) {
+                width = element.clientWidth;
+                fit(element);
+            }
+        });
+        observer.observe(element);
+
+        return () => observer.disconnect();
+    }, []);
 
     return (
         <div className="mb-6 flex flex-col gap-1">
@@ -60,4 +80,9 @@ export default function TitleField({
             {error && <span className="text-meta text-danger-fg">{error}</span>}
         </div>
     );
+}
+
+function fit(element: HTMLTextAreaElement) {
+    element.style.height = 'auto';
+    element.style.height = `${element.scrollHeight}px`;
 }
