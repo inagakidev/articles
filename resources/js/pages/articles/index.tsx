@@ -7,6 +7,7 @@ import {
     SlidersHorizontal,
     Sparkles,
 } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import ArticleCard from '@/components/articles/article-card';
 import {
     filterUrl,
@@ -21,7 +22,6 @@ import ActionRow from '@/components/ui/action-row';
 import { Button } from '@/components/ui/button';
 import EmptyState from '@/components/ui/empty-state';
 import Mascot from '@/components/ui/mascot';
-import MascotOrbit from '@/components/ui/mascot-orbit';
 import Pagination from '@/components/ui/pagination';
 import { pastelTones } from '@/components/ui/pill';
 import StatusBadge from '@/components/articles/status-badge';
@@ -104,7 +104,7 @@ export default function ArticlesIndex({
     return (
         <>
             <Head title={active ? active.name : t('listing.title')} />
-            <Hero />
+            <Hero categories={categories} query={query} />
 
             <section
                 id="artigos"
@@ -201,95 +201,154 @@ export default function ArticlesIndex({
     );
 }
 
-/** Abertura da prancha "Home": o que é, a chamada e o mascote em órbita. */
-function Hero() {
+/** Altura e giro de cada cartão do leque, do centro para as pontas (D116). */
+const FAN_LIFT = [6, 18, 40];
+const FAN_TILT = [-7, 4, -3, 5, -4, 6];
+
+/** Quantos cartões o leque mostra; as outras categorias ficam nos chips. */
+const FAN_SIZE = 6;
+
+/**
+ * Abertura da listagem (D116, "Vitrine de categorias"): o que é e a chamada,
+ * centralizados, e o mascote lendo em cima de um leque com as categorias,
+ * cada uma levando aos artigos dela.
+ */
+function Hero({
+    categories,
+    query,
+}: {
+    categories: Category[];
+    query: SearchQuery;
+}) {
     const { t } = useTranslation();
     const writeHref = useWriteHref();
+    const fan = categories.slice(0, FAN_SIZE);
+    const middle = (fan.length - 1) / 2;
 
     return (
         <section
             aria-labelledby="listing-hero-title"
-            className="mx-auto mt-8 w-full max-w-page px-4 sm:px-8"
+            className="relative mx-auto w-full max-w-page px-4 pt-10 sm:px-8 sm:pt-16"
         >
-            {/* No celular, sem o cartão: o fundo cortava o mascote e as margens
-                apertavam o texto (D108) */}
-            <div className="relative flex flex-wrap items-center gap-8 overflow-hidden sm:rounded-section sm:bg-surface-muted sm:px-[clamp(24px,5vw,64px)] sm:py-[clamp(32px,4vw,48px)]">
-                <div
-                    aria-hidden="true"
-                    className="dot-grid absolute inset-0 max-sm:hidden"
-                />
-                <div className="relative flex min-w-0 flex-[999_1_520px] flex-col gap-5">
-                    <Link
-                        href={home()}
-                        className="inline-flex h-9 items-center gap-2.5 self-start rounded-full bg-surface pr-3.5 pl-2.5 ring-1 ring-pastel-lavender ring-inset dark:ring-border"
+            <div
+                aria-hidden="true"
+                className="dot-grid absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_70%_75%_at_50%_40%,#000_30%,transparent_80%)]"
+            />
+            <div className="mx-auto flex max-w-250 flex-col items-center gap-5 text-center">
+                <Link
+                    href={home()}
+                    className="inline-flex h-9 items-center gap-2.5 rounded-full bg-surface pr-3.5 pl-2.5 ring-1 ring-pastel-lavender ring-inset dark:bg-bg dark:ring-border"
+                >
+                    <Sparkles
+                        aria-hidden="true"
+                        className="size-[18px] text-primary-text"
+                    />
+                    <span className="shiny-text text-meta font-extrabold">
+                        {t('listing.hero.badge')}
+                    </span>
+                    <ChevronRight
+                        aria-hidden="true"
+                        className="size-[15px] text-primary-text"
+                    />
+                </Link>
+                <h1
+                    id="listing-hero-title"
+                    className="max-w-215 font-display text-[clamp(2.25rem,5vw,3.625rem)] leading-[1.08] font-extrabold tracking-[-0.03em] text-balance"
+                >
+                    {t('listing.hero.title_before')}{' '}
+                    <span className="highlight-mark">
+                        {t('listing.hero.title_mark')}
+                    </span>{' '}
+                    {t('listing.hero.title_after')}
+                </h1>
+                <p className="max-w-140 text-[1.125rem]/7 text-text-secondary">
+                    {t('listing.hero.lead')}
+                </p>
+                <ActionRow align="center" className="mt-2.5">
+                    <Button
+                        asChild
+                        size="xl"
+                        className="shimmer shadow-primary"
                     >
-                        <Sparkles
-                            aria-hidden="true"
-                            className="size-[18px] text-primary-text"
-                        />
-                        <span className="shiny-text text-meta font-extrabold">
-                            {t('listing.hero.badge')}
-                        </span>
-                        <ChevronRight
-                            aria-hidden="true"
-                            className="size-[15px] text-primary-text"
-                        />
-                    </Link>
-                    <h1
-                        id="listing-hero-title"
-                        className="max-w-160 font-display text-[clamp(2.25rem,4.5vw,3rem)] leading-[1.17] font-extrabold tracking-[-0.03em]"
+                        <a href="#artigos">
+                            {t('listing.hero.explore')}
+                            <ArrowDown
+                                aria-hidden="true"
+                                className="size-[18px]"
+                            />
+                        </a>
+                    </Button>
+                    <Button
+                        asChild
+                        size="xl"
+                        variant="secondary"
+                        className="border border-pastel-lavender dark:border-border"
                     >
-                        {t('listing.hero.title_before')}{' '}
-                        <span className="highlight-mark">
-                            {t('listing.hero.title_mark')}
-                        </span>{' '}
-                        {t('listing.hero.title_after')}
-                    </h1>
-                    <p className="max-w-140 text-[1.125rem]/7 text-text-secondary">
-                        {t('listing.hero.lead')}
-                    </p>
-                    <ActionRow className="mt-1">
-                        <Button
-                            asChild
-                            size="xl"
-                            className="shimmer shadow-primary"
-                        >
-                            <a href="#artigos">
-                                {t('listing.hero.explore')}
-                                <ArrowDown
-                                    aria-hidden="true"
-                                    className="size-[18px]"
-                                />
-                            </a>
-                        </Button>
-                        <Button
-                            asChild
-                            size="xl"
-                            variant="secondary"
-                            className="border border-pastel-lavender dark:border-border"
-                        >
-                            <Link href={writeHref}>
-                                <PenLine
-                                    aria-hidden="true"
-                                    className="size-[18px]"
-                                />
-                                {t('listing.hero.write')}
-                            </Link>
-                        </Button>
-                    </ActionRow>
-                </div>
-                <div className="relative flex flex-[1_1_300px] justify-center">
-                    <MascotOrbit>
-                        <Mascot
-                            art="apresentando"
-                            size={210}
-                            float
-                            grounded
-                            className="max-w-[42vw]"
-                        />
-                    </MascotOrbit>
-                </div>
+                        <Link href={writeHref}>
+                            <PenLine
+                                aria-hidden="true"
+                                className="size-[18px]"
+                            />
+                            {t('listing.hero.write')}
+                        </Link>
+                    </Button>
+                </ActionRow>
             </div>
+
+            {fan.length > 0 && (
+                <div className="relative mx-auto mt-32 max-w-295 sm:mt-38">
+                    <Mascot
+                        art="lendo"
+                        size={128}
+                        className="absolute -top-26 left-1/2 z-10 -translate-x-1/2 sm:-top-28"
+                    />
+                    {/* No celular o leque rola de lado; o respiro em cima e
+                        embaixo deixa os cartões girarem sem serem cortados */}
+                    <ul
+                        aria-label={t('listing.categories')}
+                        className="-mx-4 flex snap-x [scrollbar-width:none] gap-3 overflow-x-auto px-4 pt-3 pb-12 sm:gap-4 xl:mx-0 xl:justify-center xl:overflow-visible xl:px-0"
+                    >
+                        {fan.map((item, index) => {
+                            const distance = Math.floor(
+                                Math.abs(index - middle),
+                            );
+
+                            return (
+                                <li key={item.slug} className="snap-center">
+                                    <Link
+                                        href={pageUrl({
+                                            ...query,
+                                            categoria: item.slug,
+                                        })}
+                                        style={
+                                            {
+                                                '--lift': `${FAN_LIFT[distance] ?? 40}px`,
+                                                '--tilt': `${FAN_TILT[index % FAN_TILT.length]}deg`,
+                                            } as CSSProperties
+                                        }
+                                        className={cn(
+                                            'flex h-40 w-36 flex-col rounded-[1.5rem] p-4 font-display text-base leading-[1.15] font-extrabold sm:h-[11.875rem] sm:w-42 sm:p-[1.125rem] sm:text-lg',
+                                            'shadow-[0_14px_28px_-14px_rgb(12_10_20/0.7)] ring-[2.5px] ring-pastel-lavender-fg',
+                                            'translate-y-(--lift) rotate-(--tilt) transition-transform duration-(--duration-slow) ease-spring hover:-translate-y-3.5 hover:rotate-0 focus-visible:-translate-y-3.5 focus-visible:rotate-0 motion-reduce:transition-none',
+                                            pastelTones[item.color],
+                                        )}
+                                    >
+                                        {item.name}
+                                        <span
+                                            aria-hidden="true"
+                                            className="mt-4 block h-2 w-4/5 rounded-full bg-current opacity-20"
+                                        />
+                                        <span
+                                            aria-hidden="true"
+                                            className="mt-2.5 block h-2 w-[55%] rounded-full bg-current opacity-20"
+                                        />
+                                    </Link>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </div>
+            )}
         </section>
     );
 }
