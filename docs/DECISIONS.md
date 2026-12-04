@@ -1092,3 +1092,13 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Menu (abaixo de 1180 px):** botão ☰ que abre um painel logo abaixo da barra, com as seções, ladrilhos de tema, idioma e pausa e os links "Ler artigos" e "Entrar". Fecha com Esc (o foco volta ao botão), ao tocar fora, ao escolher uma seção e ao alargar a janela. É uma navegação que abre e fecha (`aria-expanded`), não um diálogo.
     - **Movimento:** as animações novas (`star-pop`, `bell-ring`, `menu-drop`, `fade-in`) são curtas e disparadas por interação; o "reduzir movimento" as zera pelo bloco base. O `icon-swap` passa a `backwards`, para o hover poder inclinar o ícone depois que ele entra.
 - **Diferenças do protótipo:** o foco segue o anel lavanda do DESIGN §2.8, e não o amarelo; as ferramentas ficam redondas (D74, D76); o botão de idioma não tem a setinha, porque alterna entre dois idiomas e não abre menu; o de animações continua com pausar e retomar, porque o lucide não tem o ícone de brilho riscado; no celular, o avatar fica na barra (com o menu da conta e "Sair"), em vez da linha "Sua conta" do painel.
+
+### D110 — Barra flutuante em todos os cabeçalhos do site
+
+- **Status:** Aprovada (04/12/2026).
+- **Contexto:** depois da D109, o cabeçalho da apresentação ficou diferente dos das páginas públicas e da leitura.
+- **Decisão:**
+    - **Peças comuns:** a barra flutuante (`HeaderBar`), os estilos de links, ferramentas, "Escrever", sino e avatar (`header-bar.tsx`) e o menu do celular (`header-menu.tsx`: estado, botão ☰ e painel) saem do cabeçalho da apresentação e passam a ser usados pelos três cabeçalhos.
+    - **Páginas públicas (e Configurações):** o cabeçalho passa a ficar preso ao topo, na barra flutuante. "Artigos", quando é a página atual, ganha a estrelinha no lugar do fundo `surface-selected` (revisa o DESIGN §8.2 nesse ponto; `aria-current="page"` continua). No celular, o menu lateral (`Sheet`) dá lugar ao painel que desce da barra, com "Artigos", tema, idioma e "Entrar". As regras da barra de baixo (D97) não mudam.
+    - **Leitura:** a mesma barra, ainda discreta (volta aos artigos, sumário, busca, tema, idioma, sino e conta); a barra do quanto já foi lido fica na borda de baixo dela. O sumário no celular continua abrindo por baixo.
+- **Fora:** o painel da administração, as telas de entrar e criar conta e o editor, que têm cabeçalhos com outra função (DESIGN §8.1).

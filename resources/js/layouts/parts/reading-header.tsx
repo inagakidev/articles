@@ -6,8 +6,15 @@ import AccountMenu from '@/layouts/parts/account-menu';
 import NotificationBell from '@/components/notifications/notification-bell';
 import { LanguageToggle } from '@/components/preferences/language-switch';
 import SiteLogo from '@/layouts/parts/site-logo';
+import {
+    avatarClass,
+    bellClass,
+    HeaderBar,
+    languageClass,
+    textLinkClass,
+    toolClass,
+} from '@/layouts/parts/header-bar';
 import { ThemeToggle } from '@/components/preferences/theme-toggle';
-import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -16,7 +23,8 @@ import { index as articles } from '@/routes/articles';
 import type { TocItem } from '@/types';
 
 /**
- * Cabeçalho discreto da leitura (DESIGN §8.1, prancha "Leitura"): a volta
+ * Cabeçalho discreto da leitura (DESIGN §8.1, prancha "Leitura"), na barra
+ * flutuante (D110): a volta
  * para os artigos, a busca, tema, idioma e a conta, com a barra do quanto
  * já foi lido. No celular, o sumário abre por baixo.
  */
@@ -27,65 +35,91 @@ export default function ReadingHeader() {
     const toc = article?.toc ?? [];
 
     return (
-        <header
-            data-sticky-top
-            className="sticky top-0 z-20 border-b border-border bg-bg/80 backdrop-blur-md backdrop-saturate-150"
-        >
-            <div className="mx-auto flex h-16 max-w-page items-center gap-2 px-4 sm:gap-4 sm:px-8">
+        <>
+            <HeaderBar
+                className="max-w-page"
+                after={
+                    // O quanto já foi lido, na borda de baixo da barra
+                    <div
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 h-[3px]"
+                    >
+                        <div className="reading-progress h-full bg-linear-to-r from-primary to-pastel-lilac" />
+                    </div>
+                }
+            >
                 <Link
                     href={articles()}
                     aria-label={t('reading.back')}
-                    className="inline-flex size-10 items-center justify-center rounded-full hover:bg-surface-hover sm:hidden"
+                    className={cn(
+                        toolClass,
+                        'inline-flex items-center justify-center sm:hidden',
+                    )}
                 >
                     <ArrowLeft aria-hidden="true" className="size-5" />
                 </Link>
                 <SiteLogo compactOnMobile />
                 <Link
                     href={articles()}
-                    className="ml-2 hidden items-center gap-1.5 text-meta font-bold hover:underline sm:inline-flex"
+                    className={cn(
+                        textLinkClass,
+                        'group/back ml-2 hidden gap-1.5 text-text-primary sm:inline-flex',
+                    )}
                 >
-                    <ArrowLeft aria-hidden="true" className="size-4" />
+                    <ArrowLeft
+                        aria-hidden="true"
+                        className="size-4 text-primary-text transition-transform duration-(--duration-normal) ease-spring motion-safe:group-hover/back:-translate-x-0.5"
+                    />
                     {t('site.nav.articles')}
                 </Link>
                 <div className="ml-auto flex items-center gap-1">
                     {toc.length > 0 && (
-                        <Button
+                        <button
                             type="button"
-                            variant="ghost"
-                            className="size-10 rounded-full px-0 xl:hidden"
+                            className={cn(
+                                toolClass,
+                                'inline-flex items-center justify-center xl:hidden',
+                            )}
                             aria-label={t('preview.toc')}
                             onClick={() => setTocOpen(true)}
                         >
                             <ListTree aria-hidden="true" className="size-5" />
-                        </Button>
+                        </button>
                     )}
-                    <Button
-                        asChild
-                        variant="ghost"
-                        className="size-10 rounded-full px-0"
+                    <Link
+                        href={search()}
+                        aria-label={t('search.label')}
+                        className={cn(
+                            toolClass,
+                            'inline-flex items-center justify-center',
+                        )}
                     >
-                        <Link href={search()} aria-label={t('search.label')}>
-                            <Search aria-hidden="true" className="size-5" />
-                        </Link>
-                    </Button>
+                        <Search aria-hidden="true" className="size-5" />
+                    </Link>
                     {/* Visitante não tem o menu da conta (nem Configurações): no celular, tema e idioma ficam aqui */}
-                    <ThemeToggle className={cn(auth.user && 'max-sm:hidden')} />
-                    <LanguageToggle
-                        className={cn(auth.user && 'max-sm:hidden')}
+                    <ThemeToggle
+                        className={cn(toolClass, auth.user && 'max-sm:hidden')}
                     />
-                    <NotificationBell />
+                    <LanguageToggle
+                        withIcon
+                        className={cn(
+                            languageClass,
+                            auth.user && 'max-sm:hidden',
+                        )}
+                    />
+                    <NotificationBell className={bellClass} />
                     {auth.user ? (
-                        <AccountMenu />
+                        <AccountMenu className={avatarClass} />
                     ) : (
-                        <Button asChild variant="subtle" size="md">
-                            <Link href={login()}>{t('site.nav.login')}</Link>
-                        </Button>
+                        <Link
+                            href={login()}
+                            className={cn(textLinkClass, 'text-primary-text')}
+                        >
+                            {t('site.nav.login')}
+                        </Link>
                     )}
                 </div>
-            </div>
-            <div aria-hidden="true" className="h-[3px]">
-                <div className="reading-progress h-full bg-linear-to-r from-primary to-pastel-lilac" />
-            </div>
+            </HeaderBar>
 
             <Sheet open={tocOpen} onOpenChange={setTocOpen}>
                 <SheetContent
@@ -101,6 +135,6 @@ export default function ReadingHeader() {
                     />
                 </SheetContent>
             </Sheet>
-        </header>
+        </>
     );
 }

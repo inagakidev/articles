@@ -156,7 +156,7 @@ describe('cabeçalho da apresentação', () => {
         expect(controls()).toBeNull();
 
         fireEvent.click(menuButton());
-        fireEvent.click(screen.getByTestId('landing-menu-overlay'));
+        fireEvent.click(screen.getByTestId('header-menu-overlay'));
         expect(controls()).toBeNull();
 
         fireEvent.click(menuButton());
