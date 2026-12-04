@@ -7,6 +7,7 @@ import {
     it,
     vi,
 } from 'vite-plus/test';
+import { router } from '@inertiajs/react';
 import { testPage } from '@/test/inertia';
 import Edit from '@/pages/articles/edit';
 
@@ -204,5 +205,67 @@ describe('editor do artigo', () => {
         expect(
             screen.getByText(/A prévia aparece depois do primeiro salvamento/),
         ).toBeInTheDocument();
+    });
+    it('ao enviar, o último salvamento não pede a prévia junto com o envio', async () => {
+        const post = vi.spyOn(router, 'post').mockImplementation(() => {});
+        // Salvar responde; a prévia não interessa aqui, então falha
+        vi.mocked(fetch).mockImplementation(async (url) =>
+            (url as string).endsWith('/draft/preview')
+                ? new Response(null, { status: 500 })
+                : Response.json({ savedAt: '2026-12-04T12:00:00Z' }),
+        );
+        window.localStorage.setItem('editor-mode', 'preview');
+        render(
+            <Edit
+                {...props}
+                articleId={7}
+                draft={{
+                    ...props.draft,
+                    title: 'Filas',
+                    content: {
+                        type: 'doc',
+                        content: [
+                            {
+                                type: 'paragraph',
+                                content: [{ type: 'text', text: 'Um job.' }],
+                            },
+                        ],
+                    },
+                    categoryId: 1,
+                    updatedAt: '2026-12-04T11:00:00Z',
+                }}
+            />,
+        );
+        const previews = () =>
+            vi
+                .mocked(fetch)
+                .mock.calls.filter(([url]) =>
+                    (url as string).endsWith('/draft/preview'),
+                ).length;
+        const before = previews();
+
+        fireEvent.change(screen.getByRole('textbox', { name: /Título/ }), {
+            target: { value: 'Filas no Laravel' },
+        });
+        await act(async () => {
+            fireEvent.click(
+                screen.getAllByRole('button', { name: /^Enviar/ })[0],
+            );
+        });
+
+        // O título pendente foi salvo antes do envio, sem pedir a prévia
+        expect(fetch).toHaveBeenCalledWith(
+            '/articles/7/draft',
+            expect.objectContaining({ method: 'PUT' }),
+        );
+        expect(post).toHaveBeenCalledWith(
+            '/articles/7/submission',
+            {},
+            expect.anything(),
+        );
+        expect(previews()).toBe(before);
+
+        window.localStorage.removeItem('editor-mode');
+        post.mockRestore();
     });
 });

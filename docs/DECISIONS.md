@@ -1117,3 +1117,10 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **A página de prévia continua** (`/articles/{id}/preview`, RF-072): é para onde leva "Meus artigos" e de onde também se envia.
 - **Revisa:** a D80 no ponto da prévia (agora também dentro do editor) e o DESIGN §7.4 (barra e detalhes).
 - **Diferenças do protótipo:** as cores saem dos tokens, então o editor funciona também no tema claro; o seletor de modo é o `SegmentedControl` do design system; a linha do "Neste artigo" mostra o número de seções que o sumário tem.
+
+### D112 — Capa em cima do título na leitura
+
+- **Status:** Aprovada (04/12/2026).
+- **Contexto:** com a D111, a prévia lado a lado mostra a capa em cima da categoria e do título. A prévia sozinha e a página pública, que usam o `ArticleView`, tinham a capa entre o cabeçalho e o texto, na largura da página. O mesmo artigo aparecia de dois jeitos.
+- **Decisão:** o `ArticleView` mostra a capa em cima de tudo, na largura do texto, alinhada com o cabeçalho logo abaixo. O sumário continua como estava (D83): numa coluna presa ao lado do texto em telas largas e, abaixo disso, no botão da barra de leitura, que abre por baixo. Prévia e página pública continuam o mesmo componente (p4-06).
+- **Revisa:** a D83 na posição e na largura da capa.

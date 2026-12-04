@@ -81,12 +81,18 @@ describe('prévia do artigo', () => {
             />,
         );
 
-        expect(
-            screen.getByRole('img', { name: 'Fila de jobs' }),
-        ).toHaveAttribute(
+        const cover = screen.getByRole('img', { name: 'Fila de jobs' });
+
+        expect(cover).toHaveAttribute(
             'srcset',
             '/media/images/a/480.webp 480w, /media/images/a/960.webp 960w',
         );
+        // A capa vem antes do título, como na prévia lado a lado (D112)
+        expect(
+            cover.compareDocumentPosition(
+                screen.getByRole('heading', { level: 1 }),
+            ) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
     });
 
     it('do rascunho, dá para enviar para a revisão daqui', () => {

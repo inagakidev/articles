@@ -136,7 +136,10 @@ export default function Edit(props: Props) {
     const livePreview = useLivePreview({
         articleId: autosave.articleId,
         savedAt: autosave.savedAt,
-        enabled: mode !== 'write',
+        // Enviando, o último salvamento não pede prévia: o pedido correria
+        // junto com o envio, na mesma sessão, e levaria o aviso de "enviado
+        // para revisão" que Meus artigos mostra em seguida.
+        enabled: mode !== 'write' && !submitting,
     });
     const minutes = Math.max(
         1,
