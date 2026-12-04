@@ -96,7 +96,8 @@ export default function AccountMenu({
     };
 
     return (
-        <DropdownMenu>
+        // Não modal, como o sino: o resto da página não fica escondido com foco dentro
+        <DropdownMenu modal={false}>
             <DropdownMenuTrigger
                 aria-label={t('site.account.menu', { name: user.name })}
                 className={cn(
