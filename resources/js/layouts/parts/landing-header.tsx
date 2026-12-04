@@ -25,7 +25,7 @@ import { useTranslation } from '@/lib/i18n';
 import type { TranslationKey } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { login, register } from '@/routes';
-import { create, index as articles } from '@/routes/articles';
+import { create } from '@/routes/articles';
 
 /** Âncoras das seções da página de apresentação, na ordem da página. */
 const sections: { id: string; label: TranslationKey }[] = [
@@ -62,13 +62,11 @@ export default function LandingHeader() {
         <HeaderBar
             className="max-w-300"
             below={
-                menu.open && (
-                    <LandingMenu
-                        menu={menu}
-                        sections={links}
-                        signedIn={Boolean(auth.user)}
-                    />
-                )
+                <LandingMenu
+                    menu={menu}
+                    sections={links}
+                    signedIn={Boolean(auth.user)}
+                />
             }
         >
             <SiteLogo compactOnMobile />
@@ -98,22 +96,19 @@ export default function LandingHeader() {
                 <LanguageToggle withIcon className={languageClass} />
                 <MotionToggle variant="icon" className={toolClass} />
                 <span aria-hidden="true" className="mx-2 h-6 w-px bg-border" />
-                <Link
-                    href={articles()}
-                    className={cn(textLinkClass, 'text-text-primary')}
-                >
-                    {t('landing.cta.read_short')}
-                </Link>
+            </div>
+            <div className="ml-auto flex items-center gap-1 min-[1180px]:ml-0 sm:gap-1.5">
                 {!auth.user && (
                     <Link
                         href={login()}
-                        className={cn(textLinkClass, 'text-primary-text')}
+                        className={cn(
+                            textLinkClass,
+                            'hidden text-primary-text min-[561px]:inline-flex',
+                        )}
                     >
                         {t('site.nav.login')}
                     </Link>
                 )}
-            </div>
-            <div className="ml-auto flex items-center gap-1 min-[1180px]:ml-0 sm:gap-1.5">
                 {auth.user ? (
                     <Link href={create()} className={cn(writeClass, 'sm:ml-1')}>
                         <WriteIcon />

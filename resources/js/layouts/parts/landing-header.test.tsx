@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import {
+    act,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+    within,
+} from '@testing-library/react';
 import {
     afterEach,
     beforeEach,
@@ -113,27 +120,21 @@ describe('cabeçalho da apresentação', () => {
 
     it('abre o menu do celular com as seções, as preferências e "Entrar"', () => {
         render(<LandingHeader />);
+        const button = menuButton();
 
-        expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
+        expect(button).toHaveAttribute('aria-expanded', 'false');
 
-        fireEvent.click(menuButton());
+        fireEvent.click(button);
 
-        expect(menuButton()).toHaveAttribute('aria-expanded', 'true');
-        const menu = document.getElementById(
-            menuButton().getAttribute('aria-controls')!,
-        )!;
+        expect(button).toHaveAttribute('aria-expanded', 'true');
+        // Abre por cima da página: um diálogo que prende o foco
+        const menu = screen.getByRole('dialog', { name: 'Menu' });
+        expect(menu.id).toBe(button.getAttribute('aria-controls'));
         expect(
             within(menu)
                 .getAllByRole('link')
                 .map((link) => link.getAttribute('href')),
-        ).toEqual([
-            '#como',
-            '#recursos',
-            '#para-quem',
-            '#faq',
-            '/artigos',
-            '/login',
-        ]);
+        ).toEqual(['#como', '#recursos', '#para-quem', '#faq', '/login']);
         expect(
             within(menu).getByRole('button', { name: /Tema/ }),
         ).toHaveTextContent('Tema');
@@ -142,26 +143,24 @@ describe('cabeçalho da apresentação', () => {
         ).toBeInTheDocument();
     });
 
-    it('fecha o menu ao escolher uma seção, ao tocar fora e com Esc, que devolve o foco', () => {
+    it('fecha o menu ao escolher uma seção, ao tocar fora e com Esc, que devolve o foco', async () => {
         render(<LandingHeader />);
-        const controls = () =>
-            document.getElementById(
-                menuButton().getAttribute('aria-controls')!,
-            );
+        const button = menuButton();
+        const dialog = () => screen.queryByRole('dialog');
 
-        fireEvent.click(menuButton());
+        fireEvent.click(button);
         fireEvent.click(
-            within(controls()!).getByRole('link', { name: 'Perguntas' }),
+            within(dialog()!).getByRole('link', { name: 'Perguntas' }),
         );
-        expect(controls()).toBeNull();
+        expect(dialog()).toBeNull();
 
-        fireEvent.click(menuButton());
+        fireEvent.click(button);
         fireEvent.click(screen.getByTestId('header-menu-overlay'));
-        expect(controls()).toBeNull();
+        expect(dialog()).toBeNull();
 
-        fireEvent.click(menuButton());
+        fireEvent.click(button);
         fireEvent.keyDown(document, { key: 'Escape' });
-        expect(controls()).toBeNull();
-        expect(menuButton()).toHaveFocus();
+        expect(dialog()).toBeNull();
+        await waitFor(() => expect(button).toHaveFocus());
     });
 });

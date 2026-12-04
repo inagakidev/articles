@@ -15,7 +15,6 @@ import type { HeaderMenuState } from '@/layouts/parts/header-menu';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { login } from '@/routes';
-import { index as articles } from '@/routes/articles';
 
 export type LandingSection = {
     id: string;
@@ -26,7 +25,7 @@ export type LandingSection = {
 
 /**
  * Menu da apresentação no celular e no tablet (protótipo "Responsivo"): as
- * seções, as preferências e os links de leitura e de entrada.
+ * seções, as preferências e, para visitante, "Entrar".
  */
 export default function LandingMenu({
     menu,
@@ -54,7 +53,7 @@ export default function LandingMenu({
                                 aria-current={
                                     section.current ? 'location' : undefined
                                 }
-                                onClick={() => menu.close(false)}
+                                onClick={() => menu.close()}
                                 className={menuLinkClass}
                             >
                                 <span className="relative pr-4">
@@ -77,28 +76,18 @@ export default function LandingMenu({
                 <LanguageToggle withIcon className={menuTileClass} />
                 <MotionToggle className={menuTileClass} />
             </div>
-            <div
-                className={cn(
-                    'mt-1.5 grid animate-rise gap-2',
-                    !signedIn && 'grid-cols-2',
-                )}
-                style={stagger(sections.length + 1)}
-            >
+            {!signedIn && (
                 <Link
-                    href={articles()}
-                    className={cn(menuPillClass, 'text-text-primary')}
+                    href={login()}
+                    className={cn(
+                        menuPillClass,
+                        'mt-1.5 animate-rise text-primary-text',
+                    )}
+                    style={stagger(sections.length + 1)}
                 >
-                    {t('landing.cta.read_short')}
+                    {t('site.nav.login')}
                 </Link>
-                {!signedIn && (
-                    <Link
-                        href={login()}
-                        className={cn(menuPillClass, 'text-primary-text')}
-                    >
-                        {t('site.nav.login')}
-                    </Link>
-                )}
-            </div>
+            )}
         </HeaderMenuPanel>
     );
 }
