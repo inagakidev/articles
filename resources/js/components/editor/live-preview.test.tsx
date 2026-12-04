@@ -41,9 +41,7 @@ describe('prévia ao lado do editor', () => {
         ).toBeInTheDocument();
         expect(within(preview).getByText('Back-end')).toBeInTheDocument();
         expect(
-            within(preview).getByText(
-                'Prévia · ainda não publicado · 3 min de leitura',
-            ),
+            within(preview).getByText('Prévia · ainda não publicado'),
         ).toBeInTheDocument();
         expect(within(preview).getByText('1 seção')).toBeInTheDocument();
         expect(within(preview).getByText('#php')).toBeInTheDocument();
@@ -78,14 +76,11 @@ describe('prévia ao lado do editor', () => {
         );
         const phone = screen.getByRole('radio', { name: 'Celular' });
 
-        expect(phone).toHaveAttribute('aria-checked', 'false');
+        expect(phone).not.toBeChecked();
 
         fireEvent.click(phone);
 
-        expect(screen.getByRole('radio', { name: 'Celular' })).toHaveAttribute(
-            'aria-checked',
-            'true',
-        );
+        expect(screen.getByRole('radio', { name: 'Celular' })).toBeChecked();
     });
 
     it('antes do primeiro salvamento, explica quando a prévia aparece', () => {

@@ -1,12 +1,14 @@
 import { ChevronDown, Eye, ListTree, Monitor, Smartphone } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import ArticleBody from '@/components/articles/article-body';
+import ArticleHeader from '@/components/articles/article-header';
+import ArticleTags from '@/components/articles/article-tags';
 import ArticleView from '@/components/articles/article-view';
-import Pill from '@/components/ui/pill';
+import SegmentedControl from '@/components/ui/segmented-control';
 import { Spinner } from '@/components/ui/spinner';
-import UserAvatar from '@/components/ui/user-avatar';
 import type { LivePreview as LivePreviewState } from '@/hooks/use-live-preview';
 import { useTranslation } from '@/lib/i18n';
+import { scrollToElement } from '@/lib/scroll';
 import { cn } from '@/lib/utils';
 import type { ReadableArticle } from '@/types';
 
@@ -34,9 +36,8 @@ export default function LivePreview({
     const { t } = useTranslation();
     const [device, setDevice] = useState<Device>('desktop');
     const { article } = preview;
-    const byline = article
-        ? `${t('preview.not_published')} · ${t('article.reading_time', { minutes: article.readingMinutes })}`
-        : '';
+    // O tempo de leitura já aparece ao lado da categoria
+    const byline = t('preview.not_published');
 
     if (layout === 'full') {
         return (
@@ -63,41 +64,39 @@ export default function LivePreview({
                 <span className="truncate text-caption text-text-secondary">
                     {t('editor.live_preview.hint')}
                 </span>
+                {/* Os salvamentos já são anunciados; daqui, só quando a prévia
+                    deixa de acompanhar o texto (WCAG 4.1.3) */}
+                <span role="status" className="sr-only">
+                    {saved && preview.failed && article
+                        ? t('editor.live_preview.failed')
+                        : ''}
+                </span>
                 {preview.loading && (
                     <Spinner
                         aria-label={t('editor.live_preview.updating')}
                         className="size-3.5 text-text-secondary"
                     />
                 )}
-                <div
-                    role="radiogroup"
-                    aria-label={t('editor.live_preview.device')}
-                    className="ml-auto inline-flex shrink-0 gap-0.5 rounded-full bg-surface p-0.5"
-                >
-                    {(
-                        [
-                            ['desktop', Monitor, 'editor.live_preview.desktop'],
-                            [
-                                'mobile',
-                                Smartphone,
-                                'editor.live_preview.mobile',
-                            ],
-                        ] as const
-                    ).map(([value, Icon, label]) => (
-                        <button
-                            key={value}
-                            type="button"
-                            role="radio"
-                            aria-checked={device === value}
-                            aria-label={t(label)}
-                            title={t(label)}
-                            onClick={() => setDevice(value)}
-                            className="inline-flex size-8 items-center justify-center rounded-full text-text-secondary hover:text-text-primary aria-checked:bg-surface-selected aria-checked:text-text-on-selected"
-                        >
-                            <Icon aria-hidden="true" className="size-4" />
-                        </button>
-                    ))}
-                </div>
+                <SegmentedControl<Device>
+                    name="preview-device"
+                    label={t('editor.live_preview.device')}
+                    value={device}
+                    options={[
+                        {
+                            value: 'desktop',
+                            label: t('editor.live_preview.desktop'),
+                            Icon: Monitor,
+                        },
+                        {
+                            value: 'mobile',
+                            label: t('editor.live_preview.mobile'),
+                            Icon: Smartphone,
+                        },
+                    ]}
+                    onChange={setDevice}
+                    iconOnly
+                    className="ml-auto shrink-0 flex-nowrap"
+                />
             </div>
             <div className="min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto px-6 py-7">
                 <div
@@ -160,43 +159,19 @@ function SideArticle({
         }
 
         block.classList.add('live-preview-current');
-        block.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+        // Desliza só sem "reduzir movimento" (DESIGN §9, WCAG 2.3.3)
+        scrollToElement(block, 'nearest');
     }, [currentBlock, article.html]);
 
     return (
         <article lang={article.language?.replace('_', '-') ?? undefined}>
-            {article.cover && (
-                <img
-                    src={article.cover.src}
-                    srcSet={article.cover.srcset || undefined}
-                    sizes="40rem"
-                    width={article.cover.width}
-                    height={article.cover.height}
-                    alt={article.cover.alt}
-                    className="mb-5 aspect-video w-full rounded-card bg-surface object-cover"
-                />
-            )}
-            <header className="flex flex-col gap-3">
-                {article.category && (
-                    <Pill tone={article.category.color} className="self-start">
-                        {article.category.name}
-                    </Pill>
-                )}
-                <h2 className="font-display text-[clamp(1.5rem,2.2vw,1.75rem)] leading-[1.18] font-extrabold tracking-[-0.02em] break-words">
-                    {article.title || t('preview.untitled')}
-                </h2>
-                <div className="flex items-center gap-2.5">
-                    <UserAvatar
-                        name={article.author.name}
-                        avatar={article.author.avatar}
-                        className="size-8 text-caption"
-                    />
-                    <div className="flex min-w-0 flex-col text-caption">
-                        <span className="font-bold">{article.author.name}</span>
-                        <span className="text-text-secondary">{byline}</span>
-                    </div>
-                </div>
-            </header>
+            <ArticleHeader
+                article={article}
+                byline={byline}
+                as="h2"
+                size="compact"
+                linkAuthor={false}
+            />
 
             {article.toc.length > 0 && (
                 <details className="group mt-4 rounded-inner border border-border bg-surface">
@@ -228,14 +203,11 @@ function SideArticle({
                                     onClick={(event) => {
                                         // Rola só a prévia, sem mudar o endereço
                                         event.preventDefault();
-                                        body.current
-                                            ?.querySelector(
+                                        scrollToElement(
+                                            body.current?.querySelector(
                                                 `#${CSS.escape(item.id)}`,
-                                            )
-                                            ?.scrollIntoView({
-                                                block: 'start',
-                                                behavior: 'smooth',
-                                            });
+                                            ) ?? null,
+                                        );
                                     }}
                                     className="block rounded-md py-1 text-meta text-text-secondary hover:text-text-primary"
                                 >
@@ -255,21 +227,12 @@ function SideArticle({
                 )}
             </div>
 
-            {article.tags.length > 0 && (
-                <ul
-                    aria-label={t('article.tags')}
-                    className="mt-8 flex flex-wrap gap-2"
-                >
-                    {article.tags.map((tag) => (
-                        <li
-                            key={tag}
-                            className="rounded-full bg-surface px-3 py-1 font-mono text-caption font-bold"
-                        >
-                            #{tag}
-                        </li>
-                    ))}
-                </ul>
-            )}
+            <ArticleTags
+                tags={article.tags}
+                linked={false}
+                tone="surface"
+                className="mt-8"
+            />
         </article>
     );
 }

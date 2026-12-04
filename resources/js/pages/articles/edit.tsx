@@ -40,6 +40,9 @@ import { useCurrentBlock } from '@/hooks/use-current-block';
 import { useLivePreview } from '@/hooks/use-live-preview';
 import { cn } from '@/lib/utils';
 
+/** Folga que o cursor guarda do cabeçalho fixo (em cima) e da barra (embaixo). */
+const EDITOR_SCROLL_MARGIN = { top: 88, bottom: 128, left: 0, right: 0 };
+
 /** A partir daqui, os detalhes ficam no trilho à direita; abaixo, na folha. */
 const DESKTOP = '(min-width: 1024px)';
 type Props = {
@@ -120,6 +123,10 @@ export default function Edit(props: Props) {
         }),
         content: (draft.content as object | null) ?? '',
         editorProps: {
+            // Ao digitar, o cursor fica acima da barra flutuante e abaixo do
+            // cabeçalho, sem se esconder atrás deles (WCAG 2.4.11)
+            scrollMargin: EDITOR_SCROLL_MARGIN,
+            scrollThreshold: EDITOR_SCROLL_MARGIN,
             attributes: {
                 id: 'article-content',
                 class: 'article-body min-h-40 pb-16 outline-none',
