@@ -9,7 +9,7 @@ import MotionToggle from '@/components/ui/motion-toggle';
 import { useTranslation } from '@/lib/i18n';
 import type { TranslationKey } from '@/lib/i18n';
 import { login, register } from '@/routes';
-import { create, index as articles } from '@/routes/articles';
+import { create } from '@/routes/articles';
 
 /** Âncoras das seções da página de apresentação. */
 const sections: { id: string; label: TranslationKey }[] = [
