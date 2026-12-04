@@ -72,6 +72,8 @@ it('visitante cria a conta, confirma o e-mail, escreve e envia o primeiro artigo
     $page->navigate('/write')
         ->type('#title', 'Filas no Laravel, do zero')
         ->type('.ProseMirror', 'Um job sai da fila quando o worker o pega.')
+        // A categoria fica no painel de detalhes, aberto pelo trilho (D111)
+        ->click('nav[aria-label="Detalhes do artigo"] button:has-text("Categoria")')
         ->select('#category', (string) $category->id)
         ->assertSee('Pronto para enviar')
         ->click('Enviar para revisão')
