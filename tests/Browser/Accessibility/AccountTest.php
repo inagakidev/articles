@@ -168,3 +168,17 @@ it('não tem problemas de acessibilidade na página de erro', function (string $
         ->assertScript(ANIMATIONS_DONE)
         ->assertNoAccessibilityIssues();
 })->with(['claro', 'escuro', 'celular']);
+
+it('não tem problemas de acessibilidade no menu da conta aberto', function (bool $dark) {
+    $this->actingAs(User::factory()->admin()->create(['name' => 'Lia Martins']));
+
+    // Em Meus artigos, para o item da página atual também passar pelo axe (D115)
+    $page = visit('/my-articles');
+    $page = $dark ? $page->inDarkMode() : $page;
+
+    $page->withLocale('pt-BR')
+        ->click('[aria-label="Menu da conta: Lia Martins"]')
+        ->assertVisible('[role="menu"]')
+        ->assertScript(ANIMATIONS_DONE)
+        ->assertNoAccessibilityIssues();
+})->with(['claro' => false, 'escuro' => true]);

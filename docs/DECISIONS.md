@@ -1139,3 +1139,15 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
         - O cursor do editor não fica escondido sob as barras fixas (2.4.11).
         - Uma falha da prévia é anunciada ao leitor de tela (4.1.3).
 - **Revisa:** a D111 na prévia ao lado, que agora usa o mesmo topo da leitura.
+
+### D115 — Menu da conta como folha de papel
+
+- **Status:** Aprovada (04/12/2026).
+- **Contexto:** o menu da conta era o dropdown padrão, sem a cara do produto. O redesenho da navbar (canvas "Navbar he4rt ink — redesign", ideia 2) propôs uma folha de papel com a ponta dobrada.
+- **Decisão:**
+    - O conteúdo do menu é uma folha: a ponta de cima, à direita, é dobrada em lavanda e a folha fica levemente inclinada (só com `prefers-reduced-motion: no-preference`). As divisórias são tracejadas e a sombra fica embaixo.
+    - No topo, o avatar com anel, o nome com marca-texto amarelo (a cor `amarelo` da paleta do editor, que já tem as duas variações de tema) e o e-mail.
+    - Os itens têm 44 px de altura e ícones em lavanda, que balançam ao passar o mouse ou ao receber o foco.
+    - A página atual fica marcada com fundo `surface-selected`, uma estrela e `aria-current="page"`. "Sair" vem em lavanda.
+    - O avatar ganha um anel enquanto o menu está aberto.
+    - A folha segue o tema com os tokens: creme (`bg`) no claro e `surface-elevated` no escuro. O protótipo deixava a folha sempre creme, mas isso exigiria cores fixas fora dos tokens (D60). A ponta dobrada usa o pastel lavanda, que é igual nos dois temas.
