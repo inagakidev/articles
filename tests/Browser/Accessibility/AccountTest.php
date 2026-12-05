@@ -23,6 +23,13 @@ it('não tem problemas de acessibilidade nas telas de confirmação de e-mail', 
     'e-mail confirmado' => [true, '/email/confirmed'],
 ]);
 
+it('não tem problemas de acessibilidade na etapa do primeiro acesso', function () {
+    $this->actingAs(User::factory()->create(['profile_onboarded_at' => null]));
+
+    visit('/welcome/profile')->assertScript(ANIMATIONS_DONE)->assertNoAccessibilityIssues();
+    visit('/welcome/profile')->inDarkMode()->assertScript(ANIMATIONS_DONE)->assertNoAccessibilityIssues();
+});
+
 it('não tem problemas de acessibilidade no novo aceite das políticas', function () {
     $this->actingAs(User::factory()->withoutAcceptedPolicies()->create());
 

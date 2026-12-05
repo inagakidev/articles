@@ -67,7 +67,12 @@ it('visitante cria a conta, confirma o e-mail, escreve e envia o primeiro artigo
     $user = User::query()->where('email', 'lia@exemplo.dev')->sole();
     $page->navigate(URL::temporarySignedRoute('verification.verify', now()->addHour(), [
         'id' => $user->id, 'hash' => sha1($user->email),
-    ]))->assertPathIs('/email/confirmed');
+    ]))
+        // Conta nova passa pela etapa opcional do primeiro acesso (RF-392)
+        ->assertPathIs('/welcome/profile')
+        ->assertSee('Deixe o perfil com a sua cara')
+        ->click('Pular por agora')
+        ->assertPathIs('/');
 
     $page->navigate('/write')
         ->type('#title', 'Filas no Laravel, do zero')
