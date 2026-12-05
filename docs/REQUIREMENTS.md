@@ -80,9 +80,9 @@ Requisitos:
 
 ### 2.3. Perfil
 
-**RF-025** Perfil público com: nome, username, biografia, foto de perfil e artigos publicados.
+**RF-025** _Alterado pela D118:_ perfil público com: nome, username, biografia, foto de perfil, cor, capa e artigos publicados. **[D118]**
 
-**RF-026** Campos editáveis: nome, username, e-mail, senha, biografia e foto de perfil.
+**RF-026** _Alterado pela D118:_ campos editáveis: nome, username, e-mail, senha, biografia, foto de perfil, cor e capa. O que aparece para outras pessoas (nome, username, bio, foto, cor e capa) é editado num lugar só, com uma prévia de como o perfil fica. **[D118]**
 
 Regras:
 
@@ -91,10 +91,13 @@ Regras:
 - **RF-029** Username deve estar disponível. Um username liberado, por troca ou por exclusão de conta, fica disponível imediatamente. **[A19]**
 - **RF-030** Alteração de e-mail exige nova verificação. O usuário continua verificado com o e-mail antigo até confirmar o novo; se a confirmação não ocorrer em 24 horas, a troca é cancelada. O e-mail antigo recebe um aviso da troca. **[A18] [A19]**
 - **RF-031** Alteração de senha gera aviso por e-mail. **[A18]**
-- **RF-032** Formatos aceitos para fotos de perfil: JPG/JPEG, PNG e WebP.
-- **RF-033** Remoção da foto apresenta avatar padrão.
+- **RF-032** _Alterado pela D118:_ formatos aceitos para foto e capa do perfil: JPG/JPEG, PNG e WebP. **[D118]**
+- **RF-033** _Alterado pela D118:_ remoção da foto apresenta o avatar padrão (as iniciais na cor da pessoa); remoção da capa apresenta a capa padrão (a cor da pessoa). **[D118]**
 - **RF-034** Dados obrigatórios não podem ser simplesmente removidos; devem ser editados ou substituídos.
-- **RF-035** Bio, foto e username podem ser denunciados (ver 2.14). **[A07]**
+- **RF-035** _Alterado pela D118:_ bio, foto, capa e username podem ser denunciados (ver 2.14). A cor não, porque só existem as opções da plataforma. **[A07] [D118]**
+- **RF-390** A cor do perfil é uma das cores pastel da plataforma. Sem escolha, vale uma cor derivada do nome, sempre a mesma. Ela aparece no avatar sem foto, no anel do avatar, na capa padrão e nas linhas que ligam as respostas nos comentários. A cor nunca é a única forma de reconhecer alguém: o nome aparece sempre em texto. **[D118]**
+- **RF-391** A capa é opcional: até 10 MB, recortada pelo centro na proporção 3:1. **[D118]**
+- **RF-392** Depois de confirmar o e-mail, a pessoa vê uma vez a etapa opcional "Deixe o perfil com a sua cara" (cor, foto, capa e bio). Ela pode pular, e tudo continua editável depois. **[D118]**
 
 ### 2.4. Exclusão voluntária da conta
 
@@ -334,7 +337,7 @@ As curtidas em comentários voltam ao escopo, com as mesmas regras das curtidas 
 
 ### 2.14. Denúncias **[A07]**
 
-**RF-164** Usuários podem denunciar artigos, comentários e perfis (bio, foto e username).
+**RF-164** Usuários podem denunciar artigos, comentários e perfis (bio, foto, capa e username).
 
 Regras:
 
@@ -355,7 +358,7 @@ Desfechos de uma denúncia procedente:
 - **RF-176** **Artigo:** despublicar, excluir permanentemente ou aplicar penalidade ao autor.
 - **RF-177** **Comentário:** excluir o comentário ou aplicar penalidade ao autor.
 - **RF-178** **Perfil:**
-    - Foto ou bio inadequadas: o administrador as redefine para o padrão (avatar padrão e bio vazia), com justificativa.
+    - Foto, capa ou bio inadequadas: o administrador as redefine para o padrão (avatar padrão, capa padrão e bio vazia), com justificativa.
     - Username inadequado: o usuário é obrigado a trocar o username no próximo acesso.
     - Casos graves: penalidade normal.
 
@@ -371,7 +374,7 @@ Desfechos de uma denúncia procedente:
 - **RF-184** Curtida em artigo ou comentário próprio, agrupada por item (por exemplo, "5 pessoas curtiram seu artigo"). Favoritos não geram notificação. **[P10]**
 - **RF-185** Resposta a comentário.
 - **RF-186** Denúncia analisada (para o denunciante). **[A07]**
-- **RF-187** Perfil moderado: foto ou bio redefinidas, ou troca de username obrigatória. **[A18]**
+- **RF-187** Perfil moderado: foto, capa ou bio redefinidas, ou troca de username obrigatória. **[A18]**
 
 Regras:
 
@@ -488,7 +491,7 @@ Contestação rejeitada:
 - **RF-250** Despublicar artigos, com justificativa. **[A07]**
 - **RF-251** Gerenciar categorias e tags.
 - **RF-252** Consultar e decidir denúncias. **[A07]**
-- **RF-253** Redefinir foto e bio de perfis denunciados e exigir troca de username. **[A07]**
+- **RF-253** Redefinir foto, capa e bio de perfis denunciados e exigir troca de username. **[A07]**
 - **RF-254** Suspender usuários.
 - **RF-255** Banir usuários.
 - **RF-256** Reativar contas.
@@ -589,7 +592,7 @@ Contestação rejeitada:
 - **RF-379** A página de apresentação fica em `/` e é pública. A listagem de artigos (RF-002) passa para `/artigos`.
 - **RF-380** A página apresenta a plataforma, explica em três passos como funciona a publicação (rascunho, revisão, publicado), mostra artigos publicados recentes e responde perguntas frequentes, incluindo a estimativa de revisão (RF-377).
 - **RF-381** Os artigos mostrados seguem a regra única de visibilidade pública (seção 5.3).
-- **RF-382** A seção da comunidade mostra apenas autores com artigo publicado e só os dados do perfil público (nome e foto). A Política de privacidade informa esse uso.
+- **RF-382** A seção da comunidade mostra apenas autores com artigo publicado e só os dados do perfil público (nome, foto e cor). A Política de privacidade informa esse uso.
 - **RF-383** Animações contínuas da página podem ser pausadas por um botão "Pausar animações", e a escolha fica guardada no navegador da pessoa. Com "reduzir movimento" ativo no sistema, nada se move.
 
 ### 2.26. Pedido de dados pessoais (LGPD) **[D73]**

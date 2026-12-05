@@ -929,8 +929,10 @@ não for evidente. Não usar apenas a cor para distinguir estados.
 - Fotos em círculo (D76), recortadas no centro em formato quadrado.
 - Manter proporção e enquadramento consistentes.
 - Sem foto: iniciais do nome sobre fundo pastel (§2.2), com texto
-  `#292638` (≥ 9,8:1). A cor do fundo é derivada do usuário, para
-  ser estável entre páginas.
+  `#292638` (≥ 9,8:1). O fundo é a cor que a pessoa escolheu (D118);
+  sem escolha, é derivada do nome, para ser estável entre páginas.
+- Com ou sem foto, o avatar pode ter um anel na cor da pessoa (D118),
+  separado da foto por um respiro da cor do fundo.
 - O mascote nunca é usado como foto de usuário: um perfil sem foto
   pareceria um perfil oficial da plataforma, e o autor anonimizado
   seria confundido com ele.

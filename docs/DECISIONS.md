@@ -1185,3 +1185,50 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - Cores só dos tokens (D60): faixas, folhas e etiquetas usam os pastéis e `brand-paper`, iguais nos dois temas; o contorno é `pastel-lavender-fg`.
     - As faixas rolantes (categorias e artigos) repetem o conteúdo dentro de cada metade até cobrir a largura da tela. Antes, com poucas categorias numa tela larga, sobrava um vazio antes de o ciclo recomeçar. O tempo do ciclo cresce com as repetições, para a velocidade não mudar, e as cópias ficam ocultas para leitores de tela, fora do foco e somem com movimento reduzido.
 - **Revisa:** a abertura da página inicial com o mascote `apresentando` em órbita.
+
+### D118 — Perfil personalizável: cor, capa e "Seu perfil"
+
+- **Status:** Aprovada (05/12/2026).
+- **Contexto:** a ideia é deixar os comentários mais vivos, com cada pessoa reconhecível pela própria cor, e reunir num lugar só tudo o que outras pessoas veem do perfil. Hoje a cor do avatar sem foto sai do nome (sem escolha), não existe capa, e nome, username, bio e foto ficam em Configurações › Perfil, sem prévia. O desenho está no canvas "Editor de artigos he4rt ink — 3 propostas", seção "Seu perfil — capa, foto, cor e bio num lugar só".
+- **Decisão:**
+    - **Cor (RF-390):**
+        - A pessoa escolhe uma das 7 cores pastel do design system (D60: lavanda, lilás, menta, amarelo, rosa, azul e pêssego). Fica guardada no usuário, numa coluna que pode ficar vazia.
+        - Vazia, vale a cor derivada do nome, como hoje. Assim, quem já tem conta não muda de cor sem escolher.
+        - O servidor aceita só as 7 opções. Elas ficam num enum compartilhado, para contas não dependerem das categorias, que hoje têm o próprio enum.
+        - Onde aparece:
+            - o fundo do avatar sem foto e um anel em volta do avatar, com ou sem foto;
+            - a capa padrão;
+            - nos comentários, as linhas que ligam as respostas a quem abriu cada ramo.
+        - Os dados públicos de um autor (nome, foto e cor) saem juntos em todos os lugares que mostram o avatar.
+    - **Capa (RF-391):**
+        - Opcional. JPG, PNG ou WebP até 10 MB, como a foto (D77).
+        - O `ImageProcessor` (D52) corrige a orientação, recorta pelo centro em 3:1 (1500 × 500) e regrava em WebP sem metadados.
+        - O arquivo ganha nome novo a cada troca (`covers/<uuid>.webp`, no disco de mídia, D53). A capa anterior só é apagada depois que a nova está salva, como na foto.
+        - Sem capa, aparece a cor da pessoa com a grade de pontos. A capa é decorativa: nome e bio ficam sempre em texto fora dela.
+    - **"Seu perfil" (RF-026):**
+        - Configurações › Perfil passa a ter capa, foto, cor, nome, username e bio, com uma prévia ao lado (embaixo, no celular). A prévia mostra o topo do perfil e um comentário, e muda enquanto a pessoa edita; nada é publicado antes de salvar.
+        - E-mail, senha e segurança continuam onde estão: não são personalização.
+    - **Primeiro acesso (RF-392):**
+        - Depois de confirmar o e-mail, a pessoa vê uma vez a etapa "Deixe o perfil com a sua cara", com cor, foto, capa e bio. Tem "Pular por agora" e não volta a aparecer.
+        - É o mesmo formulário de "Seu perfil", sem nome e username, que já vieram do cadastro: as regras não se duplicam.
+        - Não fica no cadastro, porque guardar imagens de conta não confirmada abre espaço para abuso de armazenamento (RF-023 apaga essas contas em 7 dias). Além disso, deixaria mais longo o passo em que mais gente desiste.
+    - **Moderação (RF-035, RF-164, RF-178, RF-187, RF-253):**
+        - A capa pode ser denunciada e redefinida para o padrão, como a foto.
+        - A cor não é denunciável: só existem as opções da plataforma, todas com contraste conferido.
+    - **Privacidade:**
+        - A Política de privacidade lista o que o perfil mostra em público ("nome, username, bio, links e foto") e passa a incluir capa e cor.
+        - A nova versão entra junto com a capa. Pela RF-013, cada pessoa aceita a versão nova no próximo login.
+- **Alternativas descartadas:**
+    - Cor livre (qualquer hex): o contraste com o texto não seria garantido e a cor viraria mais uma coisa a moderar.
+    - Escolher a cor e a foto no formulário de cadastro: os motivos estão em "Primeiro acesso".
+    - Capa obrigatória: a capa padrão já deixa todo perfil completo.
+    - Proporção 4:1: discreta demais no celular, onde a capa fica baixa.
+- **Impacto:**
+    - Requisitos: RF-025, RF-026, RF-032, RF-033, RF-035, RF-164, RF-178, RF-187, RF-253 e RF-382 mudam, e entram RF-390 a RF-392.
+    - `DESIGN.md` §6.2: o avatar passa a usar a cor escolhida e ganha o anel.
+    - Entrega em partes:
+        1. Cor: dados, avatar com anel e escolha na tela de perfil.
+        2. Capa: envio, tratamento, remoção, denúncia, moderação e nova versão da Política de privacidade.
+        3. "Seu perfil" com prévia ao vivo e a etapa do primeiro acesso.
+        4. Comentários com as linhas coloridas.
+- **Fora desta decisão:** ordenar os comentários por "Mais relevantes" muda a RF-140 e terá decisão própria quando o critério for definido.
