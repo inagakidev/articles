@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Accounts\AccountDeletionController;
 use App\Http\Controllers\Accounts\PolicyAcceptanceController;
+use App\Http\Controllers\Accounts\ProfileOnboardingController;
 use App\Http\Controllers\Accounts\RequiredUsernameController;
 use App\Http\Controllers\Accounts\UnverifiedEmailController;
 use App\Http\Controllers\Accounts\UsernameAvailabilityController;
@@ -100,6 +101,13 @@ Route::middleware('auth')->group(function () {
     Route::inertia('email/confirmed', 'auth/email-confirmed')
         ->middleware('verified')
         ->name('verification.confirmed');
+
+    // "Deixe o perfil com a sua cara", uma vez, depois da confirmação (RF-392)
+    Route::middleware('verified')->group(function () {
+        Route::get('welcome/profile', [ProfileOnboardingController::class, 'show'])->name('onboarding.profile');
+        Route::patch('welcome/profile', [ProfileOnboardingController::class, 'update'])->name('onboarding.profile.update');
+        Route::post('welcome/profile/skip', [ProfileOnboardingController::class, 'skip'])->name('onboarding.profile.skip');
+    });
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {

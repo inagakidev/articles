@@ -19,7 +19,8 @@ class AvatarController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('settings.avatar.saved')]);
 
-        return to_route('profile.edit');
+        // De volta a quem enviou: "Seu perfil" ou a etapa do primeiro acesso
+        return back(fallback: route('profile.edit'));
     }
 
     public function destroy(Request $request, RemoveAvatar $remove): RedirectResponse
@@ -28,6 +29,6 @@ class AvatarController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('settings.avatar.removed')]);
 
-        return to_route('profile.edit');
+        return back(fallback: route('profile.edit'));
     }
 }

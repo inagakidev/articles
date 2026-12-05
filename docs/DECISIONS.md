@@ -1235,4 +1235,10 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - A capa aceita no mínimo 600 × 200 px: abaixo disso, o recorte de 1500 × 500 sai borrado no topo do perfil.
     - A Política de privacidade 1.1 (provisória, como a 1.0) cita capa e cor entre os dados públicos do perfil e diz que a capa sai do armazenamento na troca, na remoção e na exclusão da conta.
     - A exclusão definitiva da conta (RF-045) passou a apagar do disco a foto e a capa. Antes, a foto ficava no armazenamento depois que a conta saía.
+- **Na entrega de "Seu perfil":**
+    - A etapa do primeiro acesso fica em `/welcome/profile` e substitui a tela "E-mail confirmado" só para quem ainda não passou por ela. Quem confirma o e-mail de novo, ou já passou pela etapa, continua vendo a confirmação.
+    - O usuário guarda quando passou pela etapa (`profile_onboarded_at`), salvando ou pulando. Contas já confirmadas antes desta entrega ficam marcadas pela migração e não veem a etapa.
+    - As regras de bio e cor ficam num trait só (`ProfileValidationRules`), usado por "Seu perfil" e pela etapa. A etapa aceita apenas esses dois campos.
+    - Foto e capa continuam sendo enviadas na hora e voltam para a tela de onde saíram: a etapa ou "Seu perfil".
+    - Configurações › Perfil passa a se chamar "Seu perfil" no menu.
 - **Fora desta decisão:** ordenar os comentários por "Mais relevantes" muda a RF-140 e terá decisão própria quando o critério for definido.

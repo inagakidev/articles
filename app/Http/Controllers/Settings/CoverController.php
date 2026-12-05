@@ -19,7 +19,8 @@ class CoverController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('settings.cover.saved')]);
 
-        return to_route('profile.edit');
+        // De volta a quem enviou: "Seu perfil" ou a etapa do primeiro acesso
+        return back(fallback: route('profile.edit'));
     }
 
     public function destroy(Request $request, RemoveCover $remove): RedirectResponse
@@ -28,6 +29,6 @@ class CoverController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('settings.cover.removed')]);
 
-        return to_route('profile.edit');
+        return back(fallback: route('profile.edit'));
     }
 }

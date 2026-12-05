@@ -37,6 +37,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property PastelColor|null $avatar_color
  * @property string|null $cover_path
  * @property-read string|null $cover
+ * @property Carbon|null $profile_onboarded_at
  * @property string|null $pending_email
  * @property Carbon|null $email_suppressed_at
  * @property Carbon|null $username_change_required_at
@@ -241,6 +242,12 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             : route('media.show', ['path' => $this->cover_path], absolute: false));
     }
 
+    /** Ainda não viu a etapa "Deixe o perfil com a sua cara" (RF-392). */
+    public function needsProfileOnboarding(): bool
+    {
+        return $this->profile_onboarded_at === null;
+    }
+
     /** Troca de e-mail esperando o link, ainda dentro do prazo (RF-030). */
     public function hasPendingEmail(): bool
     {
@@ -327,6 +334,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     {
         return [
             'email_verified_at' => 'datetime',
+            'profile_onboarded_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'is_admin' => 'boolean',

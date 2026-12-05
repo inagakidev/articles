@@ -184,6 +184,48 @@ describe('configurações', () => {
         ).toBeInTheDocument();
     });
 
+    it('a prévia acompanha nome, bio e cor antes de salvar', () => {
+        const { container } = render(
+            <Profile
+                profile={{
+                    name: 'Lia',
+                    username: 'lia',
+                    bio: null,
+                    avatar: null,
+                    color: null,
+                    cover: null,
+                }}
+                colors={[...COLORS]}
+                bioMax={300}
+            />,
+        );
+        const preview = screen.getByRole('complementary', {
+            name: 'Prévia · como os outros veem',
+        });
+
+        expect(preview).toHaveTextContent('Sua bio aparece aqui.');
+
+        fireEvent.change(screen.getByLabelText('Nome'), {
+            target: { value: 'Lia Martins' },
+        });
+        fireEvent.change(screen.getByLabelText('Bio'), {
+            target: { value: 'Front-end e a11y.' },
+        });
+        fireEvent.click(screen.getByRole('radio', { name: 'Menta' }));
+
+        expect(preview).toHaveTextContent('Lia Martins');
+        expect(preview).toHaveTextContent('Front-end e a11y.');
+        expect(preview).toHaveTextContent('Nos comentários');
+        expect(
+            preview.querySelectorAll('[data-tone="mint"]').length,
+        ).toBeGreaterThan(0);
+        // A capa do formulário também muda de cor
+        expect(container.querySelector('[data-cover]')).toHaveAttribute(
+            'data-tone',
+            'mint',
+        );
+    });
+
     it('com foto, oferece trocar e remover', () => {
         render(
             <Profile
