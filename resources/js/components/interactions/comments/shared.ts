@@ -1,3 +1,4 @@
+import type { PastelTone } from '@/types';
 /** Tipos e regras comuns aos comentários da leitura (D88). */
 import type { Dates } from '@/lib/dates';
 import type { Locale } from '@/lib/i18n';
@@ -8,7 +9,12 @@ export type CommentNode = {
     depth: number;
     createdAt: string | null;
     edited: boolean;
-    author: { name: string; username: string; avatar: string | null };
+    author: {
+        name: string;
+        username: string;
+        avatar: string | null;
+        color?: PastelTone | null;
+    };
     isArticleAuthor: boolean;
     own: boolean;
     likes: { count: number; liked: boolean };

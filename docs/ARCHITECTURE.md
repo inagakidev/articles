@@ -81,6 +81,7 @@ app/
 | `Audit`         | Registro de auditoria, só inclusões                                                      |
 | `Search`        | Busca e filtros (`ArticleSearch`), a partir da regra única de visibilidade de `Articles` |
 | `Privacy`       | Pedidos de dados pessoais (LGPD): protocolo, confirmação e resposta                      |
+| `Shared`        | Valores comuns a mais de um módulo, sem regra própria: a paleta pastel (`PastelColor`)   |
 
 **Dependências entre módulos** são explícitas e num sentido só. Um módulo usa outro apenas pelas classes de `Actions` e `Queries` dele, nunca pelos detalhes internos. Quando um módulo precisa reagir a algo de outro sem depender dele, usa um evento: `Interactions` dispara `CommentPosted`, e `Notifications` reage. Dependências circulares não são permitidas, e o teste `tests/Unit/ModuleDependenciesTest.php` falha se uma aparecer.
 
@@ -104,7 +105,7 @@ flowchart TD
     Media
 ```
 
-A seta vai de quem usa para quem é usado. `Media` não depende de nenhum módulo; `Taxonomy` e `Audit` são usados, mas não usam.
+A seta vai de quem usa para quem é usado. `Media` não depende de nenhum módulo; `Taxonomy` e `Audit` são usados, mas não usam. `Shared` fica fora do gráfico: qualquer módulo pode usá-lo, e ele não usa nenhum (o teste confere). Ele guarda só valores, como a paleta que as categorias e a cor do perfil dividem (D118); regra de negócio continua no módulo dono dela.
 
 ### 3.2 Responsabilidade de cada parte
 

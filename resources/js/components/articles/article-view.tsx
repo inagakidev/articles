@@ -103,6 +103,7 @@ export default function ArticleView({
                         <UserAvatar
                             name={author.name}
                             avatar={author.avatar}
+                            color={author.color}
                             className="size-16 text-h3"
                         />
                         <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1.5">

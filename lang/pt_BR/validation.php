@@ -177,6 +177,7 @@ return [
         'age_confirmed' => 'confirmação de idade',
         'answer' => 'resposta',
         'avatar' => 'foto',
+        'avatar_color' => 'cor do perfil',
         'bio' => 'bio',
         'body' => 'comentário',
         'category_id' => 'categoria',

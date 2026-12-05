@@ -1,3 +1,4 @@
+import type { PastelTone } from '@/types';
 /** Os dados das denúncias no painel, como o servidor entrega (D91). */
 export type Target = 'article' | 'comment' | 'profile';
 export type Status = 'abertas' | 'procedentes' | 'improcedentes' | 'removidas';
@@ -9,7 +10,12 @@ export type Outcome =
     | 'delete_comment'
     | 'moderate_profile';
 
-export type Person = { name: string; username: string; avatar: string | null };
+export type Person = {
+    name: string;
+    username: string;
+    avatar: string | null;
+    color?: PastelTone | null;
+};
 
 /** O item como está agora (`ReportedItem`); nulo se já saiu. */
 export type Item = {

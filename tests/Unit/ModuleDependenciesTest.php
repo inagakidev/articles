@@ -71,6 +71,10 @@ test('os módulos do domínio não dependem uns dos outros em círculo', functio
     expect($cycle)->toBeNull('Ciclo entre módulos: '.implode(' → ', $cycle ?? []));
 });
 
+test('Shared não usa nenhum outro módulo: só guarda valores comuns', function () {
+    expect(domainDependencies()['Shared'] ?? [])->toBe([]);
+});
+
 test('a busca de ciclos acha um ciclo quando ele existe', function () {
     expect(findCycle(['A' => ['B'], 'B' => ['C'], 'C' => ['A']]))->toBe(['A', 'B', 'C', 'A'])
         ->and(findCycle(['A' => ['B'], 'B' => [], 'C' => ['A']]))->toBeNull();

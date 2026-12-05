@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Domain\Taxonomy\Enums\CategoryColor;
+use App\Domain\Shared\Enums\PastelColor;
 use App\Models\Category;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -19,7 +19,7 @@ class CategoryFactory extends Factory
             'slug' => Str::slug($name),
             'name_pt_br' => $name,
             'name_en' => $name.' EN',
-            'color' => fake()->randomElement(CategoryColor::cases()),
+            'color' => fake()->randomElement(PastelColor::cases()),
         ];
     }
 }

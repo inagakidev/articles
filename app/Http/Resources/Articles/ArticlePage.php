@@ -80,11 +80,11 @@ class ArticlePage
         $author = $article->author;
 
         if ($author === null) {
-            return ['name' => __('article.removed_author'), 'username' => null, 'bio' => null, 'avatar' => null];
+            return ['name' => __('article.removed_author'), 'username' => null, 'bio' => null, 'avatar' => null, 'color' => null];
         }
 
         if ($author->isPendingDeletion()) {
-            return ['name' => $author->name, 'username' => null, 'bio' => null, 'avatar' => $author->avatar];
+            return ['name' => $author->name, 'username' => null, 'bio' => null, 'avatar' => $author->avatar, 'color' => $author->avatar_color?->value];
         }
 
         return new PublicProfileResource($author);

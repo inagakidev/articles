@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Domain\Taxonomy\Enums\CategoryColor;
+use App\Domain\Shared\Enums\PastelColor;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
  * @property string $slug
  * @property string $name_pt_br
  * @property string $name_en
- * @property CategoryColor $color
+ * @property PastelColor $color
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -42,6 +42,6 @@ class Category extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['color' => CategoryColor::class];
+        return ['color' => PastelColor::class];
     }
 }

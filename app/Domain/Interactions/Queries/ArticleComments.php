@@ -77,7 +77,7 @@ class ArticleComments
     private function query(Article $article, ?User $viewer): Builder
     {
         return $this->visible($article->id)
-            ->with('author:id,name,username,avatar_path')
+            ->with('author:id,name,username,avatar_path,avatar_color')
             // Curtidas de conta na carência da exclusão não contam (RF-041)
             ->withCount(['likes' => fn (Builder $likes) => User::excludePendingDeletion($likes, 'comment_likes.user_id')])
             ->when($viewer, fn (Builder $query, User $viewer) => $query->withExists([

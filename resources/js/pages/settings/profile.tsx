@@ -2,6 +2,7 @@ import { Form, Head, Link } from '@inertiajs/react';
 import { ExternalLink } from 'lucide-react';
 import { useState } from 'react';
 import AvatarField from '@/components/account/avatar-field';
+import ColorField from '@/components/account/color-field';
 import SettingsSection from '@/components/account/settings-section';
 import UsernameHint from '@/components/account/username-hint';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,7 @@ import { useUsernameAvailability } from '@/hooks/use-username-availability';
 import { useTranslation } from '@/lib/i18n';
 import { update } from '@/routes/profile';
 import { show } from '@/routes/profiles';
+import type { PastelTone } from '@/types';
 
 type Props = {
     profile: {
@@ -20,12 +22,14 @@ type Props = {
         username: string;
         bio: string | null;
         avatar: string | null;
+        color?: PastelTone | null;
     };
+    colors: PastelTone[];
     bioMax: number;
 };
 
-/** "Conta e perfil": o perfil público (RF-025, RF-026). */
-export default function Profile({ profile, bioMax }: Props) {
+/** "Conta e perfil": o perfil público (RF-025, RF-026, RF-390). */
+export default function Profile({ profile, colors, bioMax }: Props) {
     const { t } = useTranslation();
     const [bio, setBio] = useState(profile.bio ?? '');
 
@@ -90,6 +94,12 @@ export default function Profile({ profile, bioMax }: Props) {
                                     />
                                 )}
                             </FormField>
+                            <ColorField
+                                name={profile.name}
+                                current={profile.color ?? null}
+                                colors={colors}
+                                error={errors.avatar_color}
+                            />
                             <div className="flex flex-wrap items-center gap-3">
                                 <Button
                                     type="submit"

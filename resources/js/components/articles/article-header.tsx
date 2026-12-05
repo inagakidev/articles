@@ -106,6 +106,7 @@ export default function ArticleHeader({
                     <UserAvatar
                         name={author.name}
                         avatar={author.avatar}
+                        color={author.color}
                         className={
                             compact
                                 ? 'size-8 text-caption'

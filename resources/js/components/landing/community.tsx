@@ -128,6 +128,7 @@ function Authors({ authors }: { authors: CommunityAuthors }) {
                         key={author.name}
                         name={author.name}
                         avatar={author.avatar}
+                        color={author.color}
                         className="-ml-3 size-12 text-label ring-3 ring-surface-muted first:ml-0"
                     />
                 ))}

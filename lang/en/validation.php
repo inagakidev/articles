@@ -14,6 +14,7 @@ return [
         'age_confirmed' => 'age confirmation',
         'answer' => 'answer',
         'avatar' => 'photo',
+        'avatar_color' => 'profile color',
         'bio' => 'bio',
         'body' => 'comment',
         'category_id' => 'category',

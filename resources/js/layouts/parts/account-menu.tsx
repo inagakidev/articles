@@ -108,6 +108,7 @@ export default function AccountMenu({
                 <UserAvatar
                     name={user.name}
                     avatar={user.avatar}
+                    color={user.avatar_color}
                     className="size-9 text-caption"
                 />
             </DropdownMenuTrigger>
@@ -131,6 +132,7 @@ export default function AccountMenu({
                         <UserAvatar
                             name={user.name}
                             avatar={user.avatar}
+                            color={user.avatar_color}
                             className="size-11 text-meta ring-2 ring-text-on-selected"
                         />
                         <span className="flex min-w-0 flex-col">

@@ -43,6 +43,7 @@ class CommentThread
                     'name' => $comment->author->name,
                     'username' => $comment->author->username,
                     'avatar' => $comment->author->avatar,
+                    'color' => $comment->author->avatar_color?->value,
                 ],
                 'isArticleAuthor' => $comment->user_id === $article->user_id,
                 'own' => $own,

@@ -57,10 +57,10 @@ class ReportTargets
 
         $found = [
             ReportTarget::Article->value => Article::query()->withTrashed()
-                ->with(['currentVersion:id,title', 'latestVersion:article_versions.id,article_versions.article_id,title', 'author:id,name,username,avatar_path'])
+                ->with(['currentVersion:id,title', 'latestVersion:article_versions.id,article_versions.article_id,title', 'author:id,name,username,avatar_path,avatar_color'])
                 ->whereKey($ids[ReportTarget::Article->value] ?? [])->get(),
             ReportTarget::Comment->value => Comment::query()
-                ->with(['article:id,current_version_id', 'article.currentVersion:id,title', 'author:id,name,username,avatar_path'])
+                ->with(['article:id,current_version_id', 'article.currentVersion:id,title', 'author:id,name,username,avatar_path,avatar_color'])
                 ->whereKey($ids[ReportTarget::Comment->value] ?? [])->get(),
             ReportTarget::Profile->value => User::query()->whereKey($ids[ReportTarget::Profile->value] ?? [])->get(),
         ];

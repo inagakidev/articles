@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { appeals as appealsRoute } from '@/routes/admin';
 import SegmentedNav from '@/components/ui/segmented-nav';
 import { decide } from '@/routes/admin/appeals';
+import type { PastelTone } from '@/types';
 
 type Status = 'open' | 'accepted' | 'rejected';
 
@@ -25,7 +26,12 @@ type AppealItem = {
     decisionReason: string | null;
     decidedBy: string | null;
     decidedAt: string | null;
-    user: { name: string; username: string; avatar: string | null };
+    user: {
+        name: string;
+        username: string;
+        avatar: string | null;
+        color?: PastelTone | null;
+    };
     penalty: {
         type: 'suspension' | 'ban';
         until: string | null;
@@ -139,6 +145,7 @@ function AppealCard({ appeal }: { appeal: AppealItem }) {
                     <UserAvatar
                         name={user.name}
                         avatar={user.avatar}
+                        color={user.color}
                         className="size-10 text-caption"
                     />
                     <div className="flex flex-1 flex-col">

@@ -1,10 +1,12 @@
 <?php
 
+use App\Domain\Shared\Enums\PastelColor;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /*
- * "Conta e perfil": nome, username e bio do perfil público (RF-025 a RF-029).
+ * "Conta e perfil": nome, username, bio e cor do perfil público (RF-025 a
+ * RF-029, RF-390).
  */
 
 test('mostra o perfil público para editar', function () {
@@ -19,6 +21,8 @@ test('mostra o perfil público para editar', function () {
             ->where('profile.username', $user->username)
             ->where('profile.bio', 'Escrevo sobre filas.')
             ->where('profile.avatar', null)
+            ->where('profile.color', null)
+            ->where('colors', ['lavender', 'lilac', 'mint', 'yellow', 'pink', 'blue', 'peach'])
             ->where('bioMax', 300),
         );
 });
@@ -98,3 +102,46 @@ test('a exclusão imediata do kit não existe mais: a exclusão tem carência (f
 
     expect($user->fresh())->not->toBeNull();
 });
+
+test('escolhe a cor do perfil entre os pastéis', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->patch(route('profile.update'), ['name' => 'Lia', 'username' => $user->username, 'avatar_color' => 'mint'])
+        ->assertSessionHasNoErrors();
+
+    expect($user->fresh()->avatar_color)->toBe(PastelColor::Mint);
+
+    $this->get(route('profile.edit'))
+        ->assertInertia(fn (Assert $page) => $page->where('profile.color', 'mint'));
+});
+
+test('"automática" volta para a cor derivada do nome', function () {
+    $user = User::factory()->create(['avatar_color' => PastelColor::Peach]);
+
+    $this->actingAs($user)
+        ->patch(route('profile.update'), ['name' => 'Lia', 'username' => $user->username, 'avatar_color' => ''])
+        ->assertSessionHasNoErrors();
+
+    expect($user->fresh()->avatar_color)->toBeNull();
+});
+
+test('sem o campo, a cor escolhida continua a mesma', function () {
+    $user = User::factory()->create(['avatar_color' => PastelColor::Peach]);
+
+    $this->actingAs($user)
+        ->patch(route('profile.update'), ['name' => 'Lia', 'username' => $user->username])
+        ->assertSessionHasNoErrors();
+
+    expect($user->fresh()->avatar_color)->toBe(PastelColor::Peach);
+});
+
+test('recusa cor fora da paleta', function (string $color) {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->patch(route('profile.update'), ['name' => 'Lia', 'username' => $user->username, 'avatar_color' => $color])
+        ->assertSessionHasErrors('avatar_color');
+
+    expect($user->fresh()->avatar_color)->toBeNull();
+})->with(['red', '#DCCBFF', 'Mint']);

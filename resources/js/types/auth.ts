@@ -1,8 +1,12 @@
+import type { PastelTone } from './articles';
+
 export type User = {
     id: number;
     name: string;
     email: string;
     avatar?: string;
+    /** A cor do perfil (D118); nula, vale a derivada do nome. */
+    avatar_color?: PastelTone | null;
     email_verified_at: string | null;
     /** A administradora da instalação (D56). */
     is_admin?: boolean;

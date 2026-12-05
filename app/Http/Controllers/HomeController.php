@@ -38,6 +38,7 @@ class HomeController extends Controller
                 'people' => $authors['people']->map(fn (User $user) => [
                     'name' => $user->name,
                     'avatar' => $user->avatar,
+                    'color' => $user->avatar_color?->value,
                 ]),
             ],
         ]);

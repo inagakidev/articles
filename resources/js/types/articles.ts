@@ -18,10 +18,12 @@ export type CategorySummary = {
     color: PastelTone;
 };
 
-/** Só o perfil público (RF-382): nome e foto. */
+/** Só o perfil público (RF-382): nome, foto e cor (D118). */
 export type AuthorSummary = {
     name: string;
     avatar: string | null;
+    /** A cor escolhida; nula, vale a derivada do nome. */
+    color?: PastelTone | null;
 };
 
 export type ArticleSummary = {
@@ -60,5 +62,6 @@ export type ReadableArticle = {
         username: string | null;
         bio: string | null;
         avatar: string | null;
+        color?: PastelTone | null;
     };
 };

@@ -20,7 +20,7 @@ class AppealController extends Controller
         $status = AppealStatus::tryFrom((string) $request->query('status', 'open')) ?? AppealStatus::Open;
 
         $appeals = Appeal::query()
-            ->with(['penalty.decidedBy:id,name', 'user:id,name,username,avatar_path', 'decidedBy:id,name'])
+            ->with(['penalty.decidedBy:id,name', 'user:id,name,username,avatar_path,avatar_color', 'decidedBy:id,name'])
             ->where('status', $status)
             ->latest('created_at')
             ->paginate(20)
@@ -41,6 +41,7 @@ class AppealController extends Controller
                         'name' => $appeal->user->name,
                         'username' => $appeal->user->username,
                         'avatar' => $appeal->user->avatar,
+                        'color' => $appeal->user->avatar_color?->value,
                     ],
                     'penalty' => [
                         'type' => $appeal->penalty->type->value,

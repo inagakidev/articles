@@ -2,6 +2,7 @@
 
 use App\Domain\Articles\Enums\ArticleState;
 use App\Domain\Articles\Queries\PublicArticles;
+use App\Domain\Shared\Enums\PastelColor;
 use App\Models\Article;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -27,12 +28,20 @@ test('mostra nome, username, bio, foto e desde quando a pessoa está na comunida
                 'username' => 'rafa-moreira',
                 'bio' => 'Dev back-end.',
                 'avatar' => null,
+                'color' => null,
                 'memberSince' => $user->created_at->toDateString(),
             ])
             ->where('articles.data', [])
             ->where('articles.total', 0)
             ->where('order', 'recentes'),
         );
+});
+
+test('mostra a cor escolhida no perfil (RF-390)', function () {
+    User::factory()->create(['username' => 'rafa', 'avatar_color' => PastelColor::Blue]);
+
+    $this->get('/@rafa')
+        ->assertInertia(fn (Assert $page) => $page->where('profile.color', 'blue'));
 });
 
 test('nunca envia o e-mail nem dados da conta', function () {

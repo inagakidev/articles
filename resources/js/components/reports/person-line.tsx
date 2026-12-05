@@ -6,6 +6,7 @@ export default function PersonLine({ person }: { person: Person }) {
             <UserAvatar
                 name={person.name}
                 avatar={person.avatar}
+                color={person.color}
                 className="size-8 text-badge"
             />
             <span className="flex flex-col">

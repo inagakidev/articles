@@ -11,6 +11,7 @@ import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { users as usersRoute } from '@/routes/admin';
 import { show } from '@/routes/admin/users';
+import type { PastelTone } from '@/types';
 
 type Status = 'admin' | 'banned' | 'suspended' | 'active';
 
@@ -19,6 +20,7 @@ type Row = {
     name: string;
     username: string;
     avatar: string | null;
+    color?: PastelTone | null;
     since: string | null;
     status: Status;
     penalties: number;
@@ -152,6 +154,7 @@ export default function Users({ filters, users }: Props) {
                                                 <UserAvatar
                                                     name={user.name}
                                                     avatar={user.avatar}
+                                                    color={user.color}
                                                     className="size-8 text-badge"
                                                 />
                                                 <span className="flex flex-col">

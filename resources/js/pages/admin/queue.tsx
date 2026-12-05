@@ -14,11 +14,17 @@ import type { Locale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { queue, review } from '@/routes/admin';
 import NativeSelect from '@/components/ui/native-select';
+import type { PastelTone } from '@/types';
 
 type QueuedVersion = {
     id: number;
     title: string | null;
-    author: { name: string; username: string | null; avatar: string | null };
+    author: {
+        name: string;
+        username: string | null;
+        avatar: string | null;
+        color?: PastelTone | null;
+    };
     type: 'new' | 'edit';
     category: string | null;
     submittedAt: string | null;
@@ -238,6 +244,7 @@ function QueueRow({
                     <UserAvatar
                         name={version.author.name}
                         avatar={version.author.avatar}
+                        color={version.author.color}
                         className="size-8 text-badge"
                     />
                     <span className="flex flex-col">

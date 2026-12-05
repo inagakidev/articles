@@ -24,4 +24,46 @@ describe('avatar da pessoa', () => {
                 .size,
         ).toBeGreaterThan(1);
     });
+
+    it('usa a cor escolhida pela pessoa no lugar da derivada do nome', () => {
+        const derived = toneFor('Lia Martins');
+        const chosen = derived === 'mint' ? 'peach' : 'mint';
+        const { container } = render(
+            <UserAvatar name="Lia Martins" color={chosen} />,
+        );
+
+        expect(container.firstElementChild).toHaveAttribute(
+            'data-tone',
+            chosen,
+        );
+        expect(container.firstElementChild).toHaveClass(
+            `bg-pastel-${chosen}`,
+        );
+    });
+
+    it('sem cor escolhida, volta para a derivada do nome', () => {
+        const { container } = render(
+            <UserAvatar name="Lia Martins" color={null} />,
+        );
+
+        expect(container.firstElementChild).toHaveAttribute(
+            'data-tone',
+            toneFor('Lia Martins'),
+        );
+    });
+
+    it('com anel, contorna na cor da pessoa, com ou sem foto', () => {
+        const { container } = render(
+            <>
+                <UserAvatar name="Lia" color="pink" ring />
+                <UserAvatar name="Lia" avatar="/x.webp" color="pink" ring />
+                <UserAvatar name="Lia" color="pink" />
+            </>,
+        );
+        const [initials, photo, plain] = Array.from(container.children);
+
+        expect(initials).toHaveClass('ring-2', 'ring-pastel-pink');
+        expect(photo).toHaveClass('ring-2', 'ring-pastel-pink');
+        expect(plain).not.toHaveClass('ring-2');
+    });
 });
