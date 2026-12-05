@@ -1,7 +1,8 @@
-import type { PastelTone } from '@/types';
 /** Tipos e regras comuns aos comentários da leitura (D88). */
+import { toneOf } from '@/components/ui/user-avatar';
 import type { Dates } from '@/lib/dates';
 import type { Locale } from '@/lib/i18n';
+import type { PastelTone } from '@/types';
 
 export type CommentNode = {
     id: number;
@@ -47,6 +48,21 @@ export const RELOAD = ['comments'];
 /** A árvore em ordem de leitura, cada um com o próprio nível. */
 export function flatten(nodes: CommentNode[]): CommentNode[] {
     return nodes.flatMap((node) => [node, ...flatten(node.replies)]);
+}
+
+/**
+ * A árvore em ordem de leitura, cada resposta com a cor de quem abriu o ramo
+ * dela: a linha que liga a resposta ao comentário de cima sai nessa cor
+ * (RF-390, D118). Os de primeiro nível não têm linha.
+ */
+export function threadLines(
+    nodes: CommentNode[],
+    branch: PastelTone | null = null,
+): { comment: CommentNode; branch: PastelTone | null }[] {
+    return nodes.flatMap((node) => [
+        { comment: node, branch },
+        ...threadLines(node.replies, toneOf(node.author)),
+    ]);
 }
 
 /** A partir de quanto do limite o contador aparece. */

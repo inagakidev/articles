@@ -11,7 +11,7 @@ import CommentForm from '@/components/interactions/comments/comment-form';
 import CommentItem from '@/components/interactions/comments/comment-item';
 import DeleteDialog from '@/components/interactions/comments/delete-dialog';
 import ModerateDialog from '@/components/interactions/comments/moderate-dialog';
-import { RELOAD, flatten } from '@/components/interactions/comments/shared';
+import { RELOAD, threadLines } from '@/components/interactions/comments/shared';
 import type {
     CommentNode,
     CommentsData,
@@ -148,10 +148,11 @@ export default function CommentSection({
                 </p>
             ) : (
                 <ul>
-                    {flatten(data.items).map((comment) => (
+                    {threadLines(data.items).map(({ comment, branch }) => (
                         <CommentItem
                             key={comment.id}
                             comment={comment}
+                            branch={branch}
                             articleId={articleId}
                             maxLength={data.maxLength}
                             replying={replying === comment.id}

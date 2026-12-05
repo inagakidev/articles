@@ -19,6 +19,14 @@ export function toneFor(name: string): PastelTone {
     return tones[hash % tones.length];
 }
 
+/** A cor da pessoa: a escolhida (RF-390) ou, sem escolha, a derivada do nome. */
+export function toneOf(person: {
+    name: string;
+    color?: PastelTone | null;
+}): PastelTone {
+    return person.color ?? toneFor(person.name);
+}
+
 /** O anel na cor da pessoa (D118), por cor. */
 const rings = {
     lavender: 'ring-pastel-lavender',
@@ -52,7 +60,7 @@ export default function UserAvatar({
     className?: string;
 }) {
     const getInitials = useInitials();
-    const tone = color ?? toneFor(name);
+    const tone = toneOf({ name, color });
     const ringClass = ring && cn('ring-2 ring-offset-2 ring-offset-bg', rings[tone]);
 
     if (avatar) {

@@ -1241,4 +1241,8 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - As regras de bio e cor ficam num trait só (`ProfileValidationRules`), usado por "Seu perfil" e pela etapa. A etapa aceita apenas esses dois campos.
     - Foto e capa continuam sendo enviadas na hora e voltam para a tela de onde saíram: a etapa ou "Seu perfil".
     - Configurações › Perfil passa a se chamar "Seu perfil" no menu.
+- **Na entrega dos comentários:**
+    - A linha à esquerda de cada resposta sai na cor do autor do comentário respondido, quem abriu aquele ramo. Isso vale também para o campo de resposta aberto. A linha ficou um pouco mais grossa (3 px) para a cor aparecer.
+    - A cor já vinha com o autor de cada comentário desde a entrega da cor. Esta parte muda só a leitura, sem mexer no servidor.
+    - A regra "cor escolhida ou, sem escolha, a derivada do nome" fica numa função só (`toneOf`), usada pelo avatar e pelas linhas.
 - **Fora desta decisão:** ordenar os comentários por "Mais relevantes" muda a RF-140 e terá decisão própria quando o critério for definido.

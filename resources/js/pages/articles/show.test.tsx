@@ -292,6 +292,68 @@ describe('leitura do artigo', () => {
         ).toBeInTheDocument();
     });
 
+    it('a linha de cada resposta sai na cor de quem abriu o ramo (D118)', () => {
+        Object.assign(testPage.props, {
+            auth: { user: { name: 'Lia Martins', email: 'lia@exemplo.dev' } },
+        });
+        const { container } = render(
+            <Show
+                article={article}
+                likes={social.likes}
+                favorites={social.favorites}
+                report={social.report}
+                comments={{
+                    total: 4,
+                    canComment: true,
+                    maxLength: 2000,
+                    page: 1,
+                    lastPage: 1,
+                    items: [
+                        comment(1, {
+                            author: {
+                                name: 'Bia Tanaka',
+                                username: 'bia',
+                                avatar: null,
+                                color: 'mint',
+                            },
+                            replies: [
+                                comment(2, {
+                                    depth: 2,
+                                    author: {
+                                        name: 'Rafa Moreira',
+                                        username: 'rafa',
+                                        avatar: null,
+                                        color: 'pink',
+                                    },
+                                    replies: [comment(3, { depth: 3 })],
+                                }),
+                                comment(4, { depth: 2 }),
+                            ],
+                        }),
+                    ],
+                }}
+            />,
+        );
+        const item = (id: number) =>
+            container.querySelector(`#comentario-${id}`);
+
+        expect(item(1)).not.toHaveAttribute('data-branch');
+        expect(item(2)).toHaveAttribute('data-branch', 'mint');
+        expect(item(2)).toHaveClass('border-pastel-mint');
+        expect(item(3)).toHaveAttribute('data-branch', 'pink');
+        expect(item(3)).toHaveClass('border-pastel-pink');
+        expect(item(4)).toHaveAttribute('data-branch', 'mint');
+
+        fireEvent.click(
+            within(item(2) as HTMLElement).getByRole('button', {
+                name: 'Responder',
+            }),
+        );
+        expect(
+            screen.getByLabelText('Escreva sua resposta').closest('li'),
+        ).toHaveAttribute('data-branch', 'pink');
+    });
+
     it('o próprio comentário mostra só a contagem e o menu de ações', () => {
         Object.assign(testPage.props, {
             auth: { user: { name: 'Bia Tanaka', email: 'bia@exemplo.dev' } },
