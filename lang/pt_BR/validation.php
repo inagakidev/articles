@@ -183,6 +183,7 @@ return [
         'category_id' => 'categoria',
         'color' => 'cor',
         'content' => 'conteúdo',
+        'cover' => 'capa do perfil',
         'cover_alt' => 'texto alternativo da capa',
         'cover_decorative' => 'capa decorativa',
         'cover_image' => 'capa',

@@ -130,6 +130,60 @@ describe('configurações', () => {
         );
     });
 
+    it('capa: sem capa, a padrão na cor e "Adicionar capa"; com capa, trocar e remover', () => {
+        const { container, rerender } = render(
+            <Profile
+                profile={{
+                    name: 'Lia',
+                    username: 'lia',
+                    bio: null,
+                    avatar: null,
+                    color: 'pink',
+                    cover: null,
+                }}
+                colors={[...COLORS]}
+                bioMax={300}
+            />,
+        );
+
+        expect(container.querySelector('[data-cover]')).toHaveAttribute(
+            'data-tone',
+            'pink',
+        );
+        expect(
+            screen.getByRole('button', { name: 'Adicionar capa' }),
+        ).toHaveAccessibleDescription(/proporção 3:1/);
+        expect(
+            screen.queryByRole('button', { name: 'Remover capa' }),
+        ).not.toBeInTheDocument();
+
+        rerender(
+            <Profile
+                profile={{
+                    name: 'Lia',
+                    username: 'lia',
+                    bio: null,
+                    avatar: null,
+                    color: 'pink',
+                    cover: '/media/covers/x.webp',
+                }}
+                colors={[...COLORS]}
+                bioMax={300}
+            />,
+        );
+
+        expect(container.querySelector('[data-cover]')).toHaveAttribute(
+            'src',
+            '/media/covers/x.webp',
+        );
+        expect(
+            screen.getByRole('button', { name: 'Trocar capa' }),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('button', { name: 'Remover capa' }),
+        ).toBeInTheDocument();
+    });
+
     it('com foto, oferece trocar e remover', () => {
         render(
             <Profile

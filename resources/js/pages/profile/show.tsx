@@ -1,5 +1,6 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { CalendarDays, FileText, PenLine } from 'lucide-react';
+import ProfileCover from '@/components/account/profile-cover';
 import ArticleCard from '@/components/articles/article-card';
 import ReportButton from '@/components/reports/report-button';
 import ShareButton from '@/components/share/share-button';
@@ -20,6 +21,7 @@ type Props = {
         bio: string | null;
         avatar: string | null;
         color?: PastelTone | null;
+        cover?: string | null;
         /** AAAA-MM-DD */
         memberSince: string;
     };
@@ -49,7 +51,8 @@ function profileUrl(username: string, order: string, page = 1): string {
 
 /**
  * Perfil público em /@username (prancha "Perfil do autor", RF-025, D77):
- * quem é, os artigos publicados e "Compartilhar perfil" (RF-163).
+ * a capa (RF-391), quem é, os artigos publicados e "Compartilhar perfil"
+ * (RF-163).
  */
 export default function ProfileShow({
     profile,
@@ -72,20 +75,22 @@ export default function ProfileShow({
             <Head title={`${profile.name} (@${profile.username})`} />
 
             <div className="mx-auto flex w-full max-w-page flex-col gap-10 px-4 pt-8 pb-24 sm:px-8">
-                <section className="relative animate-rise overflow-hidden rounded-section bg-surface-muted px-6 py-8 sm:px-12 sm:py-10">
-                    <div
-                        aria-hidden="true"
-                        className="dot-grid absolute inset-0"
+                <section className="relative animate-rise overflow-hidden rounded-section bg-surface-muted">
+                    <ProfileCover
+                        name={profile.name}
+                        cover={profile.cover}
+                        color={profile.color}
+                        className="aspect-[3/1] max-h-75 min-h-35"
                     />
-                    <div className="relative flex flex-wrap items-center gap-8">
+                    <div className="relative flex flex-wrap items-start gap-x-8 gap-y-4 px-6 pb-8 sm:px-12 sm:pb-10">
                         <UserAvatar
                             name={profile.name}
                             avatar={profile.avatar}
                             color={profile.color}
                             ring
-                            className="size-32 text-[2.625rem] ring-[5px] ring-offset-[6px] ring-offset-surface"
+                            className="-mt-16 size-32 text-[2.625rem] ring-[5px] ring-offset-[6px] ring-offset-surface-muted"
                         />
-                        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2">
+                        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 pt-5">
                             <h1 className="font-display text-[2.25rem]/11 font-extrabold tracking-[-0.02em] break-words">
                                 {profile.name}
                             </h1>
@@ -114,7 +119,7 @@ export default function ProfileShow({
                                 </span>
                             </div>
                         </div>
-                        <div className="flex gap-2 self-start">
+                        <div className="flex gap-2 self-start pt-5">
                             <ShareButton
                                 label={t('share.profile_action')}
                                 title={t('share.profile_title')}

@@ -24,6 +24,7 @@ class PublicProfileResource extends JsonResource
             'bio' => $this->bio,
             'avatar' => $this->avatar,
             'color' => $this->avatar_color?->value,
+            'cover' => $this->cover,
             'memberSince' => $this->created_at?->toDateString(),
         ];
     }

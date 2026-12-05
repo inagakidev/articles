@@ -35,6 +35,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $avatar_path
  * @property-read string|null $avatar
  * @property PastelColor|null $avatar_color
+ * @property string|null $cover_path
+ * @property-read string|null $cover
  * @property string|null $pending_email
  * @property Carbon|null $email_suppressed_at
  * @property Carbon|null $username_change_required_at
@@ -53,7 +55,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'username', 'bio', 'avatar_color', 'email', 'password', 'locale'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'avatar_path', 'pending_email', 'pending_email_expires_at'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'avatar_path', 'cover_path', 'pending_email', 'pending_email_expires_at'])]
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
@@ -67,7 +69,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     ];
 
     /** @var list<string> */
-    protected $appends = ['avatar'];
+    protected $appends = ['avatar', 'cover'];
 
     /** Horas para confirmar um e-mail novo; depois disso, a troca cai (RF-030). */
     public const EMAIL_CHANGE_HOURS = 24;
@@ -224,6 +226,19 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return Attribute::get(fn (): ?string => $this->avatar_path === null
             ? null
             : route('media.show', ['path' => $this->avatar_path], absolute: false));
+    }
+
+    /**
+     * Endereço da capa do perfil, pela rota de mídia; null sem capa, e o
+     * perfil usa a cor da pessoa (RF-391).
+     *
+     * @return Attribute<string|null, never>
+     */
+    protected function cover(): Attribute
+    {
+        return Attribute::get(fn (): ?string => $this->cover_path === null
+            ? null
+            : route('media.show', ['path' => $this->cover_path], absolute: false));
     }
 
     /** Troca de e-mail esperando o link, ainda dentro do prazo (RF-030). */

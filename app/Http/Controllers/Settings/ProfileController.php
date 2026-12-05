@@ -24,6 +24,7 @@ class ProfileController extends Controller
                 'bio' => $user->bio,
                 'avatar' => $user->avatar,
                 'color' => $user->avatar_color?->value,
+                'cover' => $user->cover,
             ],
             'colors' => array_column(PastelColor::cases(), 'value'),
             'bioMax' => ProfileUpdateRequest::BIO_MAX,

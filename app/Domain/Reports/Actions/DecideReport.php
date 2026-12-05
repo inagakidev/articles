@@ -45,7 +45,7 @@ class DecideReport
     ) {}
 
     /**
-     * @param  array{photo?: bool, bio?: bool, username?: bool}  $profile  O que redefinir no perfil
+     * @param  array{photo?: bool, cover?: bool, bio?: bool, username?: bool}  $profile  O que redefinir no perfil
      * @param  int|null  $penaltyDays  Procedente com penalidade: suspende quem escreveu por estes dias
      *
      * @throws ReportRefused
@@ -97,7 +97,7 @@ class DecideReport
         return count($reporters);
     }
 
-    /** @param  array{photo?: bool, bio?: bool, username?: bool}  $profile */
+    /** @param  array{photo?: bool, cover?: bool, bio?: bool, username?: bool}  $profile */
     private function apply(ReportOutcome $outcome, Article|Comment|User $item, User $admin, string $policyItem, string $justification, array $profile): void
     {
         match (true) {
@@ -105,7 +105,7 @@ class DecideReport
             $outcome === ReportOutcome::DeleteArticle && $item instanceof Article => $this->deleteArticle->handle($item, $admin, $policyItem, $justification),
             $outcome === ReportOutcome::DeleteComment && $item instanceof Comment => $this->removeComment->handle($item, $admin, $policyItem, $justification),
             $outcome === ReportOutcome::ModerateProfile && $item instanceof User => $this->moderateProfile->handle(
-                $item, $admin, $profile['photo'] ?? false, $profile['bio'] ?? false, $profile['username'] ?? false, $policyItem, $justification,
+                $item, $admin, $profile['photo'] ?? false, $profile['cover'] ?? false, $profile['bio'] ?? false, $profile['username'] ?? false, $policyItem, $justification,
             ),
             default => $this->audit->handle($admin, AuditAction::ReportDismissed, $this->label($item), $item, null, $justification),
         };

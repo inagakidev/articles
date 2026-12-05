@@ -25,6 +25,7 @@ export type Item = {
     url: string | null;
     replies: number | null;
     hasPhoto?: boolean;
+    hasCover?: boolean;
 } | null;
 
 export type Group = {

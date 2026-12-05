@@ -24,7 +24,7 @@ export type NotificationItem = {
     target: 'article' | 'comment' | null;
     count: number | null;
     /** Perfil moderado: o que voltou ao padrão. */
-    parts: ('photo' | 'bio' | 'username')[];
+    parts: ('photo' | 'cover' | 'bio' | 'username')[];
 };
 
 /** O sino do cabeçalho: não lidas e as últimas. */

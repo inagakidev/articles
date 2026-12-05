@@ -100,7 +100,7 @@ class ReportController extends Controller
                 ReportOutcome::from($request->validated('outcome')),
                 $request->validated('policy_item'),
                 $request->validated('reason'),
-                ['photo' => $request->boolean('photo'), 'bio' => $request->boolean('bio'), 'username' => $request->boolean('username')],
+                ['photo' => $request->boolean('photo'), 'cover' => $request->boolean('cover'), 'bio' => $request->boolean('bio'), 'username' => $request->boolean('username')],
                 $request->filled('penalty_days') ? $request->integer('penalty_days') : null,
             );
         } catch (ReportRefused|PenaltyRefused $refused) {

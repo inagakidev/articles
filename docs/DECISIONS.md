@@ -1231,4 +1231,8 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
         2. Capa: envio, tratamento, remoção, denúncia, moderação e nova versão da Política de privacidade.
         3. "Seu perfil" com prévia ao vivo e a etapa do primeiro acesso.
         4. Comentários com as linhas coloridas.
+- **Na entrega da capa:**
+    - A capa aceita no mínimo 600 × 200 px: abaixo disso, o recorte de 1500 × 500 sai borrado no topo do perfil.
+    - A Política de privacidade 1.1 (provisória, como a 1.0) cita capa e cor entre os dados públicos do perfil e diz que a capa sai do armazenamento na troca, na remoção e na exclusão da conta.
+    - A exclusão definitiva da conta (RF-045) passou a apagar do disco a foto e a capa. Antes, a foto ficava no armazenamento depois que a conta saía.
 - **Fora desta decisão:** ordenar os comentários por "Mais relevantes" muda a RF-140 e terá decisão própria quando o critério for definido.

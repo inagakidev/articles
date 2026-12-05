@@ -33,6 +33,7 @@ class NotificationItem
             // Perfil moderado: o que foi redefinido (RF-187)
             'parts' => array_keys(array_filter([
                 'photo' => $data['photo'] ?? false,
+                'cover' => $data['cover'] ?? false,
                 'bio' => $data['bio'] ?? false,
                 'username' => $data['username'] ?? false,
             ])),

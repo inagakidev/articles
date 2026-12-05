@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Notifications\Accounts\AccountDeleted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Exclusão definitiva, ao fim da carência (RF-045, RF-051 a RF-064,
@@ -22,7 +23,8 @@ use Illuminate\Support\Facades\Notification;
  * - comentários (com as respostas), curtidas e favoritos saem;
  * - denúncias feitas pela conta saem; as contra o perfil e os comentários
  *   são encerradas; as contra artigos que ficam no ar continuam abertas;
- * - a conta sai, e o e-mail de conclusão vai para o endereço dela.
+ * - a conta sai, com a foto e a capa do perfil, e o e-mail de conclusão
+ *   vai para o endereço dela.
  */
 class CompleteAccountDeletion
 {
@@ -32,6 +34,7 @@ class CompleteAccountDeletion
     {
         $email = $user->routeNotificationForMail();
         $locale = $user->preferredLocale();
+        $files = array_filter([$user->avatar_path, $user->cover_path]);
 
         DB::transaction(function () use ($user) {
             Article::query()->where('user_id', $user->id)->withTrashed()->get()
@@ -47,6 +50,12 @@ class CompleteAccountDeletion
             // denúncias, na saída da conta, não os alcança (RF-281)
             $user->delete();
         });
+
+        // Os arquivos só saem depois que a conta saiu: se a transação
+        // falhar, o perfil continua com a foto e a capa
+        if ($files !== []) {
+            Storage::disk(config('filesystems.media'))->delete(array_values($files));
+        }
 
         if ($email !== null) {
             Notification::route('mail', $email)->notify((new AccountDeleted)->locale($locale));

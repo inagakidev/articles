@@ -29,6 +29,7 @@ test('mostra nome, username, bio, foto e desde quando a pessoa está na comunida
                 'bio' => 'Dev back-end.',
                 'avatar' => null,
                 'color' => null,
+                'cover' => null,
                 'memberSince' => $user->created_at->toDateString(),
             ])
             ->where('articles.data', [])
