@@ -933,6 +933,10 @@ não for evidente. Não usar apenas a cor para distinguir estados.
   sem escolha, é derivada do nome, para ser estável entre páginas.
 - Com ou sem foto, o avatar pode ter um anel na cor da pessoa (D118),
   separado da foto por um respiro da cor do fundo.
+- Nos comentários, a linha à esquerda de cada resposta sai na cor de quem
+  abriu o ramo, o autor do comentário respondido (D118). A linha é
+  decorativa: o recuo e o nome em texto já dizem a quem cada resposta
+  responde.
 - O mascote nunca é usado como foto de usuário: um perfil sem foto
   pareceria um perfil oficial da plataforma, e o autor anonimizado
   seria confundido com ele.

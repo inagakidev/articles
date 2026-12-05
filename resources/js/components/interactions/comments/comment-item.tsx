@@ -14,7 +14,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import UserAvatar from '@/components/ui/user-avatar';
+import UserAvatar, { toneOf } from '@/components/ui/user-avatar';
 import { useDates } from '@/lib/dates';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -24,8 +24,26 @@ import CommentForm from '@/components/interactions/comments/comment-form';
 import EditForm from '@/components/interactions/comments/edit-form';
 import { RELOAD, when } from '@/components/interactions/comments/shared';
 import type { CommentNode } from '@/components/interactions/comments/shared';
+import type { PastelTone } from '@/types';
+
+/**
+ * A linha que liga a resposta ao comentário de cima, na cor de quem abriu o
+ * ramo (RF-390, D118). É decorativa: o recuo e o nome em texto já dizem a
+ * quem a resposta responde.
+ */
+const lines = {
+    lavender: 'border-pastel-lavender',
+    lilac: 'border-pastel-lilac',
+    mint: 'border-pastel-mint',
+    yellow: 'border-pastel-yellow',
+    pink: 'border-pastel-pink',
+    blue: 'border-pastel-blue',
+    peach: 'border-pastel-peach',
+} satisfies Record<PastelTone, string>;
+
 export default function CommentItem({
     comment,
+    branch = null,
     articleId,
     maxLength,
     replying,
@@ -39,6 +57,8 @@ export default function CommentItem({
     onReport,
 }: {
     comment: CommentNode;
+    /** Cor de quem abriu o ramo; sem ela, o comentário é de primeiro nível. */
+    branch?: PastelTone | null;
     articleId: number;
     maxLength: number;
     replying: boolean;
@@ -65,9 +85,14 @@ export default function CommentItem({
         <>
             <li
                 id={`comentario-${comment.id}`}
+                data-branch={nested ? (branch ?? undefined) : undefined}
                 className={cn(
                     'flex gap-3.5 rounded-xl py-3.5',
-                    nested && 'rounded-l-none border-l-2 border-border pl-4.5',
+                    nested &&
+                        cn(
+                            'rounded-l-none border-l-[3px] pl-4.5',
+                            branch ? lines[branch] : 'border-border',
+                        ),
                     fresh && 'comment-new',
                 )}
                 style={
@@ -222,7 +247,11 @@ export default function CommentItem({
             </li>
             {replying && (
                 <li
-                    className="border-l-2 border-border py-2 pl-4.5"
+                    data-branch={toneOf(comment.author)}
+                    className={cn(
+                        'border-l-[3px] py-2 pl-4.5',
+                        lines[toneOf(comment.author)],
+                    )}
                     style={{ marginLeft: `${comment.depth * 2.75}rem` }}
                 >
                     <CommentForm
