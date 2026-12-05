@@ -62,6 +62,7 @@ A conta (D72). Além das colunas do Laravel e do Fortify (`name`, `email`, `emai
 | `avatar_path`                 | string, nulo       | Caminho da foto no disco de mídia (`avatars/<uuid>.webp`, D77)                        |
 | `avatar_color`                | string(16), nulo   | Cor do perfil, um pastel de `PastelColor`; nulo usa a derivada do nome (RF-390, D118) |
 | `cover_path`                  | string, nulo       | Caminho da capa no disco de mídia (`covers/<uuid>.webp`, 1500 × 500, RF-391, D118)    |
+| `profile_onboarded_at`        | timestamp, nulo    | Passou pela etapa do primeiro acesso, salvando ou pulando (RF-392, D118)              |
 | `pending_email`               | string, nulo       | E-mail novo esperando a confirmação (RF-030)                                          |
 | `pending_email_expires_at`    | timestamp, nulo    | Fim do prazo de 24 h da troca                                                         |
 | `email_suppressed_at`         | timestamp, nulo    | O endereço voltou ou reclamou: não recebe mais e-mails até trocar (p6-17, D71)        |

@@ -42,7 +42,8 @@ test('verifica o e-mail', function () {
     Event::assertDispatched(Verified::class);
 
     expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
-    $response->assertRedirect(route('verification.confirmed'));
+    // Conta nova segue para "Deixe o perfil com a sua cara" (RF-392)
+    $response->assertRedirect(route('onboarding.profile'));
 });
 
 test('não verifica o e-mail com hash inválido', function () {
@@ -106,4 +107,17 @@ test('usuário já verificado que abre o link de verificação é redirecionado 
 
     Event::assertNotDispatched(Verified::class);
     expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
+});
+
+test('quem já passou pela etapa do primeiro acesso vê a confirmação', function () {
+    $user = User::factory()->unverified()->create(['profile_onboarded_at' => now()]);
+
+    $verificationUrl = URL::temporarySignedRoute(
+        'verification.verify',
+        now()->addMinutes(60),
+        ['id' => $user->id, 'hash' => sha1($user->email)],
+    );
+
+    $this->actingAs($user)->get($verificationUrl)
+        ->assertRedirect(route('verification.confirmed'));
 });

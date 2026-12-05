@@ -42,7 +42,7 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
     const verified = Boolean(auth.user?.email_verified_at);
 
     return (
-        <div className="mx-auto flex w-full max-w-275 flex-col gap-7 px-4 pt-8 pb-24 sm:px-8 sm:pt-10">
+        <div className="mx-auto flex w-full max-w-300 flex-col gap-7 px-4 pt-8 pb-24 sm:px-8 sm:pt-10">
             <h1 className="font-display text-[2.25rem]/11 font-extrabold tracking-[-0.02em]">
                 {t('settings.title')}
             </h1>

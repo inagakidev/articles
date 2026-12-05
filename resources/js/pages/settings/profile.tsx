@@ -4,6 +4,7 @@ import { useState } from 'react';
 import AvatarField from '@/components/account/avatar-field';
 import ColorField from '@/components/account/color-field';
 import CoverField from '@/components/account/cover-field';
+import ProfilePreview from '@/components/account/profile-preview';
 import SettingsSection from '@/components/account/settings-section';
 import UsernameHint from '@/components/account/username-hint';
 import { Button } from '@/components/ui/button';
@@ -30,107 +31,161 @@ type Props = {
     bioMax: number;
 };
 
-/** "Conta e perfil": o perfil público (RF-025, RF-026, RF-390, RF-391). */
+/**
+ * "Seu perfil" (RF-026, RF-390, RF-391, D118): tudo o que outras pessoas veem,
+ * com a prévia ao lado (embaixo, no celular). Capa e foto são enviadas na
+ * hora; cor, nome, username e bio só valem ao salvar, e a prévia acompanha
+ * enquanto a pessoa edita.
+ */
 export default function Profile({ profile, colors, bioMax }: Props) {
     const { t } = useTranslation();
+    const [name, setName] = useState(profile.name);
+    const [username, setUsername] = useState(profile.username);
     const [bio, setBio] = useState(profile.bio ?? '');
+    const [color, setColor] = useState<PastelTone | null>(
+        profile.color ?? null,
+    );
 
     return (
         <>
             <Head title={t('settings.nav.profile')} />
 
-            <SettingsSection
-                id="profile"
-                title={t('settings.profile.title')}
-                description={t('settings.profile.description')}
-            >
-                <CoverField
-                    name={profile.name}
-                    cover={profile.cover ?? null}
-                    color={profile.color}
-                />
-                <AvatarField name={profile.name} avatar={profile.avatar} />
+            <p className="-mt-3 max-w-160 text-body text-text-secondary">
+                {t('settings.profile.description')}
+            </p>
 
-                <Form
-                    {...update.form()}
-                    options={{ preserveScroll: true }}
-                    className="flex flex-col gap-4"
-                >
-                    {({ processing, errors }) => (
-                        <>
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <FormField
-                                    id="name"
-                                    label={t('settings.profile.name')}
-                                    error={errors.name}
+            <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+                <div className="flex min-w-0 flex-col gap-6">
+                    <SettingsSection
+                        id="cover"
+                        title={t('settings.cover.label')}
+                    >
+                        <CoverField
+                            name={name}
+                            cover={profile.cover ?? null}
+                            color={color}
+                        />
+                    </SettingsSection>
+
+                    <SettingsSection
+                        id="photo"
+                        title={t('settings.profile.photo')}
+                    >
+                        <AvatarField name={name} avatar={profile.avatar} />
+                    </SettingsSection>
+
+                    <Form
+                        {...update.form()}
+                        options={{ preserveScroll: true }}
+                        className="flex flex-col gap-6"
+                    >
+                        {({ processing, errors }) => (
+                            <>
+                                <SettingsSection
+                                    id="color"
+                                    title={t('settings.profile.color')}
                                 >
-                                    {(field) => (
-                                        <Input
-                                            {...field}
-                                            name="name"
-                                            defaultValue={profile.name}
-                                            required
-                                            autoComplete="name"
-                                        />
-                                    )}
-                                </FormField>
-                                <UsernameField
-                                    current={profile.username}
-                                    error={errors.username}
-                                />
-                            </div>
-                            <FormField
-                                id="bio"
-                                label={t('settings.profile.bio')}
-                                error={errors.bio}
-                                hint={t('settings.profile.bio_hint', {
-                                    count: bio.length,
-                                    max: bioMax,
-                                })}
-                            >
-                                {(field) => (
-                                    <Textarea
-                                        {...field}
-                                        name="bio"
-                                        rows={3}
-                                        maxLength={bioMax}
-                                        value={bio}
-                                        onChange={(event) =>
-                                            setBio(event.target.value)
-                                        }
+                                    <ColorField
+                                        name={name}
+                                        value={color}
+                                        onChange={setColor}
+                                        colors={colors}
+                                        error={errors.avatar_color}
                                     />
-                                )}
-                            </FormField>
-                            <ColorField
-                                name={profile.name}
-                                current={profile.color ?? null}
-                                colors={colors}
-                                error={errors.avatar_color}
-                            />
-                            <div className="flex flex-wrap items-center gap-3">
-                                <Button
-                                    type="submit"
-                                    size="md"
-                                    disabled={processing}
+                                </SettingsSection>
+
+                                <SettingsSection
+                                    id="about"
+                                    title={t('settings.profile.about')}
                                 >
-                                    {processing && <Spinner />}
-                                    {t('settings.profile.submit')}
-                                </Button>
-                                <Button asChild variant="subtle" size="md">
-                                    <Link
-                                        href={show({
-                                            username: profile.username,
+                                    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
+                                        <FormField
+                                            id="name"
+                                            label={t('settings.profile.name')}
+                                            error={errors.name}
+                                        >
+                                            {(field) => (
+                                                <Input
+                                                    {...field}
+                                                    name="name"
+                                                    value={name}
+                                                    onChange={(event) =>
+                                                        setName(
+                                                            event.target.value,
+                                                        )
+                                                    }
+                                                    required
+                                                    autoComplete="name"
+                                                />
+                                            )}
+                                        </FormField>
+                                        <UsernameField
+                                            current={profile.username}
+                                            value={username}
+                                            onChange={setUsername}
+                                            error={errors.username}
+                                        />
+                                    </div>
+                                    <FormField
+                                        id="bio"
+                                        label={t('settings.profile.bio')}
+                                        error={errors.bio}
+                                        hint={t('settings.profile.bio_hint', {
+                                            count: bio.length,
+                                            max: bioMax,
                                         })}
                                     >
-                                        <ExternalLink aria-hidden="true" />
-                                        {t('settings.profile.view')}
-                                    </Link>
-                                </Button>
-                            </div>
-                        </>
-                    )}
-                </Form>
-            </SettingsSection>
+                                        {(field) => (
+                                            <Textarea
+                                                {...field}
+                                                name="bio"
+                                                rows={3}
+                                                maxLength={bioMax}
+                                                value={bio}
+                                                onChange={(event) =>
+                                                    setBio(event.target.value)
+                                                }
+                                            />
+                                        )}
+                                    </FormField>
+                                </SettingsSection>
+
+                                <div className="flex flex-wrap items-center gap-3">
+                                    <Button
+                                        type="submit"
+                                        size="md"
+                                        disabled={processing}
+                                    >
+                                        {processing && <Spinner />}
+                                        {t('settings.profile.submit')}
+                                    </Button>
+                                    <Button asChild variant="subtle" size="md">
+                                        <Link
+                                            href={show({
+                                                username: profile.username,
+                                            })}
+                                        >
+                                            <ExternalLink aria-hidden="true" />
+                                            {t('settings.profile.view')}
+                                        </Link>
+                                    </Button>
+                                </div>
+                            </>
+                        )}
+                    </Form>
+                </div>
+
+                <ProfilePreview
+                    profile={{
+                        name,
+                        username,
+                        bio,
+                        avatar: profile.avatar,
+                        cover: profile.cover ?? null,
+                        color,
+                    }}
+                />
+            </div>
         </>
     );
 }
@@ -138,13 +193,16 @@ export default function Profile({ profile, colors, bioMax }: Props) {
 /** Username com a checagem de disponibilidade enquanto digita (RF-029). */
 function UsernameField({
     current,
+    value,
+    onChange,
     error,
 }: {
     current: string;
+    value: string;
+    onChange: (value: string) => void;
     error?: string;
 }) {
     const { t } = useTranslation();
-    const [value, setValue] = useState(current);
     const availability = useUsernameAvailability(
         value === current ? '' : value,
     );
@@ -168,7 +226,7 @@ function UsernameField({
                     name="username"
                     value={value}
                     onChange={(event) =>
-                        setValue(event.target.value.toLowerCase())
+                        onChange(event.target.value.toLowerCase())
                     }
                     required
                     autoComplete="username"

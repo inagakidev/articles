@@ -1,5 +1,4 @@
 import { Check, Sparkles } from 'lucide-react';
-import { useState } from 'react';
 import InputError from '@/components/ui/input-error';
 import { pastelTones } from '@/components/ui/pill';
 import { toneFor } from '@/components/ui/user-avatar';
@@ -13,22 +12,24 @@ const SWATCH =
 
 /**
  * A cor do perfil (RF-390): um dos pastéis ou "automática", a derivada do
- * nome. Vai no formulário do perfil como `avatar_color`; a automática envia
- * vazio, que o servidor guarda como sem escolha.
+ * nome. Vai no formulário como `avatar_color`; a automática envia vazio, que
+ * o servidor guarda como sem escolha. A página guarda a escolha, para a
+ * prévia acompanhar. O título visível fica com a seção em volta.
  */
 export default function ColorField({
     name,
-    current,
+    value: color,
+    onChange: setColor,
     colors,
     error,
 }: {
     name: string;
-    current: PastelTone | null;
+    value: PastelTone | null;
+    onChange: (color: PastelTone | null) => void;
     colors: PastelTone[];
     error?: string;
 }) {
     const { t } = useTranslation();
-    const [color, setColor] = useState<PastelTone | null>(current);
     const label = (tone: PastelTone) => t(`color.${tone}` as TranslationKey);
 
     return (
@@ -39,9 +40,7 @@ export default function ColorField({
                 error && 'avatar_color-error',
             )}
         >
-            <legend className="mb-2 text-meta font-bold">
-                {t('settings.profile.color')}
-            </legend>
+            <legend className="sr-only">{t('settings.profile.color')}</legend>
             <div className="flex flex-wrap gap-2.5">
                 <label
                     title={t('settings.profile.color_auto')}

@@ -75,9 +75,6 @@ export default function CoverField({
 
     return (
         <div className="flex flex-col gap-3">
-            <span className="text-meta font-bold">
-                {t('settings.cover.label')}
-            </span>
             <div className="relative">
                 <ProfileCover
                     name={name}
