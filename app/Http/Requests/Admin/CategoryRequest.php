@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Domain\Taxonomy\Enums\CategoryColor;
+use App\Domain\Shared\Enums\PastelColor;
 use App\Models\Category;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -28,7 +28,7 @@ class CategoryRequest extends FormRequest
         return [
             'name_pt_br' => ['required', 'string', 'max:40', Rule::unique('categories')->ignore($ignore)],
             'name_en' => ['required', 'string', 'max:40', Rule::unique('categories')->ignore($ignore)],
-            'color' => ['required', Rule::enum(CategoryColor::class)],
+            'color' => ['required', Rule::enum(PastelColor::class)],
         ];
     }
 

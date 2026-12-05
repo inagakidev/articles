@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Audit\Enums\AuditAction;
+use App\Domain\Shared\Enums\PastelColor;
 use App\Models\Article;
 use App\Models\AuditLog;
 use App\Models\Comment;
@@ -26,6 +27,17 @@ test('visitante lê os comentários, sem formulário (RF-140, RF-141)', function
             ->where('comments.items.0.author.username', $comment->author->username)
             ->where('comments.items.0.can.reply', false)
             ->missing('comments.items.0.author.email'));
+});
+
+test('o autor do comentário vem com a cor do perfil, ou nula (RF-390)', function () {
+    $colored = User::factory()->create(['avatar_color' => PastelColor::Pink]);
+    Comment::factory()->for($this->article)->for($colored, 'author')->create(['created_at' => now()->subMinute()]);
+    Comment::factory()->for($this->article)->create();
+
+    $this->get(route('articles.show', $this->article->slug))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('comments.items.0.author.color', 'pink')
+            ->where('comments.items.1.author.color', null));
 });
 
 test('conta confirmada comenta e responde; a árvore volta montada', function () {

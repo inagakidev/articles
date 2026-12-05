@@ -28,6 +28,7 @@ class ApprovalQueueController extends Controller
                         'name' => $version->article->author->name ?? __('article.removed_author'),
                         'username' => $version->article->author?->username,
                         'avatar' => $version->article->author?->avatar,
+                        'color' => $version->article->author?->avatar_color?->value,
                     ],
                     'type' => $version->article->current_version_id === null ? 'new' : 'edit',
                     'category' => $version->category?->name(),

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Domain\Taxonomy\Enums\CategoryColor;
+use App\Domain\Shared\Enums\PastelColor;
 use App\Domain\Taxonomy\Queries\CategoryUsage;
 use App\Domain\Taxonomy\Queries\TagIndex;
 use App\Http\Controllers\Controller;
@@ -33,7 +33,7 @@ class TaxonomyController extends Controller
                     'color' => $category->color->value,
                     'articles' => $counts->get($category->id, 0),
                 ]),
-            'colors' => array_column(CategoryColor::cases(), 'value'),
+            'colors' => array_column(PastelColor::cases(), 'value'),
             'tags' => $tags->page($search, $request->integer('page', 1)),
             'search' => $search,
         ]);

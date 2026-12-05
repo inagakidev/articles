@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Domain\Shared\Enums\PastelColor;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +23,9 @@ class ProfileController extends Controller
                 'username' => $user->username,
                 'bio' => $user->bio,
                 'avatar' => $user->avatar,
+                'color' => $user->avatar_color?->value,
             ],
+            'colors' => array_column(PastelColor::cases(), 'value'),
             'bioMax' => ProfileUpdateRequest::BIO_MAX,
         ]);
     }

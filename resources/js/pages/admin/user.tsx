@@ -20,6 +20,7 @@ import { reopen } from '@/routes/admin/penalties';
 import { ban, reactivate, suspend } from '@/routes/admin/users';
 import { show as profile } from '@/routes/profiles';
 import NativeSelect from '@/components/ui/native-select';
+import type { PastelTone } from '@/types';
 
 type PenaltyRow = {
     id: number;
@@ -39,6 +40,7 @@ type Props = {
         username: string;
         email: string;
         avatar: string | null;
+        color?: PastelTone | null;
         since: string | null;
         verified: boolean;
         admin: boolean;
@@ -91,6 +93,7 @@ export default function AdminUser({
                     <UserAvatar
                         name={user.name}
                         avatar={user.avatar}
+                        color={user.color}
                         className="size-16 text-h3"
                     />
                     <div className="flex flex-col gap-1">

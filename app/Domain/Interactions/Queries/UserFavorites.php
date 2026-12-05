@@ -31,7 +31,7 @@ class UserFavorites
             ->join('articles', 'articles.id', '=', 'favorites.article_id')
             ->select('favorites.*')
             ->with(['article' => fn ($query) => $query->with([
-                'author:id,name,username,avatar_path',
+                'author:id,name,username,avatar_path,avatar_color',
                 'currentVersion' => fn ($version) => $version->with(['category', 'coverImage']),
             ])])
             // Visível agora pela regra única (D83); o resto aparece indisponível

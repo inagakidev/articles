@@ -56,6 +56,7 @@ class UserPenaltyController extends Controller
                     'name' => $user->name,
                     'username' => $user->username,
                     'avatar' => $user->avatar,
+                    'color' => $user->avatar_color?->value,
                     'since' => $user->created_at?->toDateString(),
                     'status' => match (true) {
                         $user->is_admin => 'admin',
@@ -81,6 +82,7 @@ class UserPenaltyController extends Controller
                 'username' => $user->username,
                 'email' => $user->email,
                 'avatar' => $user->avatar,
+                'color' => $user->avatar_color?->value,
                 'since' => $user->created_at?->toDateString(),
                 'verified' => $user->hasVerifiedEmail(),
                 'admin' => $user->is_admin,

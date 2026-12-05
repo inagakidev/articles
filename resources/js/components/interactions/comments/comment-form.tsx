@@ -105,6 +105,7 @@ export default function CommentForm({
                 <UserAvatar
                     name={auth.user.name}
                     avatar={auth.user.avatar ?? null}
+                    color={auth.user.avatar_color}
                     className="size-10 text-caption"
                 />
             )}

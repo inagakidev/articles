@@ -35,7 +35,7 @@ class ReportedItem
      * O resumo da lista: só o que a linha mostra (título e autoria). O link
      * e as respostas ficam para a análise, que abre um item por vez.
      *
-     * @return array{title: string|null, author: array{name: string, username: string, avatar: string|null}|null}|null
+     * @return array{title: string|null, author: array{name: string, username: string, avatar: string|null, color: string|null}|null}|null
      */
     public function summary(Article|Comment|User|null $item): ?array
     {
@@ -95,13 +95,14 @@ class ReportedItem
         ];
     }
 
-    /** @return array{name: string, username: string, avatar: string|null}|null */
+    /** @return array{name: string, username: string, avatar: string|null, color: string|null}|null */
     private function person(?User $user): ?array
     {
         return $user === null ? null : [
             'name' => $user->name,
             'username' => $user->username,
             'avatar' => $user->avatar,
+            'color' => $user->avatar_color?->value,
         ];
     }
 }

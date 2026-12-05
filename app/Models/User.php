@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Shared\Enums\PastelColor;
 use App\Notifications\ResetPassword;
 use App\Notifications\VerifyEmail;
 use Carbon\CarbonInterface;
@@ -33,6 +34,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $bio
  * @property string|null $avatar_path
  * @property-read string|null $avatar
+ * @property PastelColor|null $avatar_color
  * @property string|null $pending_email
  * @property Carbon|null $email_suppressed_at
  * @property Carbon|null $username_change_required_at
@@ -50,7 +52,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'username', 'bio', 'email', 'password', 'locale'])]
+#[Fillable(['name', 'username', 'bio', 'avatar_color', 'email', 'password', 'locale'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'avatar_path', 'pending_email', 'pending_email_expires_at'])]
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
@@ -319,6 +321,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'banned_at' => 'datetime',
             'suspended_until' => 'datetime',
             'deletion_requested_at' => 'datetime',
+            'avatar_color' => PastelColor::class,
         ];
     }
 }

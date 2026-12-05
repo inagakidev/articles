@@ -10,7 +10,7 @@ import UserAvatar from '@/components/ui/user-avatar';
 import { useTranslation } from '@/lib/i18n';
 import { edit } from '@/routes/profile';
 import { show } from '@/routes/profiles';
-import type { ArticleSummary } from '@/types';
+import type { ArticleSummary, PastelTone } from '@/types';
 import NativeSelect from '@/components/ui/native-select';
 
 type Props = {
@@ -19,6 +19,7 @@ type Props = {
         username: string;
         bio: string | null;
         avatar: string | null;
+        color?: PastelTone | null;
         /** AAAA-MM-DD */
         memberSince: string;
     };
@@ -80,7 +81,9 @@ export default function ProfileShow({
                         <UserAvatar
                             name={profile.name}
                             avatar={profile.avatar}
-                            className="size-32 text-[2.625rem] ring-4 ring-surface"
+                            color={profile.color}
+                            ring
+                            className="size-32 text-[2.625rem] ring-[5px] ring-offset-[6px] ring-offset-surface"
                         />
                         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2">
                             <h1 className="font-display text-[2.25rem]/11 font-extrabold tracking-[-0.02em] break-words">

@@ -65,6 +65,7 @@ export default function ArticleCard({
                     <UserAvatar
                         name={author.name}
                         avatar={author.avatar}
+                        color={author.color}
                         className="size-8 text-badge"
                     />
                     <div className="flex min-w-0 flex-col">

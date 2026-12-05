@@ -159,6 +159,7 @@ export default function Review({
                             <UserAvatar
                                 name={author.name}
                                 avatar={author.avatar}
+                                color={author.color}
                                 className="size-9 text-caption"
                             />
                             <span className="flex flex-col text-meta">

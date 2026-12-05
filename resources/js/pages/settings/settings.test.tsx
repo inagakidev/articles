@@ -11,10 +11,21 @@ import { testForm, testPage } from '@/test/inertia';
 import Appearance from '@/pages/settings/appearance';
 import Profile from '@/pages/settings/profile';
 import Security from '@/pages/settings/security';
+import type { PastelTone } from '@/types';
 
 vi.mock('@/hooks/use-appearance', () => ({
     useAppearance: () => ({ appearance: 'dark', updateAppearance: vi.fn() }),
 }));
+
+const COLORS = [
+    'lavender',
+    'lilac',
+    'mint',
+    'yellow',
+    'pink',
+    'blue',
+    'peach',
+] as const satisfies PastelTone[];
 
 describe('configurações', () => {
     beforeEach(() => {
@@ -35,6 +46,7 @@ describe('configurações', () => {
                     bio: 'Front-end.',
                     avatar: null,
                 }}
+                colors={[...COLORS]}
                 bioMax={300}
             />,
         );
@@ -59,6 +71,65 @@ describe('configurações', () => {
         ).toHaveAttribute('href', '/@lia-martins');
     });
 
+    it('cor do perfil: automática por padrão, e os sete pastéis pelo nome', () => {
+        render(
+            <Profile
+                profile={{
+                    name: 'Lia',
+                    username: 'lia',
+                    bio: null,
+                    avatar: null,
+                    color: null,
+                }}
+                colors={[...COLORS]}
+                bioMax={300}
+            />,
+        );
+        const group = screen.getByRole('group', { name: 'Sua cor' });
+
+        expect(group).toHaveAccessibleDescription(/Seu nome continua sempre/);
+        expect(within(group).getAllByRole('radio')).toHaveLength(8);
+        expect(
+            within(group).getByRole('radio', {
+                name: 'Automática, a partir do seu nome',
+            }),
+        ).toBeChecked();
+
+        fireEvent.click(within(group).getByRole('radio', { name: 'Menta' }));
+
+        expect(
+            within(group).getByRole('radio', { name: 'Menta' }),
+        ).toBeChecked();
+        expect(
+            within(group).getByRole('radio', { name: 'Menta' }),
+        ).toHaveAttribute('name', 'avatar_color');
+    });
+
+    it('cor do perfil: marca a cor já escolhida e mostra o erro do servidor', () => {
+        testForm.errors = { avatar_color: 'Escolha uma das cores da lista.' };
+        render(
+            <Profile
+                profile={{
+                    name: 'Lia',
+                    username: 'lia',
+                    bio: null,
+                    avatar: null,
+                    color: 'peach',
+                }}
+                colors={[...COLORS]}
+                bioMax={300}
+            />,
+        );
+        const group = screen.getByRole('group', { name: 'Sua cor' });
+
+        expect(
+            within(group).getByRole('radio', { name: 'Pêssego' }),
+        ).toBeChecked();
+        expect(group).toHaveAccessibleDescription(
+            /Escolha uma das cores da lista/,
+        );
+    });
+
     it('com foto, oferece trocar e remover', () => {
         render(
             <Profile
@@ -68,6 +139,7 @@ describe('configurações', () => {
                     bio: null,
                     avatar: '/media/avatars/x.webp',
                 }}
+                colors={[...COLORS]}
                 bioMax={300}
             />,
         );

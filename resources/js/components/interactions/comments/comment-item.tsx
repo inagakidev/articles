@@ -79,6 +79,8 @@ export default function CommentItem({
                 <UserAvatar
                     name={comment.author.name}
                     avatar={comment.author.avatar}
+                    color={comment.author.color}
+                    ring
                     className="size-10 shrink-0 text-caption"
                 />
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5">

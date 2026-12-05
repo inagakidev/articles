@@ -53,22 +53,23 @@ erDiagram
 
 A conta (D72). Além das colunas do Laravel e do Fortify (`name`, `email`, `email_verified_at`, `password`, `remember_token` e as de 2FA):
 
-| Coluna                        | Tipo               | Observação                                                                         |
-| ----------------------------- | ------------------ | ---------------------------------------------------------------------------------- |
-| `username`                    | string(30), único  | Minúsculas sem acento, números, `-` e `_`, começando por letra (RF-027 a RF-029)   |
-| `locale`                      | string(5), `pt_BR` | Idioma da conta, usado nos e-mails enviados sem requisição (D62)                   |
-| `is_admin`                    | boolean, `false`   | A administradora da instalação (D56, D75); fora do preenchimento em massa          |
-| `bio`                         | string(300), nulo  | Bio do perfil público (RF-025)                                                     |
-| `avatar_path`                 | string, nulo       | Caminho da foto no disco de mídia (`avatars/<uuid>.webp`, D77)                     |
-| `pending_email`               | string, nulo       | E-mail novo esperando a confirmação (RF-030)                                       |
-| `pending_email_expires_at`    | timestamp, nulo    | Fim do prazo de 24 h da troca                                                      |
-| `email_suppressed_at`         | timestamp, nulo    | O endereço voltou ou reclamou: não recebe mais e-mails até trocar (p6-17, D71)     |
-| `email_suppressed_reason`     | string(20), nulo   | `bounce` ou `complaint`                                                            |
-| `username_change_required_at` | timestamp, nulo    | Username considerado inadequado: troca obrigatória no próximo acesso (RF-178, D91) |
-| `username_change_policy_item` | string(10), nulo   | Item da Política citado na tela da troca                                           |
-| `suspended_until`             | timestamp, nulo    | Suspensa até; oculta enquanto estiver no futuro (D92)                              |
-| `banned_at`                   | timestamp, nulo    | Banida; conta retida e oculta até acabar a chance de contestar (D92)               |
-| `deletion_requested_at`       | timestamp, nulo    | Pediu a exclusão; carência de 20 dias, depois a conta sai (D100)                   |
+| Coluna                        | Tipo               | Observação                                                                            |
+| ----------------------------- | ------------------ | ------------------------------------------------------------------------------------- |
+| `username`                    | string(30), único  | Minúsculas sem acento, números, `-` e `_`, começando por letra (RF-027 a RF-029)      |
+| `locale`                      | string(5), `pt_BR` | Idioma da conta, usado nos e-mails enviados sem requisição (D62)                      |
+| `is_admin`                    | boolean, `false`   | A administradora da instalação (D56, D75); fora do preenchimento em massa             |
+| `bio`                         | string(300), nulo  | Bio do perfil público (RF-025)                                                        |
+| `avatar_path`                 | string, nulo       | Caminho da foto no disco de mídia (`avatars/<uuid>.webp`, D77)                        |
+| `avatar_color`                | string(16), nulo   | Cor do perfil, um pastel de `PastelColor`; nulo usa a derivada do nome (RF-390, D118) |
+| `pending_email`               | string, nulo       | E-mail novo esperando a confirmação (RF-030)                                          |
+| `pending_email_expires_at`    | timestamp, nulo    | Fim do prazo de 24 h da troca                                                         |
+| `email_suppressed_at`         | timestamp, nulo    | O endereço voltou ou reclamou: não recebe mais e-mails até trocar (p6-17, D71)        |
+| `email_suppressed_reason`     | string(20), nulo   | `bounce` ou `complaint`                                                               |
+| `username_change_required_at` | timestamp, nulo    | Username considerado inadequado: troca obrigatória no próximo acesso (RF-178, D91)    |
+| `username_change_policy_item` | string(10), nulo   | Item da Política citado na tela da troca                                              |
+| `suspended_until`             | timestamp, nulo    | Suspensa até; oculta enquanto estiver no futuro (D92)                                 |
+| `banned_at`                   | timestamp, nulo    | Banida; conta retida e oculta até acabar a chance de contestar (D92)                  |
+| `deletion_requested_at`       | timestamp, nulo    | Pediu a exclusão; carência de 20 dias, depois a conta sai (D100)                      |
 
 **Retenção:** conta que não confirma o e-mail em 7 dias é apagada no 8º dia (`User::prunable()`, RF-023), e username e e-mail ficam livres na hora. Nenhuma data de nascimento é guardada (RF-012).
 
@@ -121,12 +122,12 @@ Eventos de segurança da conta (RF-022, RF-024, D68, D69).
 
 Categorias fixas, administradas pela administradora (RF-124, D79). As dez iniciais são criadas pela migration.
 
-| Coluna       | Tipo              | Observação                                                        |
-| ------------ | ----------------- | ----------------------------------------------------------------- |
-| `slug`       | string(60), único | Não muda ao renomear, para os links de filtro seguirem válidos    |
-| `name_pt_br` | string(40), único | Nome em português                                                 |
-| `name_en`    | string(40), único | Nome em inglês                                                    |
-| `color`      | string(20)        | Pastel do DESIGN §2.7 → `App\Domain\Taxonomy\Enums\CategoryColor` |
+| Coluna       | Tipo              | Observação                                                     |
+| ------------ | ----------------- | -------------------------------------------------------------- |
+| `slug`       | string(60), único | Não muda ao renomear, para os links de filtro seguirem válidos |
+| `name_pt_br` | string(40), único | Nome em português                                              |
+| `name_en`    | string(40), único | Nome em inglês                                                 |
+| `color`      | string(20)        | Pastel do DESIGN §2.7 → `App\Domain\Shared\Enums\PastelColor`  |
 
 ### `tags`
 

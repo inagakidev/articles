@@ -41,6 +41,7 @@ class ArticleSummaryResource extends JsonResource
             'author' => [
                 'name' => $this->author->name ?? __('article.removed_author'),
                 'avatar' => $this->author?->avatar,
+                'color' => $this->author?->avatar_color?->value,
             ],
             'publishedAt' => $this->first_published_at?->toDateString(),
             'readingMinutes' => ArticleRenderer::readingMinutes(ArticleRenderer::countWords($text)),
