@@ -10,6 +10,7 @@ Todas as decisões e implementações deste projeto seguem estas diretrizes. O o
 - Stack e decisões técnicas: [docs/DECISIONS.md](docs/DECISIONS.md), seção 3.1 e decisões D51 a D56 (editor, imagens, armazenamento, busca, backup e administrador).
 - Organização e convenções do código: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - Mensagens de commit: [CONTRIBUTING.md](CONTRIBUTING.md).
+- Fluxo de trabalho (módulos, branches, PRs, issues e etiquetas): [docs/guidelines](docs/guidelines/README.md).
 
 Mudanças de stack ou de decisão passam primeiro pelo `DECISIONS.md`.
 
@@ -113,6 +114,7 @@ Ao finalizar:
 - Explicar as decisões arquiteturais.
 - Identificar eventuais débitos técnicos.
 - Sugerir uma mensagem de commit seguindo o [CONTRIBUTING.md](CONTRIBUTING.md).
+- Escrever a descrição do PR no modelo de [docs/guidelines/pull-requests.md](docs/guidelines/pull-requests.md), sem atribuição de ferramenta ou agente.
 
 ## 8. Postura técnica
 
