@@ -1,5 +1,4 @@
 /** Tipos e regras comuns aos comentários da leitura (D88). */
-import { toneOf } from '@/components/ui/user-avatar';
 import type { Dates } from '@/lib/dates';
 import type { Locale } from '@/lib/i18n';
 import type { PastelTone } from '@/types';
@@ -50,19 +49,25 @@ export function flatten(nodes: CommentNode[]): CommentNode[] {
     return nodes.flatMap((node) => [node, ...flatten(node.replies)]);
 }
 
+/** Quantas respostas estão abaixo do comentário, em todos os níveis. */
+export function countReplies(node: CommentNode): number {
+    return flatten(node.replies).length;
+}
+
 /**
- * A árvore em ordem de leitura, cada resposta com a cor de quem abriu o ramo
- * dela: a linha que liga a resposta ao comentário de cima sai nessa cor
- * (RF-390, D118). Os de primeiro nível não têm linha.
+ * Quem respondeu abaixo do comentário, sem repetir, até três: os avatares
+ * de "Mostrar respostas" quando o ramo está recolhido.
  */
-export function threadLines(
-    nodes: CommentNode[],
-    branch: PastelTone | null = null,
-): { comment: CommentNode; branch: PastelTone | null }[] {
-    return nodes.flatMap((node) => [
-        { comment: node, branch },
-        ...threadLines(node.replies, toneOf(node.author)),
-    ]);
+export function replyAuthors(node: CommentNode): CommentNode['author'][] {
+    const seen = new Map<string, CommentNode['author']>();
+
+    for (const reply of flatten(node.replies)) {
+        if (!seen.has(reply.author.username)) {
+            seen.set(reply.author.username, reply.author);
+        }
+    }
+
+    return [...seen.values()].slice(0, 3);
 }
 
 /** A partir de quanto do limite o contador aparece. */

@@ -28,6 +28,75 @@
             background: var(--color-surface-selected);
         }
     }
+    /*
+     * Trilha colorida interligada (D118, prancha "Comentários · 4"): o tronco
+     * desce do avatar de quem tem respostas, na cor da pessoa; cada resposta
+     * se liga a ele por uma curva na cor de quem foi respondido. Entre os
+     * comentários de primeiro nível, a espinha leva até o próximo. A
+     * máscara corta o tronco depois da última resposta. Tudo é decorativo:
+     * o recuo e o nome em texto dizem quem responde a quem.
+     */
+    .thread-item {
+        position: relative;
+        display: flex;
+        gap: 0.875rem;
+    }
+    .thread-trunk,
+    .thread-spine {
+        position: absolute;
+        left: 19.5px;
+        top: 50px;
+        bottom: 0;
+        width: 5px;
+        border-radius: 5px;
+        background: var(--c);
+        opacity: 0.85;
+    }
+    .thread-spine {
+        bottom: -2.375rem;
+    }
+    .thread-elbow {
+        position: absolute;
+        left: -38.5px;
+        top: -6px;
+        width: 32px;
+        height: 30px;
+        border-left: 5px solid var(--p);
+        border-bottom: 5px solid var(--p);
+        border-bottom-left-radius: 20px;
+        opacity: 0.85;
+    }
+    .thread-mask {
+        position: absolute;
+        left: -44px;
+        top: 30px;
+        bottom: 0;
+        width: 18px;
+        background: var(--color-bg);
+    }
+    .thread-node {
+        position: absolute;
+        left: 7px;
+        top: 58px;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 9999px;
+        /* No claro, o tom escuro da cor: o botão precisa de contraste (1.4.11) */
+        border: 2px solid var(--cf);
+        background: var(--color-bg);
+        color: var(--cf);
+    }
+    .dark .thread-node {
+        border-color: var(--c);
+        color: var(--c);
+    }
+    .thread-node:hover {
+        background: var(--c);
+        color: var(--color-brand-ink);
+    }
     /* Curtir: o coração pula e solta uma rajada de corações que sobem */
     .like-hearts {
         position: absolute;
