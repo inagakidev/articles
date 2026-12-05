@@ -816,7 +816,8 @@ compete com o texto, nunca carrega informação sozinho.
 | Contexto                                                                         | Usa o mascote?                | Ilustração                               |
 | -------------------------------------------------------------------------------- | ----------------------------- | ---------------------------------------- |
 | Logo, favicon e ícones do site                                                   | **Não** (logo própria, §5.4)  | ---                                      |
-| Página inicial, login e cadastro                                                 | Sim                           | `apresentando`                           |
+| Login e cadastro                                                                 | Sim                           | `apresentando`                           |
+| Abertura da página inicial, na colagem com folhas e etiquetas (D117)             | Sim                           | `escrevendo`                             |
 | Abertura da listagem de artigos (`/artigos`), sobre o leque de categorias (D116) | Sim                           | `lendo`                                  |
 | Chamada "publicar aqui" na página inicial                                        | Sim                           | `escrevendo`                             |
 | Três passos da página inicial                                                    | Sim                           | `escrevendo`, `esperando`, `comemorando` |

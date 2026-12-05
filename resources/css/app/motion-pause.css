@@ -6,22 +6,10 @@
     .motion-paused .stack-pop {
         animation: none;
     }
-    .motion-paused .flip-words > span {
-        animation: none;
-    }
-    .motion-paused .flip-words > span:first-child {
-        opacity: 1;
-    }
     .motion-paused .ripple {
         animation: none;
     }
     @media (prefers-reduced-motion: reduce) {
-        .flip-words > span {
-            animation: none;
-        }
-        .flip-words > span:first-child {
-            opacity: 1;
-        }
         .highlight-mark {
             background-size: 100% 88%;
         }
@@ -34,7 +22,8 @@
             width: auto;
             animation: none;
         }
-        .marquee-track > [aria-hidden='true'] {
+        .marquee-copy,
+        .marquee-repeat {
             display: none;
         }
         .reveal,
