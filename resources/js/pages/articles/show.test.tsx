@@ -292,10 +292,22 @@ describe('leitura do artigo', () => {
         ).toBeInTheDocument();
     });
 
-    it('a linha de cada resposta sai na cor de quem abriu o ramo (D118)', () => {
+    it('trilha colorida: o tronco na cor de quem tem respostas, a curva na de quem foi respondido (D118)', () => {
         Object.assign(testPage.props, {
             auth: { user: { name: 'Lia Martins', email: 'lia@exemplo.dev' } },
         });
+        const bia = {
+            name: 'Bia Tanaka',
+            username: 'bia',
+            avatar: null,
+            color: 'mint',
+        };
+        const rafa = {
+            name: 'Rafa Moreira',
+            username: 'rafa',
+            avatar: null,
+            color: 'pink',
+        };
         const { container } = render(
             <Show
                 article={article}
@@ -303,55 +315,69 @@ describe('leitura do artigo', () => {
                 favorites={social.favorites}
                 report={social.report}
                 comments={{
-                    total: 4,
+                    total: 5,
                     canComment: true,
                     maxLength: 2000,
                     page: 1,
                     lastPage: 1,
                     items: [
                         comment(1, {
-                            author: {
-                                name: 'Bia Tanaka',
-                                username: 'bia',
-                                avatar: null,
-                                color: 'mint',
-                            },
+                            author: bia,
                             replies: [
                                 comment(2, {
                                     depth: 2,
-                                    author: {
-                                        name: 'Rafa Moreira',
-                                        username: 'rafa',
-                                        avatar: null,
-                                        color: 'pink',
-                                    },
-                                    replies: [comment(3, { depth: 3 })],
+                                    author: rafa,
+                                    replies: [
+                                        comment(3, { depth: 3, author: bia }),
+                                    ],
                                 }),
-                                comment(4, { depth: 2 }),
+                                comment(4, { depth: 2, author: rafa }),
                             ],
                         }),
+                        comment(5, { author: rafa }),
                     ],
                 }}
             />,
         );
         const item = (id: number) =>
-            container.querySelector(`#comentario-${id}`);
+            container.querySelector(`#comentario-${id}`) as HTMLElement;
 
-        expect(item(1)).not.toHaveAttribute('data-branch');
-        expect(item(2)).toHaveAttribute('data-branch', 'mint');
-        expect(item(2)).toHaveClass('border-pastel-mint');
-        expect(item(3)).toHaveAttribute('data-branch', 'pink');
-        expect(item(3)).toHaveClass('border-pastel-pink');
-        expect(item(4)).toHaveAttribute('data-branch', 'mint');
+        // Primeiro nível: sem curva; a espinha leva ao próximo, menos no último
+        expect(item(1)).toHaveAttribute('data-tone', 'mint');
+        expect(item(1)).not.toHaveAttribute('data-parent-tone');
+        expect(item(1).querySelector(':scope > .thread-spine')).not.toBeNull();
+        expect(item(5).querySelector(':scope > .thread-spine')).toBeNull();
+        // A curva sai na cor de quem foi respondido
+        expect(item(2)).toHaveAttribute('data-parent-tone', 'mint');
+        expect(item(3)).toHaveAttribute('data-parent-tone', 'pink');
+        expect(item(4)).toHaveAttribute('data-parent-tone', 'mint');
+        // As respostas ficam dentro do comentário respondido
+        expect(item(1)).toContainElement(item(3));
+        // O tronco termina na última resposta de um ramo sem espinha
+        expect(item(3).querySelector(':scope > .thread-mask')).not.toBeNull();
+        expect(item(4).querySelector(':scope > .thread-mask')).toBeNull();
 
         fireEvent.click(
-            within(item(2) as HTMLElement).getByRole('button', {
-                name: 'Responder',
+            screen.getByRole('button', {
+                name: 'Recolher as 3 respostas ao comentário de Bia Tanaka',
             }),
+        );
+
+        expect(item(2)).toBeNull();
+        const show = screen.getByRole('button', {
+            name: 'Mostrar 3 respostas',
+        });
+        expect(show).toHaveAttribute('aria-expanded', 'false');
+
+        fireEvent.click(show);
+
+        expect(item(2)).toBeInTheDocument();
+        fireEvent.click(
+            within(item(4)).getByRole('button', { name: 'Responder' }),
         );
         expect(
             screen.getByLabelText('Escreva sua resposta').closest('li'),
-        ).toHaveAttribute('data-branch', 'pink');
+        ).toHaveAttribute('data-parent-tone', 'pink');
     });
 
     it('o próprio comentário mostra só a contagem e o menu de ações', () => {

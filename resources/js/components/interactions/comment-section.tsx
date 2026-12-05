@@ -9,9 +9,10 @@ import { useTranslation } from '@/lib/i18n';
 import { scrollToElement } from '@/lib/scroll';
 import CommentForm from '@/components/interactions/comments/comment-form';
 import CommentItem from '@/components/interactions/comments/comment-item';
+import type { ThreadState } from '@/components/interactions/comments/comment-item';
 import DeleteDialog from '@/components/interactions/comments/delete-dialog';
 import ModerateDialog from '@/components/interactions/comments/moderate-dialog';
-import { RELOAD, threadLines } from '@/components/interactions/comments/shared';
+import { RELOAD } from '@/components/interactions/comments/shared';
 import type {
     CommentNode,
     CommentsData,
@@ -75,6 +76,20 @@ export default function CommentSection({
 
         return () => window.clearTimeout(timer);
     }, [fresh]);
+
+    const thread: ThreadState = {
+        articleId,
+        maxLength: data.maxLength,
+        replying,
+        editing,
+        fresh,
+        onPosted: setFresh,
+        onReply: setReplying,
+        onEdit: setEditing,
+        onDelete: setDeleting,
+        onModerate: setModerating,
+        onReport: setReporting,
+    };
 
     // Trocar de página leva a leitura e o foco ao começo da conversa
     function toTop() {
@@ -147,27 +162,13 @@ export default function CommentSection({
                     {t('comments.empty')}
                 </p>
             ) : (
-                <ul>
-                    {threadLines(data.items).map(({ comment, branch }) => (
+                <ul className="mt-7 flex flex-col gap-[2.375rem]">
+                    {data.items.map((comment, index) => (
                         <CommentItem
                             key={comment.id}
                             comment={comment}
-                            branch={branch}
-                            articleId={articleId}
-                            maxLength={data.maxLength}
-                            replying={replying === comment.id}
-                            editing={editing === comment.id}
-                            fresh={fresh === comment.id}
-                            onPosted={setFresh}
-                            onReply={(open) =>
-                                setReplying(open ? comment.id : null)
-                            }
-                            onEdit={(open) =>
-                                setEditing(open ? comment.id : null)
-                            }
-                            onDelete={() => setDeleting(comment)}
-                            onModerate={() => setModerating(comment)}
-                            onReport={() => setReporting(comment)}
+                            spine={index < data.items.length - 1}
+                            thread={thread}
                         />
                     ))}
                 </ul>

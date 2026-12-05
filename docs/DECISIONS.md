@@ -1242,7 +1242,11 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - Foto e capa continuam sendo enviadas na hora e voltam para a tela de onde saíram: a etapa ou "Seu perfil".
     - Configurações › Perfil passa a se chamar "Seu perfil" no menu.
 - **Na entrega dos comentários:**
-    - A linha à esquerda de cada resposta sai na cor do autor do comentário respondido, quem abriu aquele ramo. Isso vale também para o campo de resposta aberto. A linha ficou um pouco mais grossa (3 px) para a cor aparecer.
-    - A cor já vinha com o autor de cada comentário desde a entrega da cor. Esta parte muda só a leitura, sem mexer no servidor.
-    - A regra "cor escolhida ou, sem escolha, a derivada do nome" fica numa função só (`toneOf`), usada pelo avatar e pelas linhas.
+    - A conversa segue a prancha "Comentários · 4 · Trilha colorida interligada". As respostas ficam dentro do comentário respondido, em vez de uma lista com recuo.
+    - Quem tem respostas ganha um tronco na própria cor, que desce do avatar. Cada resposta se liga a ele por uma curva na cor de quem foi respondido, e o tronco termina na última resposta. Entre os comentários de primeiro nível, uma linha na cor de cada um leva ao próximo.
+    - No tronco fica o botão de recolher o ramo. Recolhido, o ramo vira "Mostrar N respostas", com os avatares de quem respondeu, até três. Responder abre o ramo de novo.
+    - O avatar dos comentários passa a 44 px, com o anel de 3 px.
+    - No tema claro, o botão de recolher usa o tom escuro da cor (`-fg`), porque o pastel não tem contraste suficiente para um controle (1.4.11). No escuro fica o pastel, como na prancha.
+    - A cor já vinha com o autor de cada comentário desde a entrega da cor, e o servidor não mudou. A regra "cor escolhida ou, sem escolha, a derivada do nome" fica numa função só (`toneOf`), usada pelo avatar e pela trilha.
+    - A primeira versão desta entrega (PR #89) só coloria a borda do recuo e não seguia a prancha.
 - **Fora desta decisão:** ordenar os comentários por "Mais relevantes" muda a RF-140 e terá decisão própria quando o critério for definido.
