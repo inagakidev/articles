@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Entrega as imagens do disco de mídia aplicando a regra de acesso (D53).
- * Fotos de perfil são públicas; imagens de artigo seguem a
+ * Fotos e capas de perfil são públicas; imagens de artigo seguem a
  * `ArticleImagePolicy` (RF-090), e quem não pode ver recebe 404.
  */
 class MediaController extends Controller
@@ -20,7 +20,7 @@ class MediaController extends Controller
 
     public function __invoke(Request $request, string $path, MediaDelivery $media, ArticleImagePolicy $policy): Response
     {
-        if (preg_match('#^avatars/[0-9a-f-]{36}\.webp$#', $path) === 1) {
+        if (preg_match('#^(avatars|covers)/[0-9a-f-]{36}\.webp$#', $path) === 1) {
             return $this->deliver($media, $path, public: true);
         }
 

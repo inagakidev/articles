@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Accounts\AccountDeletionController;
 use App\Http\Controllers\Settings\AvatarController;
+use App\Http\Controllers\Settings\CoverController;
 use App\Http\Controllers\Settings\EmailChangeConfirmationController;
 use App\Http\Controllers\Settings\EmailChangeController;
 use App\Http\Controllers\Settings\ProfileController;
@@ -21,6 +22,11 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('throttle:10,1')
         ->name('avatar.update');
     Route::delete('settings/avatar', [AvatarController::class, 'destroy'])->name('avatar.destroy');
+
+    Route::post('settings/cover', [CoverController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('cover.update');
+    Route::delete('settings/cover', [CoverController::class, 'destroy'])->name('cover.destroy');
 
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
 });

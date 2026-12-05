@@ -17,4 +17,14 @@
     .dark .dot-grid {
         --dot-grid-color: var(--color-border);
     }
+
+    /* Capa padrão do perfil (D118): pontos no tom do texto sobre o pastel
+       da pessoa, iguais nos dois temas, como os próprios pastéis */
+    .cover-dots {
+        background-image: radial-gradient(
+            color-mix(in oklab, currentColor 22%, transparent) 2px,
+            transparent 2.1px
+        );
+        background-size: 22px 22px;
+    }
 }

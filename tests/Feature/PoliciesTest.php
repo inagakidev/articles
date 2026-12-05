@@ -6,7 +6,7 @@ use App\Domain\Accounts\Queries\PolicyDocument;
 use App\Http\Middleware\SetLocale;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('as três páginas mostram a versão em vigor, o texto e o histórico', function (string $route, string $type, string $title) {
+test('as três páginas mostram a versão em vigor, o texto e o histórico', function (string $route, string $type, string $title, string $version, int $versions, string $change) {
     // O cliente de testes pede inglês por padrão.
     $this->withHeader('Accept-Language', 'pt-BR')
         ->get(route($route))
@@ -14,17 +14,18 @@ test('as três páginas mostram a versão em vigor, o texto e o histórico', fun
         ->assertInertia(fn (Assert $page) => $page
             ->component('policies/show')
             ->where('type', $type)
-            ->where('version.label', '1.0')
+            ->where('version.label', $version)
             ->where('version.draft', true)
             ->where('document.title', $title)
             ->where('document.readingMinutes', fn (int $minutes) => $minutes > 0)
             ->has('document.summary', 4)
-            ->has('history', 1)
-            ->where('history.0.changes.0', 'Primeira versão.'));
+            ->has('history', $versions)
+            ->where('history.0.changes.0', fn (string $text) => str_starts_with($text, $change)));
 })->with([
-    ['policies.terms', 'terms', 'Termos de uso'],
-    ['policies.privacy', 'privacy', 'Política de privacidade'],
-    ['policies.content', 'content', 'Política de conteúdo'],
+    ['policies.terms', 'terms', 'Termos de uso', '1.0', 1, 'Primeira versão.'],
+    // A 1.1 inclui capa e cor no perfil público (D118)
+    ['policies.privacy', 'privacy', 'Política de privacidade', '1.1', 2, 'O perfil público passa a incluir a capa e a cor'],
+    ['policies.content', 'content', 'Política de conteúdo', '1.0', 1, 'Primeira versão.'],
 ]);
 
 test('o texto sai no idioma da página', function () {

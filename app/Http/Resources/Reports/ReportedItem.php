@@ -92,6 +92,7 @@ class ReportedItem
             'url' => route('profiles.show', ['username' => $user->username], absolute: false),
             'replies' => null,
             'hasPhoto' => $user->avatar_path !== null,
+            'hasCover' => $user->cover_path !== null,
         ];
     }
 

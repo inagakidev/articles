@@ -18,6 +18,11 @@ class ImageProcessor
     /** Lado da foto de perfil; mostrada até 120 px, com folga para telas densas. */
     public const AVATAR_SIZE = 512;
 
+    /** Capa do perfil: 3:1, larga o bastante para o topo do perfil em telas densas (D118). */
+    public const COVER_WIDTH = 1500;
+
+    public const COVER_HEIGHT = 500;
+
     /** Maior lado guardado do original; acima disso não há tela que aproveite. */
     public const ORIGINAL_MAX = 3200;
 
@@ -44,6 +49,18 @@ class ImageProcessor
             ->decodePath($file->getRealPath())
             ->orient()
             ->cover(self::AVATAR_SIZE, self::AVATAR_SIZE)
+            ->encode(new WebpEncoder(quality: self::QUALITY, strip: true));
+    }
+
+    /** Capa do perfil: recorte 3:1 pelo centro, em WebP, sem metadados (RF-391). */
+    public function cover(UploadedFile $file): string
+    {
+        self::ensureMemory();
+
+        return (string) $this->manager
+            ->decodePath($file->getRealPath())
+            ->orient()
+            ->cover(self::COVER_WIDTH, self::COVER_HEIGHT)
             ->encode(new WebpEncoder(quality: self::QUALITY, strip: true));
     }
 

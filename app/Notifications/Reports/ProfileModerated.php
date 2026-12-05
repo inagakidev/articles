@@ -4,11 +4,12 @@ namespace App\Notifications\Reports;
 
 use Illuminate\Notifications\Notification;
 
-/** O perfil foi moderado: foto, bio ou username (RF-187, D91). Só no site. */
+/** O perfil foi moderado: foto, capa, bio ou username (RF-187, D91). Só no site. */
 class ProfileModerated extends Notification
 {
     public function __construct(
         public readonly bool $photo,
+        public readonly bool $cover,
         public readonly bool $bio,
         public readonly bool $username,
         public readonly string $policyItem,
@@ -30,6 +31,7 @@ class ProfileModerated extends Notification
     {
         return [
             'photo' => $this->photo,
+            'cover' => $this->cover,
             'bio' => $this->bio,
             'username' => $this->username,
             'policyItem' => $this->policyItem,

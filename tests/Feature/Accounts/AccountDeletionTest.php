@@ -17,6 +17,7 @@ use App\Notifications\Accounts\AccountDeletionRequested;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -188,6 +189,24 @@ test('ao fim da carência, a conta sai: publicados ficam anônimos, o resto é a
     $this->get(route('articles.show', $published->slug))->assertInertia(fn (Assert $page) => $page
         ->where('article.author.username', null)
         ->where('article.author.name', __('article.removed_author')));
+});
+
+test('ao fim da carência, a foto e a capa do perfil saem do disco', function () {
+    Storage::fake('media');
+    Storage::disk('media')->put('avatars/11111111-1111-1111-1111-111111111111.webp', 'foto');
+    Storage::disk('media')->put('covers/22222222-2222-2222-2222-222222222222.webp', 'capa');
+    $this->user->forceFill([
+        'avatar_path' => 'avatars/11111111-1111-1111-1111-111111111111.webp',
+        'cover_path' => 'covers/22222222-2222-2222-2222-222222222222.webp',
+    ])->save();
+
+    app(RequestAccountDeletion::class)->handle($this->user);
+    $this->travel(20)->days();
+    app(DeleteAccountsPastGrace::class)->handle();
+
+    expect(User::query()->find($this->user->id))->toBeNull();
+    Storage::disk('media')->assertMissing('avatars/11111111-1111-1111-1111-111111111111.webp');
+    Storage::disk('media')->assertMissing('covers/22222222-2222-2222-2222-222222222222.webp');
 });
 
 test('conta banida na carência segue a regra do banimento, não a da exclusão', function () {

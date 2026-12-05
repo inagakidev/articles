@@ -24,6 +24,7 @@ class ReportDecisionRequest extends ModerationRequest
             ...$rules,
             'outcome' => ['required', Rule::enum(ReportOutcome::class)],
             'photo' => ['boolean'],
+            'cover' => ['boolean'],
             'bio' => ['boolean'],
             'username' => ['boolean'],
             // Procedente com penalidade: suspende quem escreveu (D92)
@@ -36,7 +37,7 @@ class ReportDecisionRequest extends ModerationRequest
     {
         return [function (Validator $validator) {
             if ($this->input('outcome') === ReportOutcome::ModerateProfile->value
-                && ! $this->boolean('photo') && ! $this->boolean('bio') && ! $this->boolean('username')) {
+                && ! $this->boolean('photo') && ! $this->boolean('cover') && ! $this->boolean('bio') && ! $this->boolean('username')) {
                 $validator->errors()->add('outcome', __('reports.admin.reset_required'));
             }
         }];

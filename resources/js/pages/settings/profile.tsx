@@ -3,6 +3,7 @@ import { ExternalLink } from 'lucide-react';
 import { useState } from 'react';
 import AvatarField from '@/components/account/avatar-field';
 import ColorField from '@/components/account/color-field';
+import CoverField from '@/components/account/cover-field';
 import SettingsSection from '@/components/account/settings-section';
 import UsernameHint from '@/components/account/username-hint';
 import { Button } from '@/components/ui/button';
@@ -23,12 +24,13 @@ type Props = {
         bio: string | null;
         avatar: string | null;
         color?: PastelTone | null;
+        cover?: string | null;
     };
     colors: PastelTone[];
     bioMax: number;
 };
 
-/** "Conta e perfil": o perfil público (RF-025, RF-026, RF-390). */
+/** "Conta e perfil": o perfil público (RF-025, RF-026, RF-390, RF-391). */
 export default function Profile({ profile, colors, bioMax }: Props) {
     const { t } = useTranslation();
     const [bio, setBio] = useState(profile.bio ?? '');
@@ -42,6 +44,11 @@ export default function Profile({ profile, colors, bioMax }: Props) {
                 title={t('settings.profile.title')}
                 description={t('settings.profile.description')}
             >
+                <CoverField
+                    name={profile.name}
+                    cover={profile.cover ?? null}
+                    color={profile.color}
+                />
                 <AvatarField name={profile.name} avatar={profile.avatar} />
 
                 <Form

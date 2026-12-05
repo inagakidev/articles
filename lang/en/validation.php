@@ -21,6 +21,7 @@ return [
         'code' => 'code',
         'color' => 'color',
         'content' => 'content',
+        'cover' => 'profile cover',
         'cover_alt' => 'cover alt text',
         'cover_decorative' => 'decorative cover',
         'cover_image' => 'cover',

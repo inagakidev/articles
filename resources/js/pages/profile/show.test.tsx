@@ -42,6 +42,40 @@ describe('perfil público', () => {
         });
     });
 
+    it('sem capa, mostra a capa padrão na cor da pessoa; com capa, a imagem, sempre decorativa', () => {
+        const { container, rerender } = render(
+            <ProfileShow
+                profile={{ ...profile, color: 'mint', cover: null }}
+                articles={none}
+                order="recentes"
+                report={noReport}
+            />,
+        );
+        const fallback = container.querySelector('[data-cover]');
+
+        expect(fallback).toHaveAttribute('data-cover', 'default');
+        expect(fallback).toHaveAttribute('data-tone', 'mint');
+        expect(fallback).toHaveAttribute('aria-hidden', 'true');
+
+        rerender(
+            <ProfileShow
+                profile={{
+                    ...profile,
+                    color: 'mint',
+                    cover: '/media/covers/x.webp',
+                }}
+                articles={none}
+                order="recentes"
+                report={noReport}
+            />,
+        );
+        const image = container.querySelector('[data-cover]');
+
+        expect(image).toHaveAttribute('data-cover', 'image');
+        expect(image).toHaveAttribute('src', '/media/covers/x.webp');
+        expect(image).toHaveAttribute('alt', '');
+    });
+
     it('mostra nome, username, bio, artigos e desde quando', () => {
         render(
             <ProfileShow

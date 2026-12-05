@@ -9,6 +9,7 @@ use App\Models\Comment;
 use App\Models\Penalty;
 use App\Models\Report;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /*
@@ -184,6 +185,28 @@ test('perfil: redefine foto e bio, e exige a troca do username (RF-178, RF-187)'
         ->and($author->username_change_policy_item)->toBe('1.2')
         ->and(AuditLog::query()->where('action', AuditAction::ProfileModerated)->value('details'))->toBe(['reset' => ['bio', 'username']])
         ->and($author->notifications()->sole()->type)->toBe('profile.moderated');
+});
+
+test('perfil procedente pode voltar à capa padrão (D118)', function () {
+    Storage::fake('media');
+    Storage::disk('media')->put('covers/33333333-3333-3333-3333-333333333333.webp', 'capa');
+    $this->author->forceFill(['cover_path' => 'covers/33333333-3333-3333-3333-333333333333.webp'])->save();
+    reportAs($this->reader, 'profile', $this->author->id, 'offensive');
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.reports.show', ['profile', $this->author->id]))
+        ->assertInertia(fn (Assert $page) => $page->where('selected.item.hasCover', true));
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.reports.decide', ['profile', $this->author->id]), [
+            'outcome' => 'moderate_profile', 'cover' => '1', 'policy_item' => '1.2', 'reason' => 'Capa ofensiva.',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($this->author->fresh()->cover_path)->toBeNull()
+        ->and(AuditLog::query()->where('action', AuditAction::ProfileModerated)->value('details'))->toBe(['reset' => ['cover']])
+        ->and($this->author->notifications()->sole()->data['cover'])->toBeTrue();
+    Storage::disk('media')->assertMissing('covers/33333333-3333-3333-3333-333333333333.webp');
 });
 
 test('conteúdo excluído antes da análise encerra a denúncia como removido (RF-175)', function () {

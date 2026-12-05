@@ -64,7 +64,10 @@ export default function ReportAnalysis({
                             <span className="text-meta text-text-secondary">
                                 {item.hasPhoto
                                     ? t('reports.admin.has_photo')
-                                    : t('reports.admin.no_photo')}
+                                    : t('reports.admin.no_photo')}{' '}
+                                {item.hasCover
+                                    ? t('reports.admin.has_cover')
+                                    : t('reports.admin.no_cover')}
                             </span>
                         )}
                         {item.text ? (
@@ -170,7 +173,12 @@ export default function ReportAnalysis({
                                         {t('reports.admin.reset')}
                                     </legend>
                                     {(
-                                        ['photo', 'bio', 'username'] as const
+                                        [
+                                            'photo',
+                                            'cover',
+                                            'bio',
+                                            'username',
+                                        ] as const
                                     ).map((part) => (
                                         <label
                                             key={part}
