@@ -1250,3 +1250,20 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - A cor já vinha com o autor de cada comentário desde a entrega da cor, e o servidor não mudou. A regra "cor escolhida ou, sem escolha, a derivada do nome" fica numa função só (`toneOf`), usada pelo avatar e pela trilha.
     - A primeira versão desta entrega (PR #89) só coloria a borda do recuo e não seguia a prancha.
 - **Fora desta decisão:** ordenar os comentários por "Mais relevantes" muda a RF-140 e terá decisão própria quando o critério for definido.
+
+### D119 — Página do artigo com o cabeçalho em grade
+
+- **Status:** Aprovada (06/12/2026).
+- **Contexto:** na leitura, capa, título, autoria e texto ficavam todos na coluna de 680 px, um embaixo do outro, sem nada que separasse o topo do texto. O canvas "Editor de artigos he4rt ink — 3 propostas", na seção "Página do artigo — mais espaço e separação real", trouxe três caminhos: A (manchete larga), B (cabeçalho em grade) e C (índice em destaque). A escolhida foi a B.
+- **Decisão:**
+    - **Faixa do topo:** o topo do artigo fica numa faixa da largura da tela, com fundo próprio (`surface-band`: lavanda clara no tema claro e mais fundo que a página no escuro) e uma borda embaixo.
+    - **Capa:** dentro da faixa, a capa ocupa a largura da página (1200 px), continua em cima do título (D112) e mantém o 16:9.
+    - **Título e autoria:** abaixo da capa ficam categoria, tempo de leitura e datas, sobre o título, que vai a até 50 px. Quem escreveu fica num cartão ao lado do título (embaixo, no celular), com o nome e o @username. O cartão não diz "Autora" nem "Autor", porque a plataforma não sabe o gênero de ninguém.
+    - **Corpo:** abaixo da faixa ficam três colunas em telas largas: a barra de ações, o texto e o sumário (288 px). Abaixo de 1280 px continua como antes: a barra de ações vai para a linha embaixo do texto ou flutua no celular, e o sumário vira o botão da barra de leitura.
+    - **Largura do texto:** a coluna passa de 680 para 720 px (≈ 74 caracteres com 19 px). O token é o mesmo do editor e da prévia ao lado, então escrever e ler continuam com a mesma medida (D80).
+    - **Títulos do texto:** cada `h2`, menos quando abre o texto, começa com uma linha em cima. O `h2` vai a 32 px e o `h3` a 24 px, também no editor.
+    - A prévia usa o mesmo `ArticleView` e ganha o mesmo topo. A prévia ao lado do editor e a revisão da administração continuam com o topo empilhado do `ArticleHeader`, porque a coluna delas é estreita.
+- **Alternativas descartadas:**
+    - A (manchete larga): as ações numa linha embaixo do título repetem a barra lateral que já existe e empurram o texto para baixo.
+    - C (índice em destaque): o quadro de cartões do sumário antes do texto ocupa muito espaço em artigos com muitas partes e tira o sumário do lado na hora em que mais se usa.
+- **Revisa:** a D112 na largura da capa, que sai da largura do texto para a largura da página; a posição dela, em cima do título, não muda.

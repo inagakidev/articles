@@ -15,6 +15,8 @@
     --color-surface-muted: #f7f3ff;
     --color-surface-selected: #ede4ff;
     --color-surface-hover: #f8f5fc;
+    /* Faixa do topo da leitura (D119): separa o cabeçalho do texto */
+    --color-surface-band: #f7f3ff;
 
     /* Texto */
     --color-text-primary: #292638;
@@ -145,7 +147,7 @@
     --text-badge--line-height: 1.125rem;
 
     /* Larguras de layout (DESIGN §11) */
-    --container-reading: 42.5rem;
+    --container-reading: 45rem;
     --container-cover: 55rem;
     --container-page: 79rem;
 
@@ -312,6 +314,7 @@
     --color-surface-muted: #3f3850;
     --color-surface-selected: #4a3d66;
     --color-surface-hover: #3f3850;
+    --color-surface-band: #1e1a2b;
 
     --color-text-primary: #ffffff;
     --color-text-secondary: #d2c9de;

@@ -85,9 +85,15 @@ describe('leitura do artigo', () => {
             within(floating).getByRole('button', { name: 'Compartilhar' }),
         ).toBeInTheDocument();
 
-        expect(
-            screen.getByRole('heading', { level: 1, name: 'Filas no Laravel' }),
-        ).toBeInTheDocument();
+        const title = screen.getByRole('heading', {
+            level: 1,
+            name: 'Filas no Laravel',
+        });
+        // O topo fica numa faixa própria, com quem escreveu num cartão
+        // ao lado do título, pelo username (D119)
+        expect(title.closest('.bg-surface-band')).not.toBeNull();
+        const header = title.closest('header')!;
+        expect(within(header).getByText('@rafa')).toBeInTheDocument();
         expect(screen.getByText('Publicado em')).toHaveTextContent(
             'Publicado em 12 nov 2026',
         );
@@ -272,7 +278,7 @@ describe('leitura do artigo', () => {
         expect(
             screen.getAllByRole('complementary', { name: 'Ações do artigo' })[0]
                 .parentElement,
-        ).toHaveClass('xl:gap-4');
+        ).toHaveClass('xl:justify-between');
         expect(likeButton.querySelector('svg')).toHaveClass('size-5');
         expect(
             screen.getAllByRole('link', { name: 'Ver os comentários (3)' })[0],

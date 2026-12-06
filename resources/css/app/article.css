@@ -47,15 +47,24 @@
         letter-spacing: -0.02em;
         scroll-margin-top: 6rem;
     }
+    /*
+     * Cada parte começa com uma linha em cima (D119): a separação entre as
+     * partes fica visível, não só no tamanho da letra. O primeiro título do
+     * texto não leva a linha, porque já vem depois da faixa do topo.
+     */
     .article-body h2 {
         margin-top: 2em;
-        font-size: 1.75rem;
-        line-height: 2.25rem;
+        font-size: clamp(1.625rem, 4vw, 2rem);
+        line-height: 1.25;
+    }
+    .article-body > h2:not(:first-child) {
+        border-top: 1px solid var(--color-border);
+        padding-top: 2rem;
     }
     .article-body h3 {
-        margin-top: 1.6em;
-        font-size: 1.375rem;
-        line-height: 1.875rem;
+        margin-top: 1.75em;
+        font-size: 1.5rem;
+        line-height: 2rem;
     }
     .article-body a {
         color: var(--color-primary-text);
