@@ -54,7 +54,8 @@ test('troca a foto: quadrada, em WebP e sem os metadados', function () {
 
 test('a foto, como a capa e as imagens de artigo, reserva a memória da maior imagem aceita (D123)', function () {
     $before = ini_get('memory_limit');
-    ini_set('memory_limit', '128M');
+    // Abaixo da reserva, mas acima do que o próprio teste já usa
+    ini_set('memory_limit', '256M');
 
     try {
         $this->actingAs(User::factory()->create())

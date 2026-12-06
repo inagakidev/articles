@@ -300,7 +300,8 @@ test('os arquivos das imagens só saem depois de o banco gravar (D123)', functio
     Storage::disk('media')->assertExists($image->path());
 
     // Gravada, o arquivo sai junto
-    DB::transaction(fn () => $article->fresh()->forceDelete());
+    // O modelo ficou marcado como apagado; a linha volta pelo banco
+    DB::transaction(fn () => Article::query()->withTrashed()->findOrFail($article->id)->forceDelete());
 
     expect(ArticleImage::query()->whereKey($image->id)->exists())->toBeFalse();
     Storage::disk('media')->assertMissing($image->path());

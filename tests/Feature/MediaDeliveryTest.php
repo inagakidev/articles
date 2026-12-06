@@ -61,6 +61,9 @@ test('o navegador guarda o redirecionamento até a próxima janela', function ()
 });
 
 test('imagem privada ganha URL de poucos minutos, a partir do pedido, que o navegador não guarda (D123)', function () {
+    // De volta ao presente, com os termos em vigor para quem está logada
+    $this->travelBack();
+    $this->freezeSecond();
     $image = ArticleImage::factory()->create();
 
     $response = $this->actingAs(User::factory()->admin()->create())->get('/media/'.$image->path());

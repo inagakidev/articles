@@ -23,8 +23,14 @@ class CommentPolicy
      */
     public function delete(User $user, Comment $comment): bool
     {
-        return $comment->user_id === $user->id
-            || (int) $comment->article()->withTrashed()->value('user_id') === $user->id;
+        if ($comment->user_id === $user->id) {
+            return true;
+        }
+
+        // O artigo já vem carregado na conversa; na lixeira, busca à parte
+        $owner = $comment->article?->user_id ?? $comment->article()->withTrashed()->value('user_id');
+
+        return (int) $owner === $user->id;
     }
 
     /**
