@@ -208,7 +208,7 @@
     .article-body pre {
         overflow-x: auto;
         border-radius: var(--radius-inner);
-        background: var(--color-brand-ink);
+        background: var(--color-code-bg);
         padding: 1.1em 1.25em;
         color: var(--color-brand-paper);
         font-family: var(--font-mono);
@@ -226,7 +226,7 @@
         align-items: center;
         justify-content: space-between;
         border-radius: var(--radius-inner) var(--radius-inner) 0 0;
-        background: var(--color-brand-ink);
+        background: var(--color-code-bg);
         border-bottom: 1px solid rgb(255 255 255 / 0.12);
         padding: 0.5em 0.75em 0.5em 1.25em;
         color: var(--color-code-comment);
@@ -241,6 +241,26 @@
     }
     .article-body .code-block-bar button:hover {
         background: rgb(255 255 255 / 0.08);
+    }
+    /*
+     * No escuro, o painel tinha a mesma cor da página e sumia (D120):
+     * fica mais fundo, com borda, sombra e a barra um pouco mais clara.
+     */
+    .dark .article-body pre {
+        border: 1px solid rgb(220 203 255 / 0.18);
+        box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.6);
+    }
+    .dark .article-body .code-block-bar {
+        border: 1px solid rgb(220 203 255 / 0.18);
+        border-bottom-color: rgb(220 203 255 / 0.14);
+        background: color-mix(
+            in oklab,
+            var(--color-code-bg),
+            var(--color-pastel-lavender) 5%
+        );
+    }
+    .dark .article-body .code-block-bar + pre {
+        border-top: 0;
     }
     .article-body .hl-keyword {
         color: var(--color-brand-lilac);

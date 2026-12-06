@@ -81,6 +81,8 @@
     --color-brand-lilac: #c6acfa;
     /* Comentários nos blocos de código, sobre o painel escuro (≥ 6:1) */
     --color-code-comment: #b3a9c2;
+    /* Fundo dos blocos de código: no claro, o painel escuro de sempre */
+    --color-code-bg: #292638;
 
     /* Avisos grandes (DESIGN §2.7): no claro, o par do estado; no escuro, translúcidos */
     --color-tint-success-bg: #bdebd9;
@@ -315,6 +317,8 @@
     --color-surface-selected: #4a3d66;
     --color-surface-hover: #3f3850;
     --color-surface-band: #1e1a2b;
+    /* No escuro, o painel fica mais fundo que a página (D120) */
+    --color-code-bg: #1e1a2b;
 
     --color-text-primary: #ffffff;
     --color-text-secondary: #d2c9de;
