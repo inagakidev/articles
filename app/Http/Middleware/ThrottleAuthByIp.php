@@ -10,7 +10,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Limite por IP, somado ao limite por e-mail do Fortify: barra quem tenta
- * muitos e-mails diferentes a partir do mesmo endereço (D68, D69).
+ * muitos e-mails diferentes a partir do mesmo endereço (D68, D69). O
+ * cadastro e a confirmação de senha, que o Fortify não limita, entram aqui
+ * também (D121).
  */
 class ThrottleAuthByIp
 {
@@ -20,6 +22,19 @@ class ThrottleAuthByIp
         'login.store' => [20, 60],
         // Pedir link de senha: 10 por hora, para qualquer e-mail.
         'password.email' => [10, 3600],
+        // Criar conta: 5 por hora. Cada cadastro manda um e-mail, e a cota
+        // diária do provedor é pequena (D106, D121).
+        'register.store' => [5, 3600],
+        // Confirmar a senha: 6 por minuto, para quem tem a sessão não
+        // adivinhar a senha sem limite (D121).
+        'password.confirm.store' => [6, 60],
+    ];
+
+    /** Onde o aviso aparece e com qual texto, fora do login. */
+    private const MESSAGES = [
+        'password.email' => ['email', 'account.forgot.too_many'],
+        'register.store' => ['email', 'account.register.too_many'],
+        'password.confirm.store' => ['password', 'account.confirm_password.too_many'],
     ];
 
     public function handle(Request $request, Closure $next): Response
@@ -51,8 +66,10 @@ class ThrottleAuthByIp
             return back()->with('retryAfter', max(1, $seconds));
         }
 
+        [$field, $message] = self::MESSAGES[$route];
+
         return back()->withErrors([
-            'email' => __('account.forgot.too_many', ['minutes' => max(1, (int) ceil($seconds / 60))]),
+            $field => __($message, ['minutes' => max(1, (int) ceil($seconds / 60))]),
         ]);
     }
 }

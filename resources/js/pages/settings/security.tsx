@@ -85,6 +85,8 @@ function EmailSection({
             <Form
                 {...requestEmail.form()}
                 options={{ preserveScroll: true }}
+                resetOnSuccess={['current_password']}
+                resetOnError={['current_password']}
                 className="flex flex-col gap-3"
             >
                 {({ processing, errors }) => (
@@ -104,6 +106,21 @@ function EmailSection({
                                     defaultValue={email}
                                     required
                                     autoComplete="email"
+                                />
+                            )}
+                        </FormField>
+                        {/* A troca pede a senha atual (D121) */}
+                        <FormField
+                            id="email_current_password"
+                            label={t('settings.password.current')}
+                            error={errors.current_password}
+                        >
+                            {(field) => (
+                                <PasswordInput
+                                    {...field}
+                                    name="current_password"
+                                    required
+                                    autoComplete="current-password"
                                 />
                             )}
                         </FormField>

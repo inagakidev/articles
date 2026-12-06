@@ -281,9 +281,16 @@ describe('configurações', () => {
             }),
         ).toBeNull();
 
+        // A troca de e-mail pede a senha atual (D121)
+        expect(screen.getAllByLabelText('Senha atual')).toHaveLength(1);
+        expect(screen.getByLabelText('Senha atual')).toHaveAttribute(
+            'name',
+            'current_password',
+        );
+
         fireEvent.click(screen.getByRole('button', { name: 'Alterar senha' }));
 
-        expect(screen.getByLabelText('Senha atual')).toBeInTheDocument();
+        expect(screen.getAllByLabelText('Senha atual')).toHaveLength(2);
         expect(screen.getByLabelText('Nova senha')).toBeInTheDocument();
     });
 

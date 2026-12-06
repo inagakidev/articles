@@ -152,6 +152,19 @@ test('a administradora apaga como moderação, com item e justificativa na audit
         ->assertForbidden();
 });
 
+test('com o 2FA ligado, a moderação de comentário pede o 2FA como o painel (D121)', function () {
+    config(['auth.admin_two_factor' => true]);
+    $admin = User::factory()->admin()->create();
+    $comment = Comment::factory()->for($this->article)->create();
+
+    $this->actingAs($admin)
+        ->delete(route('comments.moderate', $comment), ['policy_item' => '2.1', 'reason' => 'Ataque pessoal à autora.'])
+        ->assertRedirect(route('admin.two-factor.show'));
+
+    expect($comment->fresh())->not->toBeNull()
+        ->and(AuditLog::query()->count())->toBe(0);
+});
+
 test('apagar a conta apaga os comentários dela (RF-361)', function () {
     $comment = Comment::factory()->for($this->article)->create();
 
