@@ -97,5 +97,7 @@ class AccountDeletionController extends Controller
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        // Como no "Sair": o histórico da conta não volta pelo navegador (D122)
+        Inertia::clearHistory();
     }
 }

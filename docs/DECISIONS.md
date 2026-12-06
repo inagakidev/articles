@@ -1292,3 +1292,16 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
 - **Alternativas descartadas:**
     - Limite por e-mail no cadastro: o e-mail é novo a cada tentativa, então só o IP segura a série.
     - Pedir a senha só na confirmação do novo e-mail: o link vai para o endereço novo, que é justamente o de quem tomou a sessão.
+
+### D122 — Endurecimento: CSP obrigatória, histórico criptografado, usuário compartilhado e código colorido
+
+- **Status:** Aprovada (06/12/2026).
+- **Contexto:** a revisão de segurança deixou quatro pontos de defesa em profundidade. A CSP estava só em modo de relatório (D93) e não bloqueava nada. O estado das páginas ficava aberto no histórico do navegador, e o botão voltar, depois de sair, ainda mostrava as telas da conta. Toda página levava o modelo `User` inteiro, então um campo novo chegava ao navegador sem ninguém decidir. E o HTML do `tempest/highlight` entrava no artigo sem conferência.
+- **Decisão:**
+    - A CSP passa a ser obrigatória (`Content-Security-Policy`), com as mesmas regras de antes. `CSP_REPORT_ONLY=true` volta ao modo só de relatório numa emergência, sem mudar o código.
+    - O Inertia criptografa o histórico (`inertia.history.encrypt`, ligado por padrão). Sair da conta, pelo "Sair" ou pelo "Manter a exclusão e sair", manda a próxima página descartar o histórico (`Inertia::clearHistory()`).
+    - `auth.user` sai do `SessionUser`, uma lista fechada: id, nome, username, e-mail, foto, cor, verificação do e-mail e se é administradora.
+    - O bloco de código só usa o HTML da biblioteca quando a linguagem está na lista do editor e o resultado tem só `<span class="…">`. Fora disso, o código sai sem cor, só escapado. Um teste passa código hostil por todas as linguagens da lista.
+- **Alternativas descartadas:**
+    - Esconder campos com `#[Hidden]` no modelo: protege só o que alguém lembrou de esconder; a lista fechada protege por padrão.
+    - Trocar a biblioteca de cor do código: ela escapa bem hoje; o filtro só garante que continue assim depois de uma atualização.

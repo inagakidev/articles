@@ -141,4 +141,16 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Content Security Policy
+    |--------------------------------------------------------------------------
+    |
+    | A CSP é obrigatória (D122). Se uma tela quebrar em produção, CSP_REPORT_ONLY
+    | volta para o modo só de relatório sem mudar o código, até a correção.
+    |
+    */
+
+    'csp_report_only' => (bool) env('CSP_REPORT_ONLY', false),
+
 ];

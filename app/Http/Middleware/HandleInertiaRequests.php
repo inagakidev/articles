@@ -7,6 +7,7 @@ use App\Domain\Moderation\Queries\ApprovalQueue;
 use App\Domain\Notifications\Queries\UserNotifications;
 use App\Domain\Privacy\Enums\DataRequestStatus;
 use App\Domain\Reports\Queries\ReportQueue;
+use App\Http\Resources\Accounts\SessionUser;
 use App\Http\Resources\Notifications\NotificationItem;
 use App\Models\Appeal;
 use App\Models\DataRequest;
@@ -43,12 +44,15 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
             'locale' => app()->getLocale(),
             'auth' => [
-                'user' => $request->user(),
+                // Só os campos da lista, nunca o modelo inteiro (D122)
+                'user' => $user === null ? null : SessionUser::from($user),
                 // O painel mostra "2FA ativo" só com o 2FA ligado (D84)
                 'adminTwoFactor' => (bool) config('auth.admin_two_factor'),
             ],
