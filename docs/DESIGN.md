@@ -240,6 +240,7 @@ Tokens acrescentados na implementação (status **Preliminar**):
 | Surface                 | `--color-surface`                                                     | `#FFFFFF`                         | Neutro              | Aprovado   | Cards, campos, modais                                                                                  |
 | Surface elevated        | `--color-surface-elevated`                                            | `#FFFFFF`                         | Neutro              | Preliminar | Menus, popovers, modais. No claro, a elevação vem de `shadow-*` + `--color-border`, nunca só da sombra |
 | Surface muted           | `--color-surface-muted`                                               | `#F7F3FF`                         | Lavender 50         | Aprovado   | Áreas de apoio, blocos secundários                                                                     |
+| Surface band            | `--color-surface-band`                                                | `#F7F3FF`                         | Lavender 50         | Aprovado   | Faixa do topo da leitura (D119)                                                                        |
 | Surface selected        | `--color-surface-selected`                                            | `#EDE4FF`                         | Lavender 100        | Aprovado   | Item de navegação ativo, linha/opção selecionada                                                       |
 | Surface hover           | `--color-surface-hover`                                               | `#F8F5FC`                         | Neutro              | Aprovado   | Hover de itens de lista, cards clicáveis, botões terciários                                            |
 | Text primary            | `--color-text-primary`                                                | `#292638`                         | Neutro              | Aprovado   | Títulos, corpo, rótulos                                                                                |
@@ -269,6 +270,7 @@ Tokens acrescentados na implementação (status **Preliminar**):
 | Surface                 | `--color-surface`          | `#342E42`                         | Neutro escuro       | Aprovado                              | Cards, campos                                                                         |
 | Surface elevated        | `--color-surface-elevated` | `#3A344A`                         | Neutro escuro       | Aprovado                              | Menus, popovers, modais. No escuro a elevação vem principalmente da cor da superfície |
 | Surface muted           | `--color-surface-muted`    | `#3F3850`                         | Neutro escuro       | Preliminar                            | Áreas de apoio                                                                        |
+| Surface band            | `--color-surface-band`     | `#1E1A2B`                         | Neutro escuro       | Aprovado                              | Faixa do topo da leitura, mais funda que o fundo (D119)                               |
 | Surface selected        | `--color-surface-selected` | `#4A3D66`                         | Lavanda escura      | Preliminar                            | Item ativo, seleção                                                                   |
 | Surface hover           | `--color-surface-hover`    | `#3F3850`                         | Neutro escuro       | Preliminar                            | Hover                                                                                 |
 | Text primary            | `--color-text-primary`     | `#FFFFFF`                         | ---                 | Aprovado                              | Títulos, corpo                                                                        |
@@ -703,7 +705,7 @@ necessidade.
 ### 3.3 Escala tipográfica
 
 Aprovada na prancha de estilo. A leitura define a escala: corpo do
-artigo em 19/32 px numa coluna de até 680 px (≈ 70 caracteres).
+artigo em 19/32 px numa coluna de até 720 px (≈ 74 caracteres, D119).
 
 | Classe            | Uso                               | Família e peso  | Tamanho / linha | Espaçamento |
 | ----------------- | --------------------------------- | --------------- | --------------- | ----------- |
@@ -1155,7 +1157,14 @@ Estilo **editorial moderno**:
 - Coluna central com largura confortável para textos longos.
 - Hierarquia tipográfica expressiva.
 - Título e informações do autor organizados.
-- Capa em destaque, em cima do título, na largura do texto (D112).
+- Topo numa faixa própria (`surface-band`), separada do texto por uma
+  borda (D119): a capa na largura da página, em cima do título (D112), e,
+  abaixo, categoria, tempo de leitura e datas sobre o título, com quem
+  escreveu num cartão ao lado (embaixo, no celular).
+- Abaixo da faixa, três colunas em telas largas: as ações, o texto e o
+  sumário.
+- Cada `h2` do texto, menos o primeiro bloco, começa com uma linha em
+  cima, para as partes se separarem de verdade.
 - Pequenos detalhes coloridos sem competir com o conteúdo.
 - Espaçamento generoso entre parágrafos e seções.
 - Links no corpo do artigo são sempre sublinhados, além da cor
@@ -1371,7 +1380,7 @@ Larguras de conteúdo:
 | Classe          | Largura | Uso                                                                      |
 | --------------- | ------- | ------------------------------------------------------------------------ |
 | `max-w-page`    | 1264 px | Container das páginas, com 32 px de margem interna (conteúdo de 1200 px) |
-| `max-w-reading` | 680 px  | Coluna de leitura do artigo                                              |
+| `max-w-reading` | 720 px  | Coluna de leitura do artigo (D119)                                       |
 | `max-w-cover`   | 880 px  | Capa na página de leitura                                                |
 
 | Largura     | O que muda                                                                                                              |

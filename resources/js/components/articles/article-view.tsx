@@ -12,10 +12,11 @@ import { show as profile } from '@/routes/profiles';
 import type { ReadableArticle } from '@/types';
 
 /**
- * O artigo como se lê (pranchas "Leitura" e "Prévia"): a capa em cima e o
- * cabeçalho, na largura do texto, como na prévia ao lado do editor (D112),
- * e, abaixo, o texto com o sumário ao lado. A prévia e a página pública
- * usam este mesmo componente (p4-06).
+ * O artigo como se lê (prancha "Página do artigo · B · Cabeçalho em
+ * grade", D119): o topo numa faixa própria, com a capa na largura da página,
+ * e, abaixo, as ações, o texto e o sumário em três colunas. A capa continua
+ * em cima do título (D112). A prévia e a página pública usam este mesmo
+ * componente (p4-06).
  */
 export default function ArticleView({
     article,
@@ -38,17 +39,17 @@ export default function ArticleView({
         : null;
 
     return (
-        <article
-            lang={article.language?.replace('_', '-') ?? undefined}
-            className="mx-auto w-full max-w-page px-4 pt-10 pb-24 sm:px-8 sm:pt-14"
-        >
-            <ArticleHeader
-                article={article}
-                byline={byline}
-                className="mb-12 max-w-reading"
-            />
+        <article lang={article.language?.replace('_', '-') ?? undefined}>
+            <div className="border-b border-border bg-surface-band">
+                <ArticleHeader
+                    article={article}
+                    byline={byline}
+                    layout="band"
+                    className="mx-auto w-full max-w-page px-4 pt-8 pb-10 sm:px-8 sm:pt-12 sm:pb-14"
+                />
+            </div>
 
-            <div className="flex gap-6 xl:gap-4">
+            <div className="mx-auto flex w-full max-w-page gap-6 px-4 pt-10 pb-24 sm:px-8 sm:pt-16 xl:justify-between xl:gap-8 xl:pt-18">
                 {actions && (
                     <aside
                         aria-label={t('article.actions')}
@@ -135,7 +136,7 @@ export default function ArticleView({
                     {after}
                 </div>
 
-                <aside className="hidden w-60 shrink-0 xl:block">
+                <aside className="hidden w-72 shrink-0 xl:block">
                     <div className="sticky top-24 flex flex-col gap-6">
                         <ArticleToc items={article.toc} />
                     </div>
