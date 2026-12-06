@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Uma imagem enviada para um artigo (D52, D81). As versões só a citam.
@@ -41,7 +42,11 @@ class ArticleImage extends Model
 
     protected static function booted(): void
     {
-        static::deleted(fn (ArticleImage $image) => app(MediaDelivery::class)->disk()->deleteDirectory($image->directory()));
+        // Os arquivos só saem depois de o banco gravar: se a transação for
+        // desfeita, a linha volta e a imagem continua inteira (D123)
+        static::deleted(fn (ArticleImage $image) => DB::afterCommit(
+            fn () => app(MediaDelivery::class)->disk()->deleteDirectory($image->directory()),
+        ));
     }
 
     /**

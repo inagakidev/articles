@@ -14,11 +14,18 @@ use Illuminate\Support\Facades\Storage;
  * A URL é assinada com o começo da hora como data da assinatura e vale por
  * duas horas a partir dele: dentro da mesma hora, todo pedido recebe a
  * mesma URL, e o navegador reaproveita o cache em vez de baixar de novo.
+ *
+ * Imagem privada (rascunho, versão pendente, artigo fora do ar) não tem
+ * janela: a URL vale poucos minutos a partir do pedido, para o acesso não
+ * sobreviver muito ao fim da permissão (D123).
  */
 class MediaDelivery
 {
     /** Uma URL nova a cada hora; cada uma vale por duas, então sobra pelo menos uma. */
     private const WINDOW_MINUTES = 60;
+
+    /** Validade da URL de uma imagem privada. */
+    public const PRIVATE_MINUTES = 5;
 
     public function disk(): FilesystemAdapter
     {
@@ -32,13 +39,14 @@ class MediaDelivery
         return $this->disk() instanceof AwsS3V3Adapter;
     }
 
-    /** URL pré-assinada estável dentro da janela atual. */
-    public function signedUrl(string $path): string
+    /** URL pré-assinada: estável dentro da janela, se pública; curta, se privada. */
+    public function signedUrl(string $path, bool $public = true): string
     {
         /** @var AwsS3V3Adapter $disk */
         $disk = $this->disk();
         $client = $disk->getClient();
-        $start = $this->windowStart();
+        $start = $public ? $this->windowStart() : now()->toImmutable();
+        $expires = $public ? $start->addMinutes(self::WINDOW_MINUTES * 2) : $start->addMinutes(self::PRIVATE_MINUTES);
 
         $command = $client->getCommand('GetObject', [
             'Bucket' => $disk->getConfig()['bucket'],
@@ -47,7 +55,7 @@ class MediaDelivery
 
         return (string) $client->createPresignedRequest(
             $command,
-            $start->addMinutes(self::WINDOW_MINUTES * 2),
+            $expires,
             ['start_time' => $start->getTimestamp()],
         )->getUri();
     }

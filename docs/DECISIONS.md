@@ -1305,3 +1305,17 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
 - **Alternativas descartadas:**
     - Esconder campos com `#[Hidden]` no modelo: protege só o que alguém lembrou de esconder; a lista fechada protege por padrão.
     - Trocar a biblioteca de cor do código: ela escapa bem hoje; o filtro só garante que continue assim depois de uma atualização.
+
+### D123 — Correções menores da revisão de segurança
+
+- **Status:** Aprovada (06/12/2026).
+- **Contexto:** a revisão de segurança deixou cinco pontos de risco baixo: memória, links de imagem, uma política que quebrava, arquivos apagados cedo demais e uma edição que escapava da regra de visibilidade.
+- **Decisão:**
+    - **Foto de perfil:** toda leitura de imagem do `ImageProcessor` passa por um só método, que reserva a memória da maior imagem aceita. A foto de perfil era a única que não reservava.
+    - **Imagens privadas no R2:** rascunho, versão pendente e artigo fora do ar ganham uma URL assinada de 5 minutos, contados do pedido, e o redirecionamento sai com `no-store`. As públicas continuam com a janela de uma hora da D53, que aproveita o cache.
+    - **Comentário em artigo na lixeira:** a política de apagar busca a autora do artigo mesmo na lixeira; quem não pode apagar recebe 403 em vez de erro 500.
+    - **Arquivos das imagens:** saem só depois de o banco gravar (`DB::afterCommit`). Se a transação for desfeita, a imagem continua inteira.
+    - **Editar comentário:** como comentar, curtir e denunciar, só vale com o artigo à vista do público (RF-352). Fora do ar, a edição é recusada com a mesma mensagem de quem tenta comentar.
+- **Alternativas descartadas:**
+    - Entregar as imagens privadas pela própria aplicação, sem URL assinada: cada imagem passaria pelo PHP, para um risco que o prazo curto já resolve.
+    - Apagar os arquivos por uma tarefa na fila: o `afterCommit` resolve sem mais uma peça para acompanhar.

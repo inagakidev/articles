@@ -6,6 +6,7 @@ use Illuminate\Http\UploadedFile;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\ImageManager;
+use Intervention\Image\Interfaces\ImageInterface;
 use Intervention\Image\Interfaces\ImageManagerInterface;
 
 /**
@@ -45,9 +46,7 @@ class ImageProcessor
     /** Foto de perfil: recorte quadrado pelo centro, em WebP, sem metadados. */
     public function avatar(UploadedFile $file): string
     {
-        return (string) $this->manager
-            ->decodePath($file->getRealPath())
-            ->orient()
+        return (string) $this->read($file)
             ->cover(self::AVATAR_SIZE, self::AVATAR_SIZE)
             ->encode(new WebpEncoder(quality: self::QUALITY, strip: true));
     }
@@ -55,11 +54,7 @@ class ImageProcessor
     /** Capa do perfil: recorte 3:1 pelo centro, em WebP, sem metadados (RF-391). */
     public function cover(UploadedFile $file): string
     {
-        self::ensureMemory();
-
-        return (string) $this->manager
-            ->decodePath($file->getRealPath())
-            ->orient()
+        return (string) $this->read($file)
             ->cover(self::COVER_WIDTH, self::COVER_HEIGHT)
             ->encode(new WebpEncoder(quality: self::QUALITY, strip: true));
     }
@@ -67,12 +62,7 @@ class ImageProcessor
     /** Imagem de artigo: o original desvirado, limitado e regravado sem metadados. */
     public function articleOriginal(UploadedFile $file): ProcessedImage
     {
-        self::ensureMemory();
-
-        $image = $this->manager
-            ->decodePath($file->getRealPath())
-            ->orient()
-            ->scaleDown(self::ORIGINAL_MAX, self::ORIGINAL_MAX);
+        $image = $this->read($file)->scaleDown(self::ORIGINAL_MAX, self::ORIGINAL_MAX);
 
         return new ProcessedImage(
             contents: (string) $image->encode(new WebpEncoder(quality: self::QUALITY, strip: true)),
@@ -88,6 +78,17 @@ class ImageProcessor
             ->decodeBinary($contents)
             ->scaleDown(width: $width)
             ->encode(new WebpEncoder(quality: self::QUALITY, strip: true));
+    }
+
+    /**
+     * Abre o envio já desvirado. Toda leitura passa por aqui, então nenhuma
+     * esquece de reservar a memória da maior imagem aceita (D123).
+     */
+    private function read(UploadedFile $file): ImageInterface
+    {
+        self::ensureMemory();
+
+        return $this->manager->decodePath($file->getRealPath())->orient();
     }
 
     private static function ensureMemory(): void
