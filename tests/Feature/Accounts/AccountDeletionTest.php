@@ -136,6 +136,9 @@ test('manter a exclusão sai da conta sem reiniciar o prazo', function () {
 
     $this->assertGuest();
     expect($this->user->fresh()->deletion_requested_at->equalTo($requestedAt))->toBeTrue();
+
+    // Como no "Sair", a próxima página descarta o histórico da conta (D122)
+    expect($this->get(route('home'))->inertiaPage())->toHaveKey('clearHistory', true);
 });
 
 test('ao fim da carência, a conta sai: publicados ficam anônimos, o resto é apagado', function () {

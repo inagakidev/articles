@@ -71,6 +71,21 @@ test('usuários saem da conta', function () {
     $this->assertGuest();
 });
 
+test('as páginas vão criptografadas para o histórico, e sair manda descartá-lo (D122)', function () {
+    $user = User::factory()->create();
+
+    $page = $this->actingAs($user)->get(route('home'))->inertiaPage();
+
+    expect($page)->toHaveKey('encryptHistory', true)
+        ->and($page)->not->toHaveKey('clearHistory');
+
+    $this->post(route('logout'))->assertRedirect(route('home'));
+
+    expect($this->get(route('home'))->inertiaPage())->toHaveKey('clearHistory', true)
+        // Só a primeira página depois de sair
+        ->and($this->get(route('home'))->inertiaPage())->not->toHaveKey('clearHistory');
+});
+
 test('quem já entrou e abre o login ou o cadastro volta para o início', function (string $route) {
     $this->actingAs(User::factory()->unverified()->create())
         ->get(route($route))

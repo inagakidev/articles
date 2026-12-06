@@ -1,19 +1,17 @@
 import type { PastelTone } from './articles';
 
+/** A pessoa logada: só os campos que o servidor manda (SessionUser, D122). */
 export type User = {
     id: number;
     name: string;
+    username: string;
     email: string;
-    avatar?: string;
+    avatar: string | null;
     /** A cor do perfil (D118); nula, vale a derivada do nome. */
-    avatar_color?: PastelTone | null;
+    avatar_color: PastelTone | null;
     email_verified_at: string | null;
     /** A administradora da instalação (D56). */
-    is_admin?: boolean;
-    two_factor_enabled?: boolean;
-    created_at: string;
-    updated_at: string;
-    [key: string]: unknown;
+    is_admin: boolean;
 };
 
 export type Auth = {

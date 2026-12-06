@@ -14,8 +14,8 @@ use Symfony\Component\HttpFoundation\Response;
  * microfone e localização ficam desligados. Em HTTPS de produção, o
  * navegador passa a exigir HTTPS (HSTS).
  *
- * A CSP vai em modo só de relatório: os bloqueios aparecem no console sem
- * quebrar nada, até ser conferida em todas as telas e virar obrigatória.
+ * A CSP é obrigatória (D122): só roda script com o nonce da página. Com
+ * `app.csp_report_only`, volta ao modo só de relatório, para uma emergência.
  */
 class AddSecurityHeaders
 {
@@ -41,7 +41,9 @@ class AddSecurityHeaders
 
         // Em desenvolvimento, o servidor do Vite serve os scripts de outra porta
         if (! app()->isLocal()) {
-            $headers->set('Content-Security-Policy-Report-Only', implode('; ', [
+            $header = config('app.csp_report_only') ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy';
+
+            $headers->set($header, implode('; ', [
                 "default-src 'self'",
                 "script-src 'self' 'nonce-{$nonce}'",
                 // Estilos inline do React (style={{…}}) e do Tailwind

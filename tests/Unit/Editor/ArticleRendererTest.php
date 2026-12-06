@@ -2,7 +2,10 @@
 
 use App\Support\Editor\ArticleRenderer;
 use App\Support\Editor\DocumentSanitizer;
+use App\Support\Editor\EditorSchema;
 use App\Support\Editor\RenderedArticle;
+use App\Support\Editor\Tiptap\HighlightedCodeBlock;
+use Illuminate\Support\Str;
 
 /*
  * A leitura sai do mesmo lugar na prévia e na página pública (p4-06):
@@ -36,6 +39,44 @@ test('código sai colorido e escapado, com a linguagem', function () {
         ->toContain('<span class="hl-keyword">')
         ->toContain('&lt;script&gt;')
         ->not->toContain('<script>');
+});
+
+test('em toda linguagem, código hostil sai escapado: só <span> da cor (D122)', function (string $language) {
+    $hostile = implode("\n", [
+        '<script>alert(1)</script>',
+        '<img src=x onerror=alert(1)>',
+        '"><svg onload=alert(1)>',
+        "<?php echo '<b>'; ?>",
+        '<!-- x --><style>*{}</style>',
+        '{{ $a }} {!! $b !!} @php echo 1; @endphp',
+        '`<iframe>` <a href="javascript:alert(1)">x</a>',
+    ]);
+
+    $html = render([['type' => 'codeBlock', 'attrs' => ['language' => $language], 'content' => [['type' => 'text', 'text' => $hostile]]]])->html;
+    $code = Str::between($html, '<code>', '</code></pre>');
+
+    // O que sai da biblioteca passa no filtro, então a cor não se perde
+    expect(HighlightedCodeBlock::onlySpans($code))->toBeTrue()
+        ->and($html)->toContain('data-language="'.$language.'"')
+        ->and($html)->not->toContain('<script')
+        ->and($html)->not->toContain('<img')
+        ->and($html)->not->toContain('<svg')
+        ->and($html)->not->toContain('<iframe')
+        ->and($html)->not->toContain('<a href');
+})->with(EditorSchema::CODE_LANGUAGES);
+
+test('o filtro do bloco de código aceita só <span> com classe', function () {
+    expect(HighlightedCodeBlock::onlySpans('<span class="hl-keyword">echo</span> &lt;b&gt;'))->toBeTrue()
+        ->and(HighlightedCodeBlock::onlySpans('<span class="hl-a" onclick="x">a</span>'))->toBeFalse()
+        ->and(HighlightedCodeBlock::onlySpans('<span style="color:red">a</span>'))->toBeFalse()
+        ->and(HighlightedCodeBlock::onlySpans('<img src=x onerror=alert(1)>'))->toBeFalse();
+});
+
+test('linguagem fora da lista sai sem cor e escapada, mesmo sem passar pelo saneador', function () {
+    $block = new HighlightedCodeBlock;
+    $node = (object) ['attrs' => (object) ['language' => 'x" onclick="y'], 'content' => [(object) ['text' => '<b>oi</b>']]];
+
+    expect($block->renderHTML($node)['content'])->toBe('<pre class="code-block"><code>&lt;b&gt;oi&lt;/b&gt;</code></pre>');
 });
 
 test('cores pelo nome, link seguro e espaços preservados', function () {

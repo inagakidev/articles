@@ -9,6 +9,7 @@ use App\Domain\Accounts\Actions\EnableTwoFactor;
 use App\Http\Responses\EmailVerifiedResponse;
 use App\Http\Responses\LoginLockoutResponse;
 use App\Http\Responses\LoginResponse;
+use App\Http\Responses\LogoutResponse;
 use App\Http\Responses\PasswordResetLinkResponse;
 use App\Http\Responses\VerificationLinkResponse;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -27,6 +28,7 @@ use Laravel\Fortify\Contracts\EmailVerificationNotificationSentResponse;
 use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Contracts\LockoutResponse;
 use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
+use Laravel\Fortify\Contracts\LogoutResponse as LogoutResponseContract;
 use Laravel\Fortify\Contracts\RedirectsIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Contracts\RegisterResponse;
 use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse;
@@ -45,6 +47,7 @@ class FortifyServiceProvider extends ServiceProvider
         $this->app->singleton(LockoutResponse::class, LoginLockoutResponse::class);
         $this->app->singleton(LoginResponseContract::class, LoginResponse::class);
         $this->app->singleton(TwoFactorLoginResponse::class, LoginResponse::class);
+        $this->app->singleton(LogoutResponseContract::class, LogoutResponse::class);
 
         // 2FA só para a administradora, que não pode desligá-lo (RF-017, RF-019)
         $this->app->bind(EnableTwoFactorAuthentication::class, EnableTwoFactor::class);
