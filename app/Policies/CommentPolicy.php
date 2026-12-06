@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Models\Article;
 use App\Models\Comment;
 use App\Models\User;
 
@@ -27,8 +28,11 @@ class CommentPolicy
             return true;
         }
 
-        // O artigo já vem carregado na conversa; na lixeira, busca à parte
-        $owner = $comment->article?->user_id ?? $comment->article()->withTrashed()->value('user_id');
+        // O artigo já vem carregado na conversa; na lixeira, a relação vem
+        // vazia e a autora é buscada à parte
+        /** @var Article|null $article */
+        $article = $comment->article;
+        $owner = $article !== null ? $article->user_id : $comment->article()->withTrashed()->value('user_id');
 
         return (int) $owner === $user->id;
     }
