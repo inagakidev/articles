@@ -52,6 +52,21 @@ test('troca a foto: quadrada, em WebP e sem os metadados', function () {
         ->and(getimagesizefromstring($stored))->toMatchArray([0 => 512, 1 => 512]);
 });
 
+test('a foto, como a capa e as imagens de artigo, reserva a memória da maior imagem aceita (D123)', function () {
+    $before = ini_get('memory_limit');
+    ini_set('memory_limit', '128M');
+
+    try {
+        $this->actingAs(User::factory()->create())
+            ->post(route('avatar.update'), ['avatar' => photoWithExif()])
+            ->assertSessionHasNoErrors();
+
+        expect(ini_get('memory_limit'))->toBe('512M');
+    } finally {
+        ini_set('memory_limit', (string) $before);
+    }
+});
+
 test('trocar de novo apaga a foto anterior', function () {
     $user = User::factory()->create();
     $this->actingAs($user)->post(route('avatar.update'), ['avatar' => photoWithExif()]);

@@ -7,6 +7,7 @@ use App\Models\ArticleImage;
 use App\Models\ArticleVersion;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -278,4 +279,29 @@ test('imagem com resolução acima de 50 megapixels é recusada', function () {
         ->postJson(route('articles.images.store', $article), ['image' => UploadedFile::fake()->image('panorama.png', 10_000, 5_001)])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('image');
+});
+
+test('os arquivos das imagens só saem depois de o banco gravar (D123)', function () {
+    $article = Article::factory()->create();
+    $image = ArticleImage::factory()->for($article)->create();
+    Storage::disk('media')->put($image->path(), 'webp');
+
+    // Desfeita a transação, a linha volta e o arquivo continua lá
+    try {
+        DB::transaction(function () use ($article) {
+            $article->forceDelete();
+
+            throw new RuntimeException('falha depois de apagar');
+        });
+    } catch (RuntimeException) {
+    }
+
+    expect(ArticleImage::query()->whereKey($image->id)->exists())->toBeTrue();
+    Storage::disk('media')->assertExists($image->path());
+
+    // Gravada, o arquivo sai junto
+    DB::transaction(fn () => $article->fresh()->forceDelete());
+
+    expect(ArticleImage::query()->whereKey($image->id)->exists())->toBeFalse();
+    Storage::disk('media')->assertMissing($image->path());
 });

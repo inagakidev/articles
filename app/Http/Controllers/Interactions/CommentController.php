@@ -50,7 +50,11 @@ class CommentController extends Controller
     {
         Gate::authorize('update', $comment);
 
-        $edit->handle($comment, trim($request->validated('body')));
+        try {
+            $edit->handle($comment, trim($request->validated('body')));
+        } catch (InteractionRefused $refused) {
+            throw ValidationException::withMessages(['body' => __($refused->getMessage())]);
+        }
 
         return back();
     }

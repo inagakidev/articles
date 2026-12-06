@@ -41,8 +41,9 @@ class MediaController extends Controller
         // No R2, sem perguntar antes se o arquivo existe: seria uma ida a mais
         // ao bucket por imagem, e o próprio R2 responde 404 se não existir.
         if ($media->usesSignedUrls()) {
-            return redirect()->away($media->signedUrl($path))
-                ->header('Cache-Control', ($public ? 'public' : 'private').', max-age='.$media->redirectMaxAge());
+            // A privada não fica guardada: cada visita pede uma URL nova (D123)
+            return redirect()->away($media->signedUrl($path, $public))
+                ->header('Cache-Control', $public ? 'public, max-age='.$media->redirectMaxAge() : 'private, no-store');
         }
 
         $disk = $media->disk();

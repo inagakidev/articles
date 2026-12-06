@@ -1,5 +1,9 @@
 <?php
 
+use App\Models\ArticleImage;
+use App\Models\User;
+use App\Support\Media\MediaDelivery;
+
 /*
  * Entrega das imagens pelo R2 (D53): URL pré-assinada, estável dentro da
  * hora para o navegador reaproveitar o cache, sem consultar o bucket antes.
@@ -54,6 +58,17 @@ test('o navegador guarda o redirecionamento até a próxima janela', function ()
     $this->travelTo(now()->setTime(14, 40));
 
     $this->get('/media/'.AVATAR)->assertHeader('Cache-Control', 'max-age=1200, public');
+});
+
+test('imagem privada ganha URL de poucos minutos, a partir do pedido, que o navegador não guarda (D123)', function () {
+    $image = ArticleImage::factory()->create();
+
+    $response = $this->actingAs(User::factory()->admin()->create())->get('/media/'.$image->path());
+
+    $response->assertRedirect()->assertHeader('Cache-Control', 'no-store, private');
+    expect($response->headers->get('Location'))
+        ->toContain('X-Amz-Expires='.MediaDelivery::PRIVATE_MINUTES * 60)
+        ->toContain('X-Amz-Date='.now()->utc()->format('Ymd\THis\Z'));
 });
 
 test('caminho fora das fotos de perfil não chega a ser assinado', function () {

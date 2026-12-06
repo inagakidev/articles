@@ -17,10 +17,14 @@ class CommentPolicy
         return $comment->user_id === $user->id;
     }
 
-    /** Quem escreveu e a autora do artigo apagam, sem justificativa (RF-143, RF-144). */
+    /**
+     * Quem escreveu e a autora do artigo apagam, sem justificativa (RF-143,
+     * RF-144). A autora vem mesmo com o artigo na lixeira (D123).
+     */
     public function delete(User $user, Comment $comment): bool
     {
-        return $comment->user_id === $user->id || $comment->article->user_id === $user->id;
+        return $comment->user_id === $user->id
+            || (int) $comment->article()->withTrashed()->value('user_id') === $user->id;
     }
 
     /**

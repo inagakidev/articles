@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Articles\Enums\ArticleState;
 use App\Domain\Audit\Enums\AuditAction;
 use App\Domain\Shared\Enums\PastelColor;
 use App\Models\Article;
@@ -111,6 +112,17 @@ test('quem escreveu edita, e o comentário fica marcado como editado (RF-143)', 
     expect($comment->fresh())->body->toBe('Corrigido')->edited_at->not->toBeNull();
 });
 
+test('com o artigo fora do ar, o comentário não muda mais (D123)', function () {
+    $comment = Comment::factory()->for($this->article)->create(['body' => 'Original']);
+    $this->article->forceFill(['state' => ArticleState::Unpublished])->save();
+
+    $this->actingAs($comment->author)
+        ->put(route('comments.update', $comment), ['body' => 'Mudado depois'])
+        ->assertSessionHasErrors('body');
+
+    expect($comment->fresh())->body->toBe('Original')->edited_at->toBeNull();
+});
+
 test('apagar leva as respostas junto, mesmo de outras pessoas (RF-146)', function () {
     $comment = Comment::factory()->for($this->article)->create();
     $reply = Comment::factory()->replyTo($comment)->create();
@@ -123,6 +135,16 @@ test('apagar leva as respostas junto, mesmo de outras pessoas (RF-146)', functio
 
 test('a autora do artigo apaga comentários no artigo dela (RF-144)', function () {
     $comment = Comment::factory()->for($this->article)->create();
+
+    $this->actingAs(User::factory()->create())->delete(route('comments.destroy', $comment))->assertForbidden();
+    $this->actingAs($this->article->author)->delete(route('comments.destroy', $comment))->assertRedirect();
+
+    expect(Comment::query()->count())->toBe(0);
+});
+
+test('com o artigo na lixeira, apagar comentário de outra pessoa dá 403, não erro (D123)', function () {
+    $comment = Comment::factory()->for($this->article)->create();
+    $this->article->delete();
 
     $this->actingAs(User::factory()->create())->delete(route('comments.destroy', $comment))->assertForbidden();
     $this->actingAs($this->article->author)->delete(route('comments.destroy', $comment))->assertRedirect();
