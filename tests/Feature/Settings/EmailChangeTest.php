@@ -30,7 +30,7 @@ test('pedir a troca avisa os dois endereços e mantém o e-mail atual, confirmad
     $user = User::factory()->create(['email' => 'lia@exemplo.dev']);
 
     $this->actingAs($user)
-        ->post(route('settings.email.store'), ['email' => 'Lia.Nova@Exemplo.dev'])
+        ->post(route('settings.email.store'), ['email' => 'Lia.Nova@Exemplo.dev', 'current_password' => 'password'])
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('security.edit'));
 
@@ -49,12 +49,26 @@ test('pedir a troca avisa os dois endereços e mantém o e-mail atual, confirmad
     Notification::assertSentTo($user, EmailChangeRequested::class);
 });
 
+test('pede a senha atual: sem ela, ou errada, nada muda (D121)', function (?string $password) {
+    $user = User::factory()->create(['email' => 'lia@exemplo.dev']);
+
+    $this->actingAs($user)
+        ->post(route('settings.email.store'), array_filter([
+            'email' => 'nova@exemplo.dev',
+            'current_password' => $password,
+        ]))
+        ->assertSessionHasErrors('current_password');
+
+    expect($user->fresh()->pending_email)->toBeNull();
+    Notification::assertNothingSent();
+})->with(['sem senha' => [null], 'senha errada' => ['errada123']]);
+
 test('recusa o mesmo e-mail, um já usado ou incompleto', function (string $email) {
     User::factory()->create(['email' => 'ocupado@exemplo.dev']);
     $user = User::factory()->create(['email' => 'lia@exemplo.dev']);
 
     $this->actingAs($user)
-        ->post(route('settings.email.store'), ['email' => $email])
+        ->post(route('settings.email.store'), ['email' => $email, 'current_password' => 'password'])
         ->assertSessionHasErrors('email');
 
     expect($user->fresh()->pending_email)->toBeNull();
@@ -62,7 +76,7 @@ test('recusa o mesmo e-mail, um já usado ou incompleto', function (string $emai
 
 test('o link confirma o e-mail novo e registra a troca', function () {
     $user = User::factory()->create(['email' => 'lia@exemplo.dev']);
-    $this->actingAs($user)->post(route('settings.email.store'), ['email' => 'nova@exemplo.dev']);
+    $this->actingAs($user)->post(route('settings.email.store'), ['email' => 'nova@exemplo.dev', 'current_password' => 'password']);
     $user->refresh();
 
     $this->get(confirmationLink($user))->assertRedirect(route('security.edit'));
@@ -81,7 +95,7 @@ test('o link confirma o e-mail novo e registra a troca', function () {
 
 test('o link funciona em outro aparelho, sem login, e leva ao login', function () {
     $user = User::factory()->create();
-    $this->actingAs($user)->post(route('settings.email.store'), ['email' => 'nova@exemplo.dev']);
+    $this->actingAs($user)->post(route('settings.email.store'), ['email' => 'nova@exemplo.dev', 'current_password' => 'password']);
     auth()->logout();
 
     $this->get(confirmationLink($user->fresh()))->assertRedirect(route('login'));
@@ -91,7 +105,7 @@ test('o link funciona em outro aparelho, sem login, e leva ao login', function (
 
 test('depois de 24 horas a troca cai', function () {
     $user = User::factory()->create(['email' => 'lia@exemplo.dev']);
-    $this->actingAs($user)->post(route('settings.email.store'), ['email' => 'nova@exemplo.dev']);
+    $this->actingAs($user)->post(route('settings.email.store'), ['email' => 'nova@exemplo.dev', 'current_password' => 'password']);
     $link = confirmationLink($user->fresh());
 
     $this->travel(25)->hours();
@@ -103,7 +117,7 @@ test('depois de 24 horas a troca cai', function () {
 
 test('cancelar a troca invalida o link já enviado', function () {
     $user = User::factory()->create(['email' => 'lia@exemplo.dev']);
-    $this->actingAs($user)->post(route('settings.email.store'), ['email' => 'nova@exemplo.dev']);
+    $this->actingAs($user)->post(route('settings.email.store'), ['email' => 'nova@exemplo.dev', 'current_password' => 'password']);
     $link = confirmationLink($user->fresh());
 
     $this->actingAs($user)->delete(route('settings.email.destroy'))->assertRedirect(route('security.edit'));
@@ -114,9 +128,9 @@ test('cancelar a troca invalida o link já enviado', function () {
 
 test('um pedido novo invalida o link do anterior', function () {
     $user = User::factory()->create(['email' => 'lia@exemplo.dev']);
-    $this->actingAs($user)->post(route('settings.email.store'), ['email' => 'primeira@exemplo.dev']);
+    $this->actingAs($user)->post(route('settings.email.store'), ['email' => 'primeira@exemplo.dev', 'current_password' => 'password']);
     $old = confirmationLink($user->fresh());
-    $this->actingAs($user)->post(route('settings.email.store'), ['email' => 'segunda@exemplo.dev']);
+    $this->actingAs($user)->post(route('settings.email.store'), ['email' => 'segunda@exemplo.dev', 'current_password' => 'password']);
 
     $this->get($old);
 
@@ -125,7 +139,7 @@ test('um pedido novo invalida o link do anterior', function () {
 
 test('se outra conta passou a usar o e-mail, a troca não acontece', function () {
     $user = User::factory()->create(['email' => 'lia@exemplo.dev']);
-    $this->actingAs($user)->post(route('settings.email.store'), ['email' => 'nova@exemplo.dev']);
+    $this->actingAs($user)->post(route('settings.email.store'), ['email' => 'nova@exemplo.dev', 'current_password' => 'password']);
     User::factory()->create(['email' => 'nova@exemplo.dev']);
 
     $this->get(confirmationLink($user->fresh()));
@@ -137,6 +151,6 @@ test('conta sem confirmar troca o e-mail pela tela de confirmação, não por aq
     $user = User::factory()->unverified()->create();
 
     $this->actingAs($user)
-        ->post(route('settings.email.store'), ['email' => 'nova@exemplo.dev'])
+        ->post(route('settings.email.store'), ['email' => 'nova@exemplo.dev', 'current_password' => 'password'])
         ->assertRedirect(route('verification.notice'));
 });

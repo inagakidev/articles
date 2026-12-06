@@ -4,6 +4,7 @@ use App\Http\Controllers\Interactions\CommentController;
 use App\Http\Controllers\Interactions\FavoriteController;
 use App\Http\Controllers\Interactions\LikeController;
 use App\Http\Controllers\Reports\ReportController;
+use App\Http\Middleware\EnsureTwoFactorConfirmed;
 use Illuminate\Support\Facades\Route;
 
 // Comentários, curtidas e favoritos: só conta confirmada participa (RF-140, D88, D89)
@@ -17,7 +18,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('comments/{comment}', [CommentController::class, 'destroy'])
         ->middleware('throttle:30,1')
         ->name('comments.destroy');
-    Route::delete('comments/{comment}/moderation', [CommentController::class, 'moderate'])->name('comments.moderate');
+    // Moderação: as mesmas portas do painel, ou seja, administradora e 2FA
+    // quando ligado (D121)
+    Route::delete('comments/{comment}/moderation', [CommentController::class, 'moderate'])
+        ->middleware(['can:access-admin', EnsureTwoFactorConfirmed::class, 'throttle:30,1'])
+        ->name('comments.moderate');
 
     Route::middleware('throttle:60,1')->group(function () {
         Route::post('articles/{article}/like', [LikeController::class, 'article'])->name('likes.article.store');

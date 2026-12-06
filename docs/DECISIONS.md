@@ -1280,3 +1280,15 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
 - **Alternativas descartadas:**
     - 2 (paleta mais viva): cores próprias do código, fora da paleta do design system, para um problema que o fundo já resolve.
     - 3 (janela de editor): números de linha e destaque de linha pedem marcação nova no editor e no servidor.
+
+### D121 — Proteção de conta: limites, senha na troca de e-mail e 2FA na moderação
+
+- **Status:** Aprovada (06/12/2026).
+- **Contexto:** a revisão de segurança achou quatro pontos na proteção de conta. O cadastro não tinha limite por rede, então um mesmo IP podia criar contas em série e disparar e-mails de verificação. A confirmação de senha, que libera as ações sensíveis, aceitava tentativas sem limite. A troca de e-mail só pedia a sessão aberta: quem pegasse uma sessão esquecida mudava o e-mail e, depois, a senha. E a moderação de comentários ficava fora do 2FA do painel (D84), mesmo sendo uma ação de administrador.
+- **Decisão:**
+    - O `ThrottleAuthByIp` passa a limitar o cadastro a 5 contas por hora por IP e a confirmação de senha a 6 tentativas por minuto. A resposta volta ao formulário com o erro no campo (`email` no cadastro, `password` na confirmação) e o tempo de espera em minutos.
+    - A troca de e-mail pede a senha atual (`current_password`). Sem ela, ou com ela errada, nada muda e nenhum e-mail sai.
+    - A moderação de comentário passa a usar o mesmo `EnsureTwoFactorConfirmed` do painel, além de `can:access-admin` e de um limite de 30 por minuto. Enquanto `auth.admin_two_factor` estiver desligado, nada muda para o administrador; quando ligar, a moderação pede o 2FA como o resto do painel.
+- **Alternativas descartadas:**
+    - Limite por e-mail no cadastro: o e-mail é novo a cada tentativa, então só o IP segura a série.
+    - Pedir a senha só na confirmação do novo e-mail: o link vai para o endereço novo, que é justamente o de quem tomou a sessão.

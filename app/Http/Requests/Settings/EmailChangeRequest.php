@@ -2,14 +2,20 @@
 
 namespace App\Http\Requests\Settings;
 
+use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 
-/** E-mail novo de uma conta confirmada (RF-030): válido, livre e diferente do atual. */
+/**
+ * E-mail novo de uma conta confirmada (RF-030): válido, livre e diferente do
+ * atual. Pede a senha atual, para uma sessão esquecida aberta não virar a
+ * perda da conta (D121).
+ */
 class EmailChangeRequest extends FormRequest
 {
+    use PasswordValidationRules;
     use ProfileValidationRules;
 
     protected function prepareForValidation(): void
@@ -22,6 +28,7 @@ class EmailChangeRequest extends FormRequest
     {
         return [
             'email' => [...$this->emailRules($this->user()->id), 'different:current_email'],
+            'current_password' => $this->currentPasswordRules(),
         ];
     }
 
