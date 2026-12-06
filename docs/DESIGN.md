@@ -241,6 +241,7 @@ Tokens acrescentados na implementação (status **Preliminar**):
 | Surface elevated        | `--color-surface-elevated`                                            | `#FFFFFF`                         | Neutro              | Preliminar | Menus, popovers, modais. No claro, a elevação vem de `shadow-*` + `--color-border`, nunca só da sombra |
 | Surface muted           | `--color-surface-muted`                                               | `#F7F3FF`                         | Lavender 50         | Aprovado   | Áreas de apoio, blocos secundários                                                                     |
 | Surface band            | `--color-surface-band`                                                | `#F7F3FF`                         | Lavender 50         | Aprovado   | Faixa do topo da leitura (D119)                                                                        |
+| Code background         | `--color-code-bg`                                                     | `#292638`                         | Ink                 | Aprovado   | Painel dos blocos de código, sempre escuro (D120)                                                      |
 | Surface selected        | `--color-surface-selected`                                            | `#EDE4FF`                         | Lavender 100        | Aprovado   | Item de navegação ativo, linha/opção selecionada                                                       |
 | Surface hover           | `--color-surface-hover`                                               | `#F8F5FC`                         | Neutro              | Aprovado   | Hover de itens de lista, cards clicáveis, botões terciários                                            |
 | Text primary            | `--color-text-primary`                                                | `#292638`                         | Neutro              | Aprovado   | Títulos, corpo, rótulos                                                                                |
@@ -271,6 +272,7 @@ Tokens acrescentados na implementação (status **Preliminar**):
 | Surface elevated        | `--color-surface-elevated` | `#3A344A`                         | Neutro escuro       | Aprovado                              | Menus, popovers, modais. No escuro a elevação vem principalmente da cor da superfície |
 | Surface muted           | `--color-surface-muted`    | `#3F3850`                         | Neutro escuro       | Preliminar                            | Áreas de apoio                                                                        |
 | Surface band            | `--color-surface-band`     | `#1E1A2B`                         | Neutro escuro       | Aprovado                              | Faixa do topo da leitura, mais funda que o fundo (D119)                               |
+| Code background         | `--color-code-bg`          | `#1E1A2B`                         | Neutro escuro       | Aprovado                              | Blocos de código, mais fundos que a página, com borda e sombra (D120)                 |
 | Surface selected        | `--color-surface-selected` | `#4A3D66`                         | Lavanda escura      | Preliminar                            | Item ativo, seleção                                                                   |
 | Surface hover           | `--color-surface-hover`    | `#3F3850`                         | Neutro escuro       | Preliminar                            | Hover                                                                                 |
 | Text primary            | `--color-text-primary`     | `#FFFFFF`                         | ---                 | Aprovado                              | Títulos, corpo                                                                        |
@@ -1167,6 +1169,9 @@ Estilo **editorial moderno**:
   cima, para as partes se separarem de verdade.
 - Pequenos detalhes coloridos sem competir com o conteúdo.
 - Espaçamento generoso entre parágrafos e seções.
+- Blocos de código num painel escuro nos dois temas. No escuro, o painel
+  fica mais fundo que a página, com borda e sombra, para não se misturar
+  com o fundo (D120).
 - Links no corpo do artigo são sempre sublinhados, além da cor
   `primary-text`. Isso os distingue do texto colorido da paleta do
   editor (§2.11) e atende ao WCAG 1.4.1.

@@ -1267,3 +1267,16 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - A (manchete larga): as ações numa linha embaixo do título repetem a barra lateral que já existe e empurram o texto para baixo.
     - C (índice em destaque): o quadro de cartões do sumário antes do texto ocupa muito espaço em artigos com muitas partes e tira o sumário do lado na hora em que mais se usa.
 - **Revisa:** a D112 na largura da capa, que sai da largura do texto para a largura da página; a posição dela, em cima do título, não muda.
+
+### D120 — Blocos de código destacados no tema escuro
+
+- **Status:** Aprovada (06/12/2026).
+- **Contexto:** os blocos de código usavam o painel `brand-ink` (`#292638`), que é a mesma cor do fundo da página no tema escuro. Sem borda, o código se misturava com o texto em volta. O canvas "Editor de artigos he4rt ink — 3 propostas" trouxe, na seção "Código no tema escuro — três jeitos de destacar", três caminhos: 1 (painel mais fundo), 2 (painel fundo e paleta mais viva) e 3 (janela de editor, com números de linha e destaque de linha). A escolhida foi a 1.
+- **Decisão:**
+    - O fundo dos blocos vira um token próprio, `--color-code-bg`: no claro continua `#292638`, que já se destaca sobre o papel; no escuro passa a `#1E1A2B`, o mesmo tom da faixa do topo da leitura (D119).
+    - No escuro, o bloco ganha borda lavanda translúcida e sombra, e a barra com a linguagem e o "Copiar" fica um pouco mais clara que o código.
+    - As cores do código continuam os pastéis do design system. Sobre o fundo mais escuro, o contraste delas só aumenta.
+    - Vale para o editor, a prévia e a leitura, que usam o mesmo `.article-body` (D80).
+- **Alternativas descartadas:**
+    - 2 (paleta mais viva): cores próprias do código, fora da paleta do design system, para um problema que o fundo já resolve.
+    - 3 (janela de editor): números de linha e destaque de linha pedem marcação nova no editor e no servidor.
