@@ -1320,6 +1320,19 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - Entregar as imagens privadas pela própria aplicação, sem URL assinada: cada imagem passaria pelo PHP, para um risco que o prazo curto já resolve.
     - Apagar os arquivos por uma tarefa na fila: o `afterCommit` resolve sem mais uma peça para acompanhar.
 
+### D124 — Skill de UI/UX para revisar interfaces
+
+- **Status:** Aprovada (07/12/2026).
+- **Contexto:** a skill [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (licença MIT) reúne 141 regras de UX, acessibilidade e responsividade, guias por stack (React, Laravel, Tailwind) e checklists de entrega. Ela também gera design systems inteiros, com paleta, fontes e tokens próprios, o que conflita com o design system do he4rt ink (DESIGN.md, D80 a D120).
+- **Decisão:**
+    - Entra só a skill principal, `ui-ux-pro-max`, versão 2.15.0 (commit `10c9400`), em `.claude/skills/`, versionada no repositório: vale em toda sessão, local ou na nuvem, e para quem clonar o projeto. São 3,5 MB, sem os testes internos do script.
+    - O script de busca usa só a biblioteca padrão do Python e não acessa a rede.
+    - O `AGENTS.md` limita o uso: a skill revisa acessibilidade, interação e qualidade; paleta, fontes, estilo e tokens continuam no DESIGN.md. Fica proibido o modo que gera e grava design system (`--design-system`, `--persist`, `--force`).
+    - Os arquivos ficam como vieram: o formatador e o lint ignoram `.claude/skills/`. Para atualizar, copia-se a pasta de novo de uma versão publicada e a versão é anotada aqui.
+- **Alternativas descartadas:**
+    - Instalar como plugin do Claude Code: vale só na máquina de quem instala e não chega às sessões na nuvem.
+    - As outras seis skills do pacote (logo, marca, banners, slides, estilos e design system): geram material visual fora do design system, e algumas chamam serviços externos.
+
 ### D125 — Leitura no celular: alvos de toque, sumário e data
 
 - **Status:** Aprovada (07/12/2026).

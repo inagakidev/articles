@@ -14,6 +14,14 @@ Todas as decisões e implementações deste projeto seguem estas diretrizes. O o
 
 Mudanças de stack ou de decisão passam primeiro pelo `DECISIONS.md`.
 
+### Skill de UI/UX
+
+A skill `ui-ux-pro-max` (`.claude/skills/`) serve para revisar acessibilidade, interação, responsividade e qualidade de interface (D124). O visual do he4rt ink continua definido pelo [docs/DESIGN.md](docs/DESIGN.md) e pelos tokens:
+
+- Paleta, fontes, estilo e tokens não mudam por sugestão da skill; mudança assim passa pelo `DECISIONS.md`.
+- Não usar `--design-system`, `--persist` nem `--force`, e não criar a pasta `design-system/`.
+- Usar a busca por domínio (`--domain ux`, `--stack react`, `--stack laravel`) e os checklists de `references/`.
+
 ## 2. Princípios de engenharia
 
 ### SOLID
