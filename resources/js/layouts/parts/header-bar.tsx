@@ -14,7 +14,8 @@ export const pressable =
 /** Ferramentas (tema, idioma, pausa, busca): redondas, na cor de link, com
  * o ícone que inclina no hover. */
 export const toolClass = cn(
-    'size-10 shrink-0 rounded-full px-0 text-primary-text',
+    // 40 px no desenho, 44 px de alvo em tela de toque (D125)
+    'touch-target relative size-10 shrink-0 rounded-full px-0 text-primary-text',
     pressable,
     '[&_svg]:transition-transform [&_svg]:duration-(--duration-slow) [&_svg]:ease-spring motion-safe:hover:[&_svg]:scale-108 motion-safe:hover:[&_svg]:-rotate-15',
 );

@@ -71,7 +71,7 @@ export default function LikeButton({
 
     const sizes =
         size === 'sm'
-            ? 'h-8 gap-1 rounded-full px-2 text-caption [&_svg]:size-4'
+            ? 'relative h-8 touch-target gap-1 rounded-full px-2 text-caption [&_svg]:size-4'
             : 'min-h-10 w-10 flex-col gap-1.5 rounded-full py-2 text-xs leading-3 [&_svg]:size-5';
     const interactive =
         'action-press inline-flex items-center justify-center font-bold outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:bg-surface-selected';

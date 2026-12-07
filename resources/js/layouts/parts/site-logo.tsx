@@ -22,7 +22,10 @@ export default function SiteLogo({
     return (
         <Link
             href={home()}
-            className={cn('flex items-center rounded-full', className)}
+            className={cn(
+                'touch-target relative flex items-center rounded-full',
+                className,
+            )}
         >
             {compactOnMobile ? (
                 <>

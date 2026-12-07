@@ -130,7 +130,7 @@ export default function CommentItem({
                     {total > 0 && (
                         <button
                             type="button"
-                            className="thread-node"
+                            className="thread-node touch-target"
                             aria-expanded="true"
                             aria-label={tc('comments.collapse', total, {
                                 name: comment.author.name,
@@ -230,6 +230,7 @@ export default function CommentItem({
                                 type="button"
                                 variant="subtle"
                                 size="sm"
+                                className="touch-target relative"
                                 aria-expanded={replying}
                                 onClick={() =>
                                     thread.onReply(replying ? null : comment.id)
@@ -245,7 +246,7 @@ export default function CommentItem({
                                     aria-label={t('comments.more', {
                                         name: comment.author.name,
                                     })}
-                                    className="ml-auto inline-flex size-8 items-center justify-center rounded-xl text-text-secondary hover:bg-surface-hover"
+                                    className="touch-target relative ml-auto inline-flex size-8 items-center justify-center rounded-xl text-text-secondary hover:bg-surface-hover"
                                 >
                                     <MoreHorizontal
                                         aria-hidden="true"

@@ -101,7 +101,7 @@ export default function AccountMenu({
             <DropdownMenuTrigger
                 aria-label={t('site.account.menu', { name: user.name })}
                 className={cn(
-                    'shrink-0 rounded-full ring-offset-2 ring-offset-surface data-[state=open]:ring-2 data-[state=open]:ring-text-primary',
+                    'touch-target relative shrink-0 rounded-full ring-offset-2 ring-offset-surface data-[state=open]:ring-2 data-[state=open]:ring-text-primary',
                     className,
                 )}
             >

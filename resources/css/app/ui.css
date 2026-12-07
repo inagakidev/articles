@@ -1,5 +1,22 @@
 /* Componentes de interface: entradas em sequência, órbita, confete, políticas e links do texto. */
 @layer components {
+    /*
+     * Alvo de toque: em tela de toque, a área que recebe o toque chega a
+     * 44×44 px sem mudar o desenho do botão (D125). O elemento precisa estar
+     * posicionado (relative, absolute).
+     */
+    @media (pointer: coarse) {
+        .touch-target::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: max(100%, 2.75rem);
+            height: max(100%, 2.75rem);
+            translate: -50% -50%;
+        }
+    }
+
     /* Filhos que entram um depois do outro (telas de entrar e criar conta) */
     .stagger > * {
         animation: var(--animate-rise);

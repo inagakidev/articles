@@ -1332,3 +1332,15 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
 - **Alternativas descartadas:**
     - Instalar como plugin do Claude Code: vale só na máquina de quem instala e não chega às sessões na nuvem.
     - As outras seis skills do pacote (logo, marca, banners, slides, estilos e design system): geram material visual fora do design system, e algumas chamam serviços externos.
+
+### D125 — Leitura no celular: alvos de toque, sumário e data
+
+- **Status:** Aprovada (07/12/2026).
+- **Contexto:** a revisão de UX da página do artigo achou três pontos no celular. As ações dos comentários (curtir, responder, "Mais ações", recolher a conversa), o avatar e o logo do cabeçalho têm de 30 a 40 px, abaixo dos 44 px de alvo de toque. O sumário só marcava um título quando ele encostava no cabeçalho, então a seção já em leitura no alto da tela ficava sem marca. E a linha "Publicado em … · Atualizado em …" quebrava no meio de uma data.
+- **Decisão:**
+    - **Alvo de toque:** a classe `touch-target` cria, só em tela de toque (`pointer: coarse`), uma área invisível de no mínimo 44×44 px em volta do controle, sem mudar o desenho nem o espaçamento. Vale para as ações do comentário, o avatar, o logo e as ferramentas do cabeçalho. O controle precisa estar posicionado.
+    - **Sumário:** a linha que decide o título atual fica a um terço da altura da tela, nunca acima do cabeçalho (120 px).
+    - **Data:** cada data é uma peça que não quebra. No celular, a atualização vai para a linha de baixo, sem o ponto separador.
+- **Alternativas descartadas:**
+    - Aumentar os botões para 44 px: os comentários ficariam mais altos e o desenho do D118 mudaria, por um ganho que a área invisível já entrega.
+    - Marcar o sumário pelo `IntersectionObserver`: troca a conta simples de hoje por outra peça, sem resolver melhor o caso.

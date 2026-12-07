@@ -124,6 +124,26 @@ describe('leitura do artigo', () => {
         );
     });
 
+    it('cada data quebra inteira; no celular, a atualização desce de linha (D125)', () => {
+        render(
+            <Show
+                article={{ ...article, updatedAt: '2026-11-14' }}
+                {...social}
+            />,
+        );
+
+        const published = screen.getByText('Publicado em');
+        const updated = screen.getByText(/Atualizado em/);
+
+        expect(published).toHaveClass('whitespace-nowrap');
+        expect(updated).toHaveClass('whitespace-nowrap', 'max-sm:block');
+        expect(updated.previousElementSibling).toHaveAttribute(
+            'aria-hidden',
+            'true',
+        );
+        expect(updated.previousElementSibling).toHaveClass('max-sm:hidden');
+    });
+
     it('no fim, leva a mais artigos da mesma categoria', () => {
         render(<Show article={article} {...social} />);
 
@@ -296,6 +316,54 @@ describe('leitura do artigo', () => {
         expect(
             screen.getByLabelText('Escreva sua resposta'),
         ).toBeInTheDocument();
+    });
+
+    it('as ações do comentário ganham alvo de toque de 44px (D125)', () => {
+        Object.assign(testPage.props, {
+            auth: { user: { name: 'Lia Martins', email: 'lia@exemplo.dev' } },
+        });
+        render(
+            <Show
+                article={article}
+                likes={{ ...social.likes, canLike: true }}
+                favorites={social.favorites}
+                report={social.report}
+                comments={{
+                    total: 2,
+                    canComment: true,
+                    maxLength: 2000,
+                    page: 1,
+                    lastPage: 1,
+                    items: [
+                        comment(1, {
+                            can: {
+                                ...noActions,
+                                like: true,
+                                reply: true,
+                                report: true,
+                            },
+                            replies: [comment(2, { depth: 2 })],
+                        }),
+                    ],
+                }}
+            />,
+        );
+
+        const controls = [
+            screen.getAllByRole('button', { name: 'Responder' })[0],
+            screen.getAllByRole('button', { name: /^Curtir comentário/ })[0],
+            screen.getByRole('button', {
+                name: 'Recolher a resposta ao comentário de Bia Tanaka',
+            }),
+            screen.getAllByRole('button', {
+                name: 'Mais ações do comentário de Bia Tanaka',
+            })[0],
+        ];
+
+        controls.forEach((control) => {
+            expect(control).toHaveClass('touch-target');
+            expect(control.className).toMatch(/\b(relative|thread-node)\b/);
+        });
     });
 
     it('trilha colorida: o tronco na cor de quem tem respostas, a curva na de quem foi respondido (D118)', () => {
