@@ -71,6 +71,8 @@ export default defineConfig({
             'resources/js/routes/**',
             'resources/js/wayfinder/**',
             'design/**',
+            // Skill de terceiros, copiada como veio (D124)
+            '.claude/skills/**',
         ],
         options: {
             denyWarnings: true,
@@ -90,6 +92,8 @@ export default defineConfig({
             'resources/js/components/ui/*',
             'resources/views/mail/*',
             'design/**',
+            // Skill de terceiros, copiada como veio (D124)
+            '.claude/skills/**',
         ],
         sortTailwindcss: {
             functions: ['clsx', 'cn', 'cva'],
