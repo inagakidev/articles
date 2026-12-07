@@ -24,6 +24,15 @@ describe('logo do site', () => {
         ).toBeInTheDocument();
     });
 
+    it('ganha alvo de toque de 44px no celular (D125)', () => {
+        renderLogo();
+
+        expect(screen.getByRole('link', { name: 'he4rt ink' })).toHaveClass(
+            'relative',
+            'touch-target',
+        );
+    });
+
     it('as imagens são decorativas e existem para os dois temas', () => {
         const { container } = renderLogo();
         const images = container.querySelectorAll('img');

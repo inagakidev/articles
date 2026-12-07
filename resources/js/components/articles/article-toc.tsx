@@ -7,12 +7,20 @@ import type { TocItem } from '@/types';
 
 export type { TocItem };
 
-/** Altura do cabeçalho fixo mais uma folga: o título "atual" é o que passou dela. */
-const OFFSET = 120;
+/** Altura do cabeçalho fixo mais uma folga: a linha nunca fica acima dela. */
+const HEADER_OFFSET = 120;
 
 /**
- * Título em que a leitura está: o último que já passou do topo. Antes do
- * primeiro, nenhum.
+ * A linha que decide o título "atual": um terço da tela. O título que já
+ * está no alto da leitura conta, sem esperar encostar no cabeçalho (D125).
+ */
+function readingLine(): number {
+    return Math.max(HEADER_OFFSET, window.innerHeight / 3);
+}
+
+/**
+ * Título em que a leitura está: o último que já passou da linha de leitura.
+ * Antes do primeiro, nenhum.
  */
 function useActiveHeading(items: TocItem[]): string | null {
     const [active, setActive] = useState<string | null>(null);
@@ -27,11 +35,12 @@ function useActiveHeading(items: TocItem[]): string | null {
         function update() {
             frame = 0;
             let current: string | null = null;
+            const line = readingLine();
 
             for (const item of items) {
                 const heading = document.getElementById(item.id);
 
-                if (heading && heading.getBoundingClientRect().top <= OFFSET) {
+                if (heading && heading.getBoundingClientRect().top <= line) {
                     current = item.id;
                 }
             }

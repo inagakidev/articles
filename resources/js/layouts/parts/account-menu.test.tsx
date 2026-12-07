@@ -22,6 +22,16 @@ describe('menu da conta', () => {
         Object.assign(testPage, { url: '/' });
     });
 
+    it('o avatar ganha alvo de toque de 44px no celular (D125)', () => {
+        const trigger = open({
+            name: 'Lia Martins',
+            email: 'lia@exemplo.dev',
+            is_admin: false,
+        });
+
+        expect(trigger).toHaveClass('relative', 'touch-target');
+    });
+
     it('não aparece para visitante', () => {
         expect(open(null)).toBeNull();
     });

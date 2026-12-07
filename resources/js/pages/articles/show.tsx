@@ -64,18 +64,33 @@ export default function Show({
             <ArticleView
                 article={article}
                 byline={
+                    // Cada data numa peça só; no celular, a atualização vai
+                    // para a linha de baixo, sem o ponto (D125)
                     <>
-                        {t('reading.published_on')}{' '}
-                        <time dateTime={article.publishedAt}>
-                            {formatShortDate(locale, article.publishedAt)}
-                        </time>
+                        <span className="whitespace-nowrap">
+                            {t('reading.published_on')}{' '}
+                            <time dateTime={article.publishedAt}>
+                                {formatShortDate(locale, article.publishedAt)}
+                            </time>
+                        </span>
                         {article.updatedAt && (
                             <>
-                                {' · '}
-                                {t('reading.updated_on')}{' '}
-                                <time dateTime={article.updatedAt}>
-                                    {formatShortDate(locale, article.updatedAt)}
-                                </time>
+                                <span
+                                    aria-hidden="true"
+                                    className="max-sm:hidden"
+                                >
+                                    {' · '}
+                                </span>
+                                <span className="whitespace-nowrap max-sm:block">
+                                    {' '}
+                                    {t('reading.updated_on')}{' '}
+                                    <time dateTime={article.updatedAt}>
+                                        {formatShortDate(
+                                            locale,
+                                            article.updatedAt,
+                                        )}
+                                    </time>
+                                </span>
                             </>
                         )}
                     </>
