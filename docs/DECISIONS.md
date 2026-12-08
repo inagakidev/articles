@@ -1397,6 +1397,18 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - Salvar automaticamente: nome de usuário e e-mail têm validação e efeitos que pedem um ato explícito.
     - Abas com rolagem horizontal: escondem a terceira aba e não mostram que há mais.
 
+### D129 — Avisos (toasts) com fundo sólido
+
+- **Status:** Aprovada (08/12/2026).
+- **Contexto:** a auditoria dos estados da interface achou os avisos do canto da tela transparentes, como o de "artigo enviado". O `Toaster` passava `var(--popover)`, `var(--popover-foreground)` e `var(--border)` ao Sonner. Essas variáveis não existem: os tokens do tema usam o prefixo `--color-`. O navegador descartava as três, e o aviso ficava sem fundo, sem borda e com o texto herdado da página. Nenhum outro estado tem esse problema. As barras de vidro (D97) e as faixas tingidas dos alertas no tema escuro são transparentes de propósito e ficam sobre superfícies sólidas.
+- **Decisão:**
+    - **Tokens:** o aviso usa `--color-popover`, `--color-popover-foreground` e `--color-border`, nos dois temas.
+    - **Forma:** cantos `--radius-lg` e a sombra `shadow-lg`, para o aviso se destacar do conteúdo embaixo.
+    - **Tipo:** o ícone leva a cor do tipo (sucesso, erro, atenção, informação). O fundo continua o da superfície, sem as cores fortes do `richColors`.
+- **Alternativas descartadas:**
+    - `richColors` do Sonner: traz uma paleta própria, fora dos tokens (D1).
+    - Declarar `--popover` e `--border` no CSS: duplicaria tokens com dois nomes.
+
 ### D130 — Entrar e telas de conta: papel quadriculado, colagem e cartão com fita
 
 - **Status:** Aprovada (08/12/2026).
