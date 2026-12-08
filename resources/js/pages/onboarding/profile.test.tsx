@@ -109,4 +109,22 @@ describe('primeiro acesso: "Deixe o perfil com a sua cara"', () => {
         );
         post.mockRestore();
     });
+
+    it('a prévia segue o perfil de verdade: nome e @username abaixo da capa (D131)', () => {
+        const { container } = render(
+            <ProfileOnboarding
+                profile={profile}
+                colors={[...COLORS]}
+                bioMax={300}
+            />,
+        );
+
+        const preview = container.querySelector('[aria-hidden=true]');
+        expect(preview).toHaveTextContent('Lia Martins');
+        expect(preview).toHaveTextContent('@lia');
+        expect(ProfileOnboarding.layout).toMatchObject({
+            variant: 'panel',
+            step: 3,
+        });
+    });
 });

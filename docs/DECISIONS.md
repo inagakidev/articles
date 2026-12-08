@@ -1415,3 +1415,19 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - Mensagens separadas por campo: revelariam se o e-mail tem conta.
     - Colagem no celular em tela cheia, antes do formulário: empurra o campo de e-mail para baixo da dobra.
 - **Fica para depois:** o cadastro em três passos (conta, e-mail, perfil), com o indicador discreto e a troca animada entre passos, numa decisão própria.
+
+### D131 — Cadastro em três passos
+
+- **Status:** Aprovada (08/12/2026).
+- **Contexto:** criar conta, confirmar o e-mail e montar o perfil eram três telas com caras diferentes. O cadastro usava o painel do mascote, a confirmação usava um cartão e o perfil usava o layout público. Nada dizia em que ponto do caminho a pessoa estava. A prévia do perfil (versão compacta) punha o nome ao lado da foto, sobre a capa, o que o perfil de verdade não faz.
+- **Decisão:**
+    - **Mesmo layout:** os três passos usam o `AuthLayout` em `panel` (D130), com papel, colagem e cartão com fita. O layout continua montado entre eles, então só o conteúdo troca.
+    - **Passos:** 1. Sua conta (`auth/register`), 2. Confirmar e-mail (`auth/verify-email`), 3. Seu perfil, opcional (`onboarding/profile`).
+    - **Indicador discreto:** no topo do cartão, três pontos e "Passo N de 3 · Nome". O ponto atual se alonga, com transição de 600 ms. Para o leitor de tela, a lista diz o que foi concluído e marca `aria-current="step"`.
+    - **Troca de passo:** as etiquetas novas se colam uma a uma (D130), o conteúdo do cartão sobe com a entrada escalonada e o mascote muda junto. O foco vai para o título do passo novo, que aponta o "Passo N de 3" por `aria-describedby`. Com movimento reduzido ou "Pausar animações", a troca é imediata.
+    - **Colagens:** passo 1, "rascunho, / revisão / e publicação." (mascote escrevendo); passo 2, "confirma / o e-mail / e escreve." (esperando); passo 3, "sua cor, / sua foto / e sua bio." (comemorando).
+    - **Prévia do perfil:** a etapa 3 usa a versão completa, igual ao perfil: capa, foto sobre a borda da capa e, abaixo, nome, @username e bio.
+    - **Links:** sem sublinhado (D130). "Termos de uso" e "Política de privacidade" usam o marca-texto; "Entrar" e "Sair e entrar com outra conta" viram pílula e marca-texto. O "Voltar ao início" da confirmação sai do cartão, porque o topo do layout já o tem.
+- **Alternativas descartadas:**
+    - Barra de progresso com os nomes dos três passos: ocupa uma linha a mais no celular e repete o título do cartão.
+    - Animar a altura do cartão entre passos: o conteúdo de cada passo tem altura bem diferente, e o salto ficava mais visível que a troca.

@@ -62,14 +62,19 @@ describe('confira seu e-mail', () => {
         expect(screen.queryByLabelText('Novo e-mail')).toBeNull();
     });
 
-    it('deixa voltar ao início ou sair para entrar com outra conta', () => {
+    it('deixa sair para entrar com outra conta (o início fica no topo do layout)', () => {
         render(<VerifyEmail email="lia@exemplo.dev" />);
 
         expect(
-            screen.getByRole('link', { name: 'Voltar ao início' }),
-        ).toHaveAttribute('href', '/');
-        expect(
             screen.getByRole('link', { name: 'Sair e entrar com outra conta' }),
         ).toHaveAttribute('href', '/logout');
+    });
+
+    it('é o passo 2 do cadastro, com a colagem de "falta pouco" (D131)', () => {
+        expect(VerifyEmail.layout).toMatchObject({
+            variant: 'panel',
+            step: 2,
+            art: 'esperando',
+        });
     });
 });
