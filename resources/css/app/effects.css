@@ -211,16 +211,31 @@
         outline-offset: 3px;
     }
 
-    /* Entra ao rolar até a seção */
+    /*
+     * Entra ao rolar até a seção: sobe um pouco, sem transparência. Presa à
+     * rolagem, a entrada fica parada no meio quando a seção para cortada na
+     * borda da tela, e o texto tem de continuar legível ali (D135).
+     */
     @supports (animation-timeline: view()) {
         .reveal {
-            animation: rise linear both;
+            animation: scroll-rise linear both;
             animation-timeline: view();
             animation-range: entry 5% entry 45%;
         }
     }
+    @keyframes scroll-rise {
+        from {
+            transform: translateY(24px);
+        }
+        to {
+            transform: none;
+        }
+    }
 
-    /* "Como funciona": ao entrar na tela, o card cresce e aparece ("pop"), preso à rolagem. */
+    /*
+     * "Como funciona": ao entrar na tela, o card cresce ("pop"), preso à
+     * rolagem e sem transparência, como o .reveal.
+     */
     @supports (animation-timeline: view()) {
         .stack-pop {
             animation: stack-pop linear both;
@@ -230,11 +245,9 @@
     }
     @keyframes stack-pop {
         from {
-            opacity: 0;
             transform: translateY(48px) scale(0.92);
         }
         to {
-            opacity: 1;
             transform: none;
         }
     }
