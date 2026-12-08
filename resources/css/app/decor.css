@@ -63,6 +63,7 @@
     .sticker-strip {
         display: inline-block;
         padding: 0.12em 0.4em 0.16em;
+        white-space: nowrap;
         border-radius: 6px;
         font-family: var(--font-display);
         font-weight: 800;
