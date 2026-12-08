@@ -257,5 +257,4 @@ Register.layout = {
         ],
     },
     title: 'account.register.title',
-    description: 'account.register.description',
 } satisfies AuthLayoutProps;

@@ -1468,5 +1468,6 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Coluna mais baixa:** mascote de 160 px no computador, etiquetas de 52 px e espaços menores. O `main` usa `py-6` no computador, e o rodapé tem menos espaço embaixo.
     - **Cartão:** espaço de 16 px entre os blocos e menos espaço em cima e embaixo.
     - **Foco no título:** o `h1` que recebe o foco na troca de passo (D131) não mostra o anel, porque não é um controle.
-- **Resultado:** entrar cabe sem rolagem em 1280×720, 1440×900, 1880×946 e 390×844. Criar conta tem cinco campos e dois aceites, e no computador o cartão tem 804 px: em telas mais baixas que cerca de 1000 px, a rolagem é só a do formulário.
+    - **Criar conta sem texto de apoio:** sai o "Leva um minuto…", que repetia o "Passo 1 de 3" (D131) e empurrava o formulário para baixo.
+- **Resultado:** entrar cabe sem rolagem em 1280×720, 1440×900, 1880×946 e 390×844, e criar conta cabe em 1880×946. Em telas mais baixas, a rolagem é só a do formulário de cadastro (cinco campos e dois aceites).
 - **Alternativas descartadas:** chaves diferentes nos dois mascotes. Resolve o bug, mas mantém duas imagens na página quando uma basta.
