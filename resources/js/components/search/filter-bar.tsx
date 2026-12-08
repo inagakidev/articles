@@ -164,7 +164,7 @@ export function useFilterBar({
                 <div className="flex flex-col gap-1.5">
                     <label
                         htmlFor={`${page}-ordem`}
-                        className="text-caption font-bold"
+                        className="text-caption font-bold max-sm:sr-only"
                     >
                         {t('search.sort.label')}
                     </label>

@@ -90,8 +90,8 @@ describe('listagem de artigos', () => {
         ).toBeInTheDocument();
     });
 
-    it('a abertura mostra as categorias num leque, cada uma levando aos artigos dela (D116)', () => {
-        render(
+    it('a abertura é curta: título e convite para escrever, sem o leque (D136)', () => {
+        const { container } = render(
             <ArticlesIndex
                 categories={categories}
                 query={query()}
@@ -101,17 +101,32 @@ describe('listagem de artigos', () => {
             />,
         );
 
-        const fan = screen.getByRole('list', { name: 'Categorias' });
-        expect(within(fan).getAllByRole('link')).toHaveLength(2);
-        expect(
-            within(fan).getByRole('link', { name: 'DevOps' }),
-        ).toHaveAttribute('href', '/artigos?categoria=devops#artigos');
         expect(
             screen.getByRole('heading', {
                 level: 1,
                 name: /revisados antes de ir ao ar/,
             }),
         ).toBeInTheDocument();
+        // As categorias ficam só nos chips, e o selo não é link
+        expect(screen.queryByRole('list', { name: 'Categorias' })).toBeNull();
+        expect(
+            screen.queryByRole('link', { name: /Feito pela comunidade/ }),
+        ).toBeNull();
+        expect(
+            screen.queryByRole('link', { name: /Explorar artigos/ }),
+        ).toBeNull();
+        for (const link of screen.getAllByRole('link', {
+            name: 'Começar a escrever',
+        })) {
+            expect(link).toHaveAttribute('href', '/register');
+        }
+        expect(
+            screen.getByRole('heading', {
+                name: 'Publicar aqui leva três passos',
+            }),
+        ).toBeInTheDocument();
+        // O bloco de passos não tem mais mascote
+        expect(container.querySelectorAll('[data-mascot]')).toHaveLength(0);
     });
 
     it('na categoria escolhida, o título e o filtro dizem qual é', () => {
@@ -174,6 +189,16 @@ describe('listagem de artigos', () => {
         ).toBeInTheDocument();
         expect(
             screen.queryByRole('navigation', { name: 'Categorias' }),
+        ).toBeNull();
+        // Só o convite do estado vazio: sem o bloco de passos e sem o botão
+        // da abertura repetindo o mesmo convite (D136)
+        expect(
+            screen.getAllByRole('link', { name: 'Começar a escrever' }),
+        ).toHaveLength(1);
+        expect(
+            screen.queryByRole('heading', {
+                name: 'Publicar aqui leva três passos',
+            }),
         ).toBeNull();
     });
 
