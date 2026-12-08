@@ -1,13 +1,10 @@
-import { router } from '@inertiajs/react';
 import { Camera, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import type { ChangeEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import InputError from '@/components/ui/input-error';
+import { useProfileImage } from '@/hooks/use-profile-image';
 import { Spinner } from '@/components/ui/spinner';
 import UserAvatar from '@/components/ui/user-avatar';
 import { useTranslation } from '@/lib/i18n';
-import { destroy, update } from '@/routes/avatar';
 import type { PastelTone } from '@/types';
 
 /**
@@ -25,53 +22,8 @@ export default function AvatarField({
     color?: PastelTone | null;
 }) {
     const { t } = useTranslation();
-    const input = useRef<HTMLInputElement>(null);
-    const [preview, setPreview] = useState<string | null>(null);
-    const [busy, setBusy] = useState(false);
-    const [error, setError] = useState<string | undefined>();
-
-    useEffect(
-        () => () => {
-            if (preview) {
-                URL.revokeObjectURL(preview);
-            }
-        },
-        [preview],
-    );
-
-    function choose(event: ChangeEvent<HTMLInputElement>) {
-        const file = event.target.files?.[0];
-        event.target.value = '';
-
-        if (!file) {
-            return;
-        }
-
-        setError(undefined);
-        setPreview(URL.createObjectURL(file));
-        router.post(
-            update().url,
-            { avatar: file },
-            {
-                forceFormData: true,
-                preserveScroll: true,
-                onStart: () => setBusy(true),
-                onError: (errors) => setError(errors.avatar),
-                onFinish: () => {
-                    setBusy(false);
-                    setPreview(null);
-                },
-            },
-        );
-    }
-
-    function remove() {
-        router.delete(destroy().url, {
-            preserveScroll: true,
-            onStart: () => setBusy(true),
-            onFinish: () => setBusy(false),
-        });
-    }
+    const { preview, busy, error, remove, open, inputProps } =
+        useProfileImage('avatar');
 
     return (
         <div className="flex flex-col gap-2">
@@ -91,24 +43,13 @@ export default function AvatarField({
                 </div>
                 <div className="flex flex-col gap-2">
                     <div className="flex flex-wrap gap-2">
-                        <input
-                            ref={input}
-                            id="avatar"
-                            type="file"
-                            name="avatar"
-                            accept="image/jpeg,image/png,image/webp"
-                            // Escondido: quem abre a escolha é o botão ao lado.
-                            hidden
-                            tabIndex={-1}
-                            onChange={choose}
-                            disabled={busy}
-                        />
+                        <input {...inputProps} />
                         <Button
                             type="button"
                             variant="outline"
                             size="sm"
                             className="touch-target relative"
-                            onClick={() => input.current?.click()}
+                            onClick={open}
                             disabled={busy}
                             aria-describedby={
                                 error

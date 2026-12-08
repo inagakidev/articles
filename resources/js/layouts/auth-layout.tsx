@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { ReactNode } from 'react';
 import type { MascotArt } from '@/components/ui/mascot';
 import Mascot from '@/components/ui/mascot';
@@ -32,7 +33,11 @@ type PanelProps = {
     variant: 'panel';
     /** Pose do mascote (DESIGN §5.3). */
     art?: MascotArt;
-    collage: Collage;
+    /**
+     * Sem colagem, a coluna ao lado do cartão fica para a página, que a
+     * preenche com `AuthAside` (a prévia do perfil, D134).
+     */
+    collage?: Collage;
     /**
      * Título do cartão. Sem ele, a página monta o próprio `h1` (quando o
      * texto leva partes em destaque, como o e-mail em "Confira seu e-mail").
@@ -155,6 +160,7 @@ function PanelLayout({
     const { t } = useTranslation();
     const card = useRef<HTMLDivElement>(null);
     const previousStep = useRef(step);
+    const [aside, setAside] = useState<HTMLElement | null>(null);
 
     // Na troca de passo o layout continua montado: o foco vai para o título
     // novo, que anuncia o passo pelo `aria-describedby` (D131).
@@ -181,38 +187,25 @@ function PanelLayout({
             tabIndex={-1}
             className="flex flex-1 flex-col items-center justify-center gap-6 px-3 pt-2 pb-6 outline-none lg:flex-row lg:items-center lg:gap-14 lg:px-12 lg:py-6"
         >
-            {/* A colagem repete o que o cartão diz: fica fora da árvore de leitura */}
-            <section
-                aria-hidden="true"
-                className="flex w-full max-w-[540px] items-center gap-4 px-2 lg:w-auto lg:max-w-[500px] lg:flex-[0_0_500px] lg:flex-col lg:items-start lg:gap-4"
-            >
-                <div className="flex min-w-0 flex-1 flex-col gap-2 lg:gap-4">
-                    <p className="text-meta font-bold text-text-secondary lg:text-body">
-                        {t(collage.eyebrow)}
-                    </p>
-                    <p className="flex flex-col items-start gap-1.5 text-[clamp(1.25rem,6.6vw,1.75rem)]/[1.15] lg:gap-2.5 lg:text-[3.25rem]/[1.1]">
-                        {collage.strips.map((strip) => (
-                            <span key={strip} className="sticker-strip">
-                                {t(strip)}
-                            </span>
-                        ))}
-                    </p>
-                    {collage.support && (
-                        <p className="hidden max-w-[420px] text-body text-text-secondary lg:block">
-                            {t(collage.support)}
-                        </p>
+            {collage ? (
+                <CollageColumn art={art} collage={collage} />
+            ) : (
+                // Só no computador: no celular a página põe o conteúdo no cartão.
+                <section
+                    aria-hidden="true"
+                    className="relative hidden lg:block lg:flex-[0_0_480px]"
+                >
+                    <div ref={setAside} />
+                    {art && (
+                        <Mascot
+                            key={art}
+                            art={art}
+                            size={150}
+                            className="absolute -top-14 -right-14 z-10 animate-float"
+                        />
                     )}
-                </div>
-                {/* Um só mascote: o tamanho do celular vem do próprio componente (D108) */}
-                {art && (
-                    <Mascot
-                        key={art}
-                        art={art}
-                        size={160}
-                        className="animate-float sm:max-lg:[--mascot-size:7.5rem] lg:self-center"
-                    />
-                )}
-            </section>
+                </section>
+            )}
 
             <TapedCard className="w-full max-w-[540px] px-5 pt-9 pb-7 sm:px-11 sm:pt-9 sm:pb-8 lg:flex-[0_0_540px]">
                 {step && <SignupSteps current={step} />}
@@ -241,11 +234,72 @@ function PanelLayout({
                             {t(description)}
                         </p>
                     )}
-                    {children}
+                    <AsideContext.Provider value={aside}>
+                        {children}
+                    </AsideContext.Provider>
                 </div>
             </TapedCard>
         </main>
     );
+}
+
+/** Colagem ao lado do cartão: linha pequena, três etiquetas e o mascote. */
+function CollageColumn({
+    art,
+    collage,
+}: {
+    art?: MascotArt;
+    collage: Collage;
+}) {
+    const { t } = useTranslation();
+
+    return (
+        // A colagem repete o que o cartão diz: fica fora da árvore de leitura
+        <section
+            aria-hidden="true"
+            className="flex w-full max-w-[540px] items-center gap-4 px-2 lg:w-auto lg:max-w-[500px] lg:flex-[0_0_500px] lg:flex-col lg:items-start lg:gap-4"
+        >
+            <div className="flex min-w-0 flex-1 flex-col gap-2 lg:gap-4">
+                <p className="text-meta font-bold text-text-secondary lg:text-body">
+                    {t(collage.eyebrow)}
+                </p>
+                <p className="flex flex-col items-start gap-1.5 text-[clamp(1.25rem,6.6vw,1.75rem)]/[1.15] lg:gap-2.5 lg:text-[3.25rem]/[1.1]">
+                    {collage.strips.map((strip) => (
+                        <span key={strip} className="sticker-strip">
+                            {t(strip)}
+                        </span>
+                    ))}
+                </p>
+                {collage.support && (
+                    <p className="hidden max-w-[420px] text-body text-text-secondary lg:block">
+                        {t(collage.support)}
+                    </p>
+                )}
+            </div>
+            {/* Um só mascote: o tamanho do celular vem do próprio componente (D108) */}
+            {art && (
+                <Mascot
+                    key={art}
+                    art={art}
+                    size={160}
+                    className="animate-float sm:max-lg:[--mascot-size:7.5rem] lg:self-center"
+                />
+            )}
+        </section>
+    );
+}
+
+const AsideContext = createContext<HTMLElement | null>(null);
+
+/**
+ * Conteúdo da coluna ao lado do cartão, quando a página não usa colagem
+ * (D134). Só aparece no computador e é decorativo (`aria-hidden`): o que for
+ * importante precisa estar também no cartão.
+ */
+export function AuthAside({ children }: { children: ReactNode }) {
+    const target = useContext(AsideContext);
+
+    return target ? createPortal(children, target) : null;
 }
 
 function CardLayout({ children }: CardProps & { children: ReactNode }) {

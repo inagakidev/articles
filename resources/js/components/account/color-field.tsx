@@ -22,12 +22,18 @@ export default function ColorField({
     onChange: setColor,
     colors,
     error,
+    compact = false,
 }: {
     name: string;
     value: PastelTone | null;
     onChange: (color: PastelTone | null) => void;
     colors: PastelTone[];
     error?: string;
+    /**
+     * Para o passo do perfil (D134): bolinhas menores no celular, para as
+     * oito caberem numa linha, e a explicação só para o leitor de tela.
+     */
+    compact?: boolean;
 }) {
     const { t } = useTranslation();
     const label = (tone: PastelTone) => t(`color.${tone}` as TranslationKey);
@@ -41,7 +47,14 @@ export default function ColorField({
             )}
         >
             <legend className="sr-only">{t('settings.profile.color')}</legend>
-            <div className="flex flex-wrap gap-2.5">
+            <div
+                className={cn(
+                    'flex flex-wrap',
+                    compact
+                        ? 'gap-1.5 sm:gap-2.5 [&>label]:max-sm:size-[2.125rem]'
+                        : 'gap-2.5',
+                )}
+            >
                 <label
                     title={t('settings.profile.color_auto')}
                     className={cn(SWATCH, pastelTones[toneFor(name)])}
@@ -84,7 +97,13 @@ export default function ColorField({
                     </label>
                 ))}
             </div>
-            <p id="avatar_color-hint" className="text-meta text-text-secondary">
+            <p
+                id="avatar_color-hint"
+                className={cn(
+                    'text-meta text-text-secondary',
+                    compact && 'sr-only',
+                )}
+            >
                 {t('settings.profile.color_hint')}
             </p>
             <InputError id="avatar_color-error" message={error} />

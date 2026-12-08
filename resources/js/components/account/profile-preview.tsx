@@ -43,7 +43,8 @@ export function ProfileCard({
                 className={cn(
                     'flex',
                     compact
-                        ? '-mt-8 items-end gap-3.5 px-5 pb-4.5'
+                        ? // O texto começa abaixo da capa, ao lado da foto
+                          '-mt-8 items-start gap-3.5 px-5 pb-4 [&>div:last-child]:pt-9'
                         : '-mt-11 flex-col gap-3 px-6 pb-6',
                 )}
             >
@@ -70,6 +71,11 @@ export function ProfileCard({
                     </p>
                     {profile.username && !compact && (
                         <p className="mt-1 font-semibold text-text-secondary">
+                            @{profile.username}
+                        </p>
+                    )}
+                    {profile.username && compact && (
+                        <p className="truncate text-meta font-semibold text-text-secondary">
                             @{profile.username}
                         </p>
                     )}

@@ -46,16 +46,13 @@ describe('primeiro acesso: "Deixe o perfil com a sua cara"', () => {
             }),
         ).toBeInTheDocument();
         expect(
-            screen.getByRole('region', { name: '1. Sua cor' }),
+            screen.getByRole('region', { name: 'Sua cor' }),
         ).toBeInTheDocument();
-        const photo = screen.getByRole('region', { name: '2. Foto e capa' });
+        const photo = screen.getByRole('region', { name: 'Foto e capa' });
         expect(
-            within(photo).getByRole('button', { name: 'Adicionar foto' }),
-        ).toBeInTheDocument();
-        expect(
-            within(photo).getByRole('button', { name: 'Adicionar capa' }),
-        ).toBeInTheDocument();
-        expect(screen.getByLabelText('Bio')).toHaveAttribute(
+            within(photo).getAllByRole('button', { name: 'Enviar' }),
+        ).toHaveLength(2);
+        expect(screen.getByLabelText('Uma linha sobre você')).toHaveAttribute(
             'placeholder',
             'Ex.: Back-end, café e bugs que só aparecem em produção.',
         );
@@ -77,7 +74,7 @@ describe('primeiro acesso: "Deixe o perfil com a sua cara"', () => {
         expect(preview).toHaveTextContent('Sua bio aparece aqui');
 
         fireEvent.click(screen.getByRole('radio', { name: 'Lilás' }));
-        fireEvent.change(screen.getByLabelText('Bio'), {
+        fireEvent.change(screen.getByLabelText('Uma linha sobre você'), {
             target: { value: 'Back-end e café.' },
         });
 
@@ -126,5 +123,71 @@ describe('primeiro acesso: "Deixe o perfil com a sua cara"', () => {
             variant: 'panel',
             step: 3,
         });
+    });
+
+    it('cabe numa tela: sem colagem, a prévia vai para o lado do cartão (D134)', () => {
+        expect(ProfileOnboarding.layout).not.toHaveProperty('collage');
+    });
+
+    it('a foto e a capa abrem a mesma escolha de arquivo pelo bloco e pela prévia (D134)', () => {
+        const { container } = render(
+            <ProfileOnboarding
+                profile={profile}
+                colors={[...COLORS]}
+                bioMax={300}
+            />,
+        );
+        const avatarInput = container.querySelector<HTMLInputElement>(
+            'input[type=file][name=avatar]',
+        )!;
+        const coverInput = container.querySelector<HTMLInputElement>(
+            'input[type=file][name=cover]',
+        )!;
+        const openAvatar = vi.spyOn(avatarInput, 'click');
+        const openCover = vi.spyOn(coverInput, 'click');
+
+        // Celular: os botões sobre a prévia
+        fireEvent.click(screen.getByRole('button', { name: 'Adicionar foto' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Adicionar capa' }));
+        // Computador: os blocos de "Foto e capa"
+        const [photoTile, coverTile] = within(
+            screen.getByRole('region', { name: 'Foto e capa' }),
+        ).getAllByRole('button', { name: 'Enviar' });
+        fireEvent.click(photoTile);
+        fireEvent.click(coverTile);
+
+        expect(openAvatar).toHaveBeenCalledTimes(2);
+        expect(openCover).toHaveBeenCalledTimes(2);
+        expect(container.querySelectorAll('input[type=file]')).toHaveLength(2);
+    });
+
+    it('com foto e capa enviadas, os blocos oferecem trocar e remover', () => {
+        render(
+            <ProfileOnboarding
+                profile={{
+                    ...profile,
+                    avatar: '/avatar.webp',
+                    cover: '/capa.webp',
+                }}
+                colors={[...COLORS]}
+                bioMax={300}
+            />,
+        );
+
+        const tiles = within(
+            screen.getByRole('region', { name: 'Foto e capa' }),
+        );
+        expect(tiles.getAllByRole('button', { name: 'Trocar' })).toHaveLength(
+            2,
+        );
+        expect(tiles.getAllByRole('button', { name: 'Remover' })).toHaveLength(
+            2,
+        );
+        expect(
+            screen.getByRole('button', { name: 'Trocar foto' }),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('button', { name: 'Trocar capa' }),
+        ).toBeInTheDocument();
     });
 });

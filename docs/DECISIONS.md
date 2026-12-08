@@ -1471,3 +1471,16 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Criar conta sem texto de apoio:** sai o "Leva um minuto…", que repetia o "Passo 1 de 3" (D131) e empurrava o formulário para baixo.
 - **Resultado:** entrar cabe sem rolagem em 1280×720, 1440×900, 1880×946 e 390×844, e criar conta cabe em 1880×946. Em telas mais baixas, a rolagem é só a do formulário de cadastro (cinco campos e dois aceites).
 - **Alternativas descartadas:** chaves diferentes nos dois mascotes. Resolve o bug, mas mantém duas imagens na página quando uma basta.
+
+### D134 — Seu perfil (passo 3) numa tela só
+
+- **Status:** Aprovada (08/12/2026), ideia A da prancha "Seu perfil (passo 3) numa tela só".
+- **Contexto:** o passo 3 do cadastro (D131) juntou a prévia do perfil, as cores, o seletor completo de foto, a capa grande em 3:1 e a bio. O cartão passava de 1500 px. A colagem ficava centralizada na altura dele, e as etiquetas e o mascote desciam para o meio da página.
+- **Decisão:**
+    - **Prévia no lugar da colagem:** no computador, a prévia do perfil fica ao lado do cartão, com o mascote comemorando em cima. As etiquetas saem, porque a prévia já é a imagem da tela.
+    - **Coluna da página:** a colagem do `AuthLayout` passa a ser opcional. Sem ela, a coluna ao lado do cartão fica para a página, que a preenche com `AuthAside` (um portal). A coluna é decorativa (`aria-hidden`) e só aparece no computador.
+    - **Foto e capa:** no computador, dois blocos pequenos (miniatura, "Enviar" ou "Trocar", e "Remover"). No celular e no tablet, a prévia fica no cartão, com "Adicionar capa" e o botão da câmera em cima dela.
+    - **Envio:** a lógica de enviar e remover foto e capa sai dos dois campos de Configurações para `useProfileImage`. A página tem um `input` de arquivo para cada imagem, aberto pelo bloco ou pelo botão sobre a prévia.
+    - **Cartão:** título e uma frase de apoio ("Tudo aqui é opcional…", só a partir de `sm`), cores sem a explicação visível (fica para o leitor de tela), grupos sem número e bio em duas linhas.
+- **Resultado:** cabe sem rolagem em 1440×900 e 1880×946. No celular (390×844), o cartão termina em 824 px; só os links de termos e privacidade ficam abaixo. Em 1280×720, a página rola 140 px.
+- **Alternativas descartadas:** manter a colagem e pôr uma prévia mini no cartão (ideia B da prancha). Também cabia, mas a prévia ficava pequena e a capa só aparecia na miniatura.
