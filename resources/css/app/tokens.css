@@ -34,6 +34,10 @@
     /* Bordas e foco */
     --color-border: #ede8e1;
     --color-border-strong: #8a8394;
+    /* Marca-texto dos links em destaque (D130) */
+    --color-mark: #ede4ff;
+    --color-mark-hover: #dccbff;
+    --color-mark-fg: #56377f;
     --color-focus: #875ccb;
 
     /* Estados funcionais */
@@ -333,6 +337,9 @@
 
     --color-border: #51465f;
     --color-border-strong: #958aa6;
+    --color-mark: #4a3d66;
+    --color-mark-hover: #5a4a7c;
+    --color-mark-fg: #ffffff;
     --color-focus: #c6acfa;
 
     --color-success-fg: #bdebd9;

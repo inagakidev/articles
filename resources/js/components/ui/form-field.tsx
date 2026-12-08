@@ -19,6 +19,7 @@ export default function FormField({
     label,
     error,
     hint,
+    invalidBy,
     className,
     children,
 }: {
@@ -27,11 +28,20 @@ export default function FormField({
     error?: string;
     /** Texto de apoio abaixo do campo ("Mínimo de 8 caracteres"). */
     hint?: ReactNode;
+    /**
+     * Id de um erro mostrado fora do campo (um aviso que vale para mais de
+     * um campo). Marca o campo como inválido e o liga ao aviso.
+     */
+    invalidBy?: string;
     className?: string;
     children: (field: FieldProps) => ReactNode;
 }) {
     const describedBy =
-        [hint ? `${id}-hint` : null, error ? `${id}-error` : null]
+        [
+            hint ? `${id}-hint` : null,
+            error ? `${id}-error` : null,
+            invalidBy ?? null,
+        ]
             .filter(Boolean)
             .join(' ') || undefined;
 
@@ -42,7 +52,7 @@ export default function FormField({
             </Label>
             {children({
                 id,
-                'aria-invalid': error ? true : undefined,
+                'aria-invalid': error || invalidBy ? true : undefined,
                 'aria-describedby': describedBy,
             })}
             {hint && (

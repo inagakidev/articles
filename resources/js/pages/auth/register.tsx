@@ -245,8 +245,14 @@ function PoliciesSentence() {
 Register.layout = {
     variant: 'panel',
     art: 'apresentando',
-    headline: 'account.register.headline',
-    support: 'account.register.support',
+    collage: {
+        eyebrow: 'account.register.headline',
+        strips: [
+            'account.register.collage.strip1',
+            'account.register.collage.strip2',
+            'account.register.collage.strip3',
+        ],
+    },
     title: 'account.register.title',
     description: 'account.register.description',
 } satisfies AuthLayoutProps;
