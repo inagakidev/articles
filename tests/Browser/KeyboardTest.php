@@ -65,12 +65,13 @@ it('o menu do celular prende o foco e devolve ao botão com Esc', function () {
         ->assertScript("document.activeElement?.getAttribute('aria-label')", 'Menu');
 });
 
-it('"Mais" da barra do celular abre pelo teclado e devolve o foco com Esc', function () {
-    $this->actingAs(User::factory()->create());
+it('"Você" da barra do celular abre pelo teclado e devolve o foco com Esc (D132)', function () {
+    $this->actingAs(User::factory()->create(['username' => 'lia-teclado']));
 
     visit('/artigos')->withLocale('pt-BR')->on()->mobile()
         ->keys('nav button[aria-haspopup="dialog"]', 'Enter')
-        ->assertSee('Mais opções')
+        ->assertVisible('[role="dialog"]')
+        ->assertSee('@lia-teclado')
         ->assertScript(ACTIVE_IN_DIALOG, true)
         ->keys(':focus', 'Escape')
         ->assertMissing('[role="dialog"]')
