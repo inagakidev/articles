@@ -1344,3 +1344,17 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
 - **Alternativas descartadas:**
     - Aumentar os botões para 44 px: os comentários ficariam mais altos e o desenho do D118 mudaria, por um ganho que a área invisível já entrega.
     - Marcar o sumário pelo `IntersectionObserver`: troca a conta simples de hoje por outra peça, sem resolver melhor o caso.
+
+### D126 — Perfil público no celular: ações, denúncia e perfil vazio
+
+- **Status:** Aprovada (08/12/2026).
+- **Contexto:** a revisão de UX do perfil público achou seis pontos. Em telas de 320 px, a linha de ações não quebrava e o cartão cortava "Denunciar perfil" e "Editar perfil", que ficavam sem toque. Os botões tinham 32 px de altura, sem a área de toque da D125. "Denunciar perfil" aparecia com o mesmo peso de "Compartilhar", ao contrário da leitura, onde denunciar fica no "Mais ações". No celular, o cartão ocupava a primeira tela inteira. O perfil vazio da própria pessoa não oferecia um próximo passo. E, no tablet, as ações desciam para a coluna da foto.
+- **Decisão:**
+    - As ações quebram de linha e ganham a área de toque de 44 px (`touch-target`, D125).
+    - Denunciar sai para um menu "Mais ações do perfil" (⋯), como na leitura. O `ReportButton` vira `ReportMenu`, usado só no perfil.
+    - No celular, a foto tem 96 px, o nome 30 px, e a capa e os espaços encolhem. Do tablet para cima, fica como antes.
+    - O cartão passa a ser uma grade: no tablet, as ações ficam alinhadas ao nome e à bio; no desktop, à direita, como antes.
+    - Sem artigos, o próprio perfil mostra "Escrever um artigo", que leva ao editor.
+- **Alternativas descartadas:**
+    - Só o ícone para Compartilhar no celular: o texto deixa claro o que o botão faz, e com a quebra de linha ele cabe.
+    - Esconder a foto ou a capa no celular: elas identificam a pessoa; menores, cumprem o papel sem ocupar a tela.
