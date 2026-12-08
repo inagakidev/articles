@@ -871,6 +871,7 @@
     "reading.end.share": "Achou útil? Compartilhe com quem pode gostar.",
     "reading.end.title": "Você chegou ao fim. Valeu pela leitura!",
     "reading.published_on": "Publicado em",
+    "reading.section_position": ":current de :total",
     "reading.updated_on": "Atualizado em",
     "search.clear": "Limpar busca",
     "search.count": ":count artigos",

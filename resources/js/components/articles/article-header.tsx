@@ -169,7 +169,9 @@ export default function ArticleHeader({
 /**
  * O topo em faixa (D119, prancha "Página do artigo · B · Cabeçalho em
  * grade"): a capa larga e, abaixo, a categoria, o tempo e as datas sobre o
- * título, com quem escreveu num cartão ao lado (embaixo, no celular).
+ * título, com quem escreveu num cartão ao lado (embaixo, no celular). A
+ * partir de `sm`, a capa é uma faixa de 4:1 com no máximo 300 px de altura,
+ * para o título e o começo do texto caberem na primeira tela (D137).
  */
 function BandHeader({
     article,
@@ -205,7 +207,7 @@ function BandHeader({
                     width={article.cover.width}
                     height={article.cover.height}
                     alt={article.cover.alt}
-                    className="mb-8 aspect-video w-full rounded-card border border-border bg-surface-muted object-cover sm:mb-10"
+                    className="mb-8 aspect-video w-full rounded-card border border-border bg-surface-muted object-cover sm:mb-10 sm:aspect-[4/1] sm:max-h-75"
                 />
             )}
 

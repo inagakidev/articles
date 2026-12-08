@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vite-plus/test';
 import { testPage } from '@/test/inertia';
 import Show from '@/pages/articles/show';
@@ -153,6 +153,38 @@ describe('leitura do artigo', () => {
         expect(
             screen.getByRole('link', { name: 'Ver mais artigos de Back-end' }),
         ).toHaveAttribute('href', '/artigos?categoria=back-end');
+    });
+
+    it('no celular, o fim da leitura fica sem o mascote (D137)', () => {
+        const { container } = render(<Show article={article} {...social} />);
+
+        const mascot = container.querySelector('[data-mascot="lendo"]')!;
+        expect(mascot.closest('.max-sm\\:hidden')).not.toBeNull();
+    });
+
+    it('a barra de ações do celular sai ao rolar para baixo e volta ao subir (D137)', async () => {
+        render(<Show article={article} {...social} />);
+        const bar = screen
+            .getAllByRole('complementary', { name: 'Ações do artigo' })
+            .find((aside) => aside.classList.contains('bottom-bar'))!;
+
+        async function scrollTo(y: number) {
+            Object.defineProperty(window, 'scrollY', {
+                value: y,
+                configurable: true,
+            });
+            await act(async () => {
+                window.dispatchEvent(new Event('scroll'));
+                await new Promise((resolve) => requestAnimationFrame(resolve));
+            });
+        }
+
+        expect(bar).not.toHaveAttribute('data-retracted');
+        await scrollTo(600);
+        expect(bar).toHaveAttribute('data-retracted');
+        await scrollTo(560);
+        expect(bar).not.toHaveAttribute('data-retracted');
+        await scrollTo(0);
     });
 
     it('de conta excluída, mostra o autor removido sem link de perfil', () => {

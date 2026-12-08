@@ -871,6 +871,7 @@
     "reading.end.share": "Found it useful? Share it with someone who might like it.",
     "reading.end.title": "You made it to the end. Thanks for reading!",
     "reading.published_on": "Published on",
+    "reading.section_position": ":current of :total",
     "reading.updated_on": "Updated on",
     "search.clear": "Clear search",
     "search.count": ":count articles",

@@ -7,6 +7,7 @@ import ArticleToc from '@/components/articles/article-toc';
 import FloatingBar from '@/components/ui/floating-bar';
 import { IconTipSide } from '@/components/ui/icon-tip';
 import UserAvatar from '@/components/ui/user-avatar';
+import { useHideOnScroll } from '@/hooks/use-hide-on-scroll';
 import { useTranslation } from '@/lib/i18n';
 import { show as profile } from '@/routes/profiles';
 import type { ReadableArticle } from '@/types';
@@ -16,7 +17,8 @@ import type { ReadableArticle } from '@/types';
  * grade", D119): o topo numa faixa própria, com a capa na largura da página,
  * e, abaixo, as ações, o texto e o sumário em três colunas. A capa continua
  * em cima do título (D112). A prévia e a página pública usam este mesmo
- * componente (p4-06).
+ * componente (p4-06). O sumário fica ao lado do texto a partir de `lg`,
+ * para guiar a leitura (D137).
  */
 export default function ArticleView({
     article,
@@ -45,7 +47,7 @@ export default function ArticleView({
                     article={article}
                     byline={byline}
                     layout="band"
-                    className="mx-auto w-full max-w-page px-4 pt-8 pb-10 sm:px-8 sm:pt-12 sm:pb-14"
+                    className="mx-auto w-full max-w-page px-4 pt-8 pb-10 sm:px-8 sm:pt-7 sm:pb-9"
                 />
             </div>
 
@@ -85,17 +87,7 @@ export default function ArticleView({
                             <IconTipSide side="top">{actions}</IconTipSide>
                         </div>
                     )}
-                    {actions && (
-                        // No celular, as ações flutuam embaixo, à mão (D98)
-                        <FloatingBar as="aside" label={t('article.actions')}>
-                            <div
-                                data-orientation="horizontal"
-                                className="group/actions flex w-full items-center justify-around"
-                            >
-                                <IconTipSide side="top">{actions}</IconTipSide>
-                            </div>
-                        </FloatingBar>
-                    )}
+                    {actions && <MobileActions>{actions}</MobileActions>}
 
                     <section
                         aria-labelledby="author-title"
@@ -136,13 +128,37 @@ export default function ArticleView({
                     {after}
                 </div>
 
-                <aside className="hidden w-72 shrink-0 xl:block">
+                <aside className="hidden w-58 shrink-0 lg:block xl:w-72">
                     <div className="sticky top-24 flex flex-col gap-6">
                         <ArticleToc items={article.toc} />
                     </div>
                 </aside>
             </div>
         </article>
+    );
+}
+
+/**
+ * No celular, as ações flutuam embaixo, à mão (D98). Ao rolar para baixo a
+ * barra desce e sai da frente do texto; ao rolar para cima, volta (D137).
+ */
+function MobileActions({ children }: { children: ReactNode }) {
+    const { t } = useTranslation();
+    const retracted = useHideOnScroll();
+
+    return (
+        <FloatingBar
+            as="aside"
+            label={t('article.actions')}
+            retracted={retracted}
+        >
+            <div
+                data-orientation="horizontal"
+                className="group/actions flex w-full items-center justify-around"
+            >
+                <IconTipSide side="top">{children}</IconTipSide>
+            </div>
+        </FloatingBar>
     );
 }
 

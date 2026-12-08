@@ -170,16 +170,19 @@ export default function Show({
     );
 }
 
-const ripples = [130, 170];
+const ripples = [110, 140];
 
-/** "Você chegou ao fim": o mascote lendo, pequeno, só depois do texto (DESIGN §5.3). */
+/**
+ * "Você chegou ao fim": o mascote lendo, pequeno, só depois do texto (DESIGN
+ * §5.3). No celular fica só a frase e o link, sem o mascote (D137).
+ */
 function ReadingEnd({ category }: { category: ReadableArticle['category'] }) {
     const { t } = useTranslation();
 
     return (
-        <div className="reveal mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-section bg-surface-muted px-7 py-6">
-            <MascotStage ripples={ripples} className="p-6">
-                <Mascot art="lendo" size={112} float className="relative" />
+        <div className="reveal mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-section bg-surface-muted px-6 py-5">
+            <MascotStage ripples={ripples} className="p-4 max-sm:hidden">
+                <Mascot art="lendo" size={96} float className="relative" />
             </MascotStage>
             <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1.5">
                 <strong className="font-display text-h3 font-extrabold">

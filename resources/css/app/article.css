@@ -216,6 +216,27 @@
         line-height: 1.7;
         tab-size: 4;
     }
+    /*
+     * Código mais largo que a coluna esmaece na borda direita, para mostrar
+     * que rola (D137), e deixa de esmaecer no fim da rolagem. Preso à
+     * rolagem do próprio bloco: sem nada para rolar, a linha do tempo fica
+     * inativa e nada muda. Sem suporte, o bloco fica como sempre foi.
+     */
+    @supports (animation-timeline: scroll()) {
+        .article-body pre {
+            animation: code-overflow linear both;
+            animation-timeline: scroll(self inline);
+        }
+    }
+    @keyframes code-overflow {
+        from,
+        96% {
+            mask-image: linear-gradient(to left, transparent, #000 3.5rem);
+        }
+        to {
+            mask-image: none;
+        }
+    }
     .article-body .code-block-bar + pre {
         margin-top: 0;
         border-top-left-radius: 0;

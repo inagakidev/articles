@@ -20,9 +20,10 @@ function readingLine(): number {
 
 /**
  * Título em que a leitura está: o último que já passou da linha de leitura.
- * Antes do primeiro, nenhum.
+ * Antes do primeiro, nenhum. O sumário ao lado e a faixa do celular (D137)
+ * usam a mesma conta.
  */
-function useActiveHeading(items: TocItem[]): string | null {
+export function useActiveHeading(items: TocItem[]): string | null {
     const [active, setActive] = useState<string | null>(null);
 
     useEffect(() => {

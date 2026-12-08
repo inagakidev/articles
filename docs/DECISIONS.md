@@ -1514,3 +1514,18 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Publicar aqui:** sem o mascote e com menos respiro. O `PublicLayout` esconde a trilha do rodapé na listagem (`withTrack`, D135).
     - **Sem artigos no site:** fica só o convite do estado vazio; saem o bloco "Publicar aqui" e o botão da abertura.
 - **Resultado:** o primeiro artigo começa em 599 px no computador e em 621 px no celular. A página cai de 3680 para 2829 px no computador, de 7550 para 5321 px no celular e, sem artigos, de 2327 para 970 px.
+
+### D137 — Leitura com o texto na primeira tela e o sumário como guia
+
+- **Status:** Aprovada (08/12/2026), proposta da prancha "Leitura — atual × proposta".
+- **Contexto:** na auditoria de UX da leitura, a capa em 16:9 na largura da página empurrava o título para 891 px e o começo do texto para 1134 px no computador, abaixo da primeira tela. O sumário só aparecia a partir de 1280 px. No celular, a barra de ações flutuante cobria o texto durante toda a leitura, o fim do artigo tinha o mascote de corpo inteiro, e o código mais largo que a coluna era cortado sem sinal de que rolava. O rodapé repetia a trilha Rascunho → Revisão → Publicado.
+- **Decisão:**
+    - **Capa (`ArticleHeader`, arranjo `band`):** a partir de `sm`, faixa de 4:1 com no máximo 300 px de altura, e a faixa do topo fica com menos respiro. No celular, a capa continua 16:9. Vale para a leitura e para as prévias, que mostram o artigo como vai ao ar.
+    - **Sumário ao lado do texto a partir de `lg` (1024 px):** a coluna tem 232 px até `xl` e 288 px depois. O botão do sumário no cabeçalho e a folha de baixo passam a existir só abaixo de `lg`.
+    - **Faixa da seção em leitura, abaixo de `lg`:** presa sob o cabeçalho, mostra o título atual, o quanto já foi lido e a posição ("2 de 4"). Aparece depois do primeiro título do texto. Tocando, abre a lista das seções com a atual marcada; fecha ao escolher, com Esc ou com um toque fora. A conta da seção atual é a mesma do sumário (`useActiveHeading`, D125). Com a faixa, a folga da rolagem para âncoras sobe para 9,5rem abaixo de `lg`.
+    - **Barra de ações do celular:** desce para fora da tela ao rolar para baixo e volta ao rolar para cima ou perto do topo (`useHideOnScroll`, `FloatingBar` com `retracted`). Com o foco do teclado dentro dela, a barra volta.
+    - **Código mais largo que a coluna:** esmaece na borda direita e deixa de esmaecer no fim da rolagem. A animação é presa à rolagem do próprio bloco; sem nada para rolar, ou sem suporte a `animation-timeline`, o bloco fica como antes. É máscara, não opacidade, então não muda o contraste que o axe mede (D135).
+    - **"Você chegou ao fim":** sem o mascote no celular; no computador, o mascote fica com 96 px, o menor tamanho de corpo inteiro.
+    - **Rodapé da leitura:** sem a trilha da publicação (`withTrack={false}`, D135).
+- **Fica para depois:** alvos de 40 px nos botões dos comentários e levar tema e idioma do cabeçalho para o menu no celular.
+- **Resultado:** no computador (1440 × 900 e 1280 × 720), o título começa em 496 px e o texto em 719 px, dentro da primeira tela. Em 1024 px, o sumário já fica ao lado do texto.
