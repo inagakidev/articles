@@ -1408,3 +1408,18 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
 - **Alternativas descartadas:**
     - `richColors` do Sonner: traz uma paleta própria, fora dos tokens (D1).
     - Declarar `--popover` e `--border` no CSS: duplicaria tokens com dois nomes.
+
+### D132 — Barra de baixo do celular: Escrever no centro e "Você"
+
+- **Status:** Aprovada (08/12/2026).
+- **Contexto:** com conta, a barra tinha seis destinos para cinco lugares. O quinto virava "Mais", que escondia a conta numa lista sem nome nem foto. Escrever, a ação principal do site, tinha o mesmo peso de Buscar. Os rótulos tinham 11 px.
+- **Decisão:**
+    - **Escrever:** fica no centro, num botão redondo e elevado, na cor principal. Um anel da cor do fundo da página o separa da barra (prancha "Bottom nav", ideia B).
+    - **"Você":** com conta, a foto da pessoa substitui o "Mais" (ideia D). Abre uma folha com nome e @username no topo, Meus artigos, Favoritos, Configurações e o painel (para a administradora), mais o tema e "Sair". O botão fica marcado nas páginas que estão na folha.
+    - **Ordem:** com conta, Início, Buscar, Escrever, Avisos e Você. Sem conta, Início, Buscar, Escrever (leva ao cadastro) e Entrar.
+    - **Rótulos:** 12 px.
+    - **Espaço:** o botão elevado passa da barra, então a página reserva mais espaço embaixo (`bottom-bar-raised` e o `pb` do `PublicLayout`). Os toasts e o foco ficam acima dele.
+- **Alternativas descartadas:**
+    - Manter o "Mais": esconde a conta sem dizer de quem é, e "Sair" e o tema ficavam fora da barra.
+    - Recorte na barra em volta do botão: o vidro (D97) com recorte exige máscara SVG e quebra sem suporte a `backdrop-filter`. O anel na cor do fundo dá o mesmo efeito.
+- **Fica para depois:** sem conta, a barra tem quatro itens, e o Escrever fica em terceiro, não no centro exato.

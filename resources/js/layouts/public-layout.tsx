@@ -19,7 +19,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             className={cn(
                 'flex min-h-svh flex-col bg-bg text-text-primary',
                 withNav &&
-                    'max-md:pb-[calc(6rem+env(safe-area-inset-bottom,0px))]',
+                    'max-md:pb-[calc(7.75rem+env(safe-area-inset-bottom,0px))]',
             )}
         >
             <SkipLink />

@@ -513,5 +513,12 @@
                 6.5rem + env(safe-area-inset-bottom, 0px)
             );
         }
+        /* A navegação tem o Escrever elevado acima da barra (D132) */
+        html:has(.bottom-bar-raised) {
+            --bottom-nav-space: calc(8rem + env(safe-area-inset-bottom, 0px));
+            scroll-padding-bottom: calc(
+                8rem + env(safe-area-inset-bottom, 0px)
+            );
+        }
     }
 }
