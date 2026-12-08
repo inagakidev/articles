@@ -20,6 +20,7 @@ export default function SegmentedControl<T extends string>({
     options,
     onChange,
     iconOnly = false,
+    stackOnMobile = false,
     className,
 }: {
     name: string;
@@ -30,6 +31,11 @@ export default function SegmentedControl<T extends string>({
     onChange: (value: T) => void;
     /** Só os ícones, menor; o rótulo fica para leitores de tela e no `title`. */
     iconOnly?: boolean;
+    /**
+     * No celular, ocupa a largura toda em colunas iguais, com o ícone sobre o
+     * rótulo: opções de rótulo longo não quebram para outra linha (D128).
+     */
+    stackOnMobile?: boolean;
     className?: string;
 }) {
     return (
@@ -39,6 +45,8 @@ export default function SegmentedControl<T extends string>({
             className={cn(
                 'inline-flex flex-wrap rounded-full bg-surface-muted',
                 iconOnly ? 'gap-0.5 p-0.5' : 'gap-1 p-1',
+                stackOnMobile &&
+                    'max-sm:grid max-sm:w-full max-sm:auto-cols-fr max-sm:grid-flow-col max-sm:rounded-2xl',
                 className,
             )}
         >
@@ -51,6 +59,8 @@ export default function SegmentedControl<T extends string>({
                         'relative inline-flex cursor-pointer items-center gap-2 rounded-full text-meta',
                         'font-semibold text-text-secondary transition-colors duration-(--duration-fast) has-checked:bg-surface has-checked:font-extrabold has-checked:text-text-primary has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus',
                         iconOnly ? 'size-8 justify-center' : 'h-10 px-4',
+                        stackOnMobile &&
+                            'max-sm:h-auto max-sm:min-h-11 max-sm:flex-col max-sm:justify-center max-sm:gap-1 max-sm:rounded-xl max-sm:px-2 max-sm:py-2 max-sm:text-center',
                     )}
                 >
                     <input

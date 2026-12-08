@@ -41,6 +41,7 @@ export default function Appearance() {
                             () => updateAppearance(value),
                         )
                     }
+                    stackOnMobile
                     className="self-start"
                 />
             </SettingsSection>
@@ -60,6 +61,7 @@ export default function Appearance() {
                         lang: option.replace('_', '-'),
                     }))}
                     onChange={changeLocale}
+                    stackOnMobile
                     className="self-start"
                 />
             </SettingsSection>

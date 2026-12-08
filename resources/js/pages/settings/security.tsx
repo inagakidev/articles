@@ -79,6 +79,9 @@ function EmailSection({
     const [before, after] = t('settings.email.pending.body', {
         deadline,
     }).split(':email');
+    // A senha atual só aparece quando há um e-mail novo para enviar (D128)
+    const [value, setValue] = useState(email);
+    const changed = value.trim().toLowerCase() !== email.toLowerCase();
 
     return (
         <SettingsSection id="email" title={t('settings.email.title')}>
@@ -87,6 +90,9 @@ function EmailSection({
                 options={{ preserveScroll: true }}
                 resetOnSuccess={['current_password']}
                 resetOnError={['current_password']}
+                // Pedido feito: o campo volta ao e-mail atual, e a troca
+                // pendente aparece no aviso
+                onSuccess={() => setValue(email)}
                 className="flex flex-col gap-3"
             >
                 {({ processing, errors }) => (
@@ -103,33 +109,38 @@ function EmailSection({
                                 <EmailInput
                                     {...field}
                                     name="email"
-                                    defaultValue={email}
+                                    value={value}
+                                    onChange={(event) =>
+                                        setValue(event.target.value)
+                                    }
                                     required
                                     autoComplete="email"
                                 />
                             )}
                         </FormField>
                         {/* A troca pede a senha atual (D121) */}
-                        <FormField
-                            id="email_current_password"
-                            label={t('settings.password.current')}
-                            error={errors.current_password}
-                        >
-                            {(field) => (
-                                <PasswordInput
-                                    {...field}
-                                    name="current_password"
-                                    required
-                                    autoComplete="current-password"
-                                />
-                            )}
-                        </FormField>
+                        {(changed || errors.current_password) && (
+                            <FormField
+                                id="email_current_password"
+                                label={t('settings.password.current')}
+                                error={errors.current_password}
+                            >
+                                {(field) => (
+                                    <PasswordInput
+                                        {...field}
+                                        name="current_password"
+                                        required
+                                        autoComplete="current-password"
+                                    />
+                                )}
+                            </FormField>
+                        )}
                         <Button
                             type="submit"
                             variant="outline"
                             size="md"
                             className="self-start"
-                            disabled={processing}
+                            disabled={processing || !changed}
                         >
                             {processing && <Spinner />}
                             {t('settings.email.submit')}
@@ -151,7 +162,7 @@ function EmailSection({
                                 href={cancelEmail()}
                                 as="button"
                                 preserveScroll
-                                className="cursor-pointer font-bold underline underline-offset-2"
+                                className="touch-target relative cursor-pointer font-bold underline underline-offset-2"
                             >
                                 {t('settings.email.pending.cancel')}
                             </Link>

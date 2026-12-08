@@ -1380,3 +1380,19 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
 - **Fora desta decisão:** as sugestões durante a digitação continuam para depois do MVP (D59).
 - **Alternativas descartadas:**
     - Esconder o mascote no celular: ele é o estado "Busca sem resultados" do `DESIGN.md`, já com 120 px no celular (D108).
+
+### D128 — Configurações: celular, alterações não salvas e e-mail
+
+- **Status:** Aprovada (08/12/2026).
+- **Contexto:** a revisão de UX das configurações achou nove pontos. A foto usava a cor da sessão, não a escolhida na página. No celular, as abas cortavam "Segurança" e o controle de tema quebrava "Seguir o dispositivo" fora da pílula. "Adicionar capa", "Adicionar foto" e "Cancelar troca" tinham de 23 a 32 px. O botão de salvar ficava no fim de uma página longa, e sair dela descartava as mudanças sem aviso. A seção de e-mail pedia a senha atual mesmo sem troca, e repetia "E-mail" no título e no rótulo.
+- **Decisão:**
+    - **Cor:** a foto mostra a cor escolhida na hora, antes de salvar.
+    - **Abas:** no celular, as três abas dividem a largura, com ícone em cima e rótulo curto ("Perfil", "Aparência", "Segurança"). O nome completo continua no `aria-label`.
+    - **Controle segmentado:** a opção `stackOnMobile` divide a largura igualmente e põe o ícone sobre o texto no celular. Vale para tema e idioma.
+    - **Alvos de toque:** os botões de capa e foto e o "Cancelar troca" ganham a `touch-target` (D125).
+    - **Salvar:** com alterações no perfil, as ações viram uma barra fixa no pé da tela, acima da navegação do celular, com "Alterações não salvas".
+    - **Aviso ao sair:** o hook `useUnsavedChanges` pede confirmação ao trocar de página pelo Inertia e ao fechar ou recarregar a aba. O envio do formulário não é interrompido.
+    - **E-mail:** "Senha atual" só aparece quando o endereço muda, e o envio fica desativado até lá. O rótulo passa a "Endereço de e-mail".
+- **Alternativas descartadas:**
+    - Salvar automaticamente: nome de usuário e e-mail têm validação e efeitos que pedem um ato explícito.
+    - Abas com rolagem horizontal: escondem a terceira aba e não mostram que há mais.
