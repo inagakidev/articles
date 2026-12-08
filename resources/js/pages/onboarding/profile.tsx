@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import FormField from '@/components/ui/form-field';
 import { Spinner } from '@/components/ui/spinner';
 import Textarea from '@/components/ui/textarea';
+import type { AuthLayoutProps } from '@/layouts/auth-layout';
 import { useTranslation } from '@/lib/i18n';
 import { skip, update } from '@/routes/onboarding/profile';
 import type { PastelTone } from '@/types';
@@ -39,7 +40,7 @@ function Step({
     return (
         <section
             aria-labelledby={`${id}-title`}
-            className="flex flex-col gap-3 border-t border-dashed border-border pt-5"
+            className="flex flex-col gap-3"
         >
             <h2
                 id={`${id}-title`}
@@ -70,24 +71,21 @@ export default function ProfileOnboarding({ profile, colors, bioMax }: Props) {
         <>
             <Head title={t('onboarding.profile.title')} />
 
-            <div className="mx-auto flex w-full max-w-140 flex-col gap-6 px-4 pt-10 pb-24 sm:px-0">
-                <div className="flex flex-col gap-2.5">
-                    <p className="text-caption font-bold tracking-[0.08em] text-primary-text uppercase">
-                        {t('onboarding.profile.eyebrow')}
-                    </p>
-                    <h1 className="font-display text-[1.875rem]/9 font-extrabold tracking-[-0.02em]">
-                        {t('onboarding.profile.title')}
-                    </h1>
-                    <p className="text-body text-text-secondary">
-                        {t('onboarding.profile.lead')}
-                    </p>
-                </div>
+            <h1 className="font-display text-[2rem]/10 font-extrabold tracking-[-0.02em] sm:text-[2.5rem]/[3rem]">
+                {t('onboarding.profile.title')}
+            </h1>
+            <p className="text-body text-text-secondary">
+                {t('onboarding.profile.lead')}
+            </p>
 
+            <div className="flex flex-col gap-6">
+                {/* Prévia igual ao perfil de verdade: capa, foto sobre a borda
+                    da capa e, abaixo, nome, @username e bio */}
                 <div aria-hidden="true">
                     <ProfileCard
-                        compact
                         profile={{
                             name: profile.name,
+                            username: profile.username,
                             bio,
                             avatar: profile.avatar,
                             cover: profile.cover ?? null,
@@ -195,3 +193,17 @@ export default function ProfileOnboarding({ profile, colors, bioMax }: Props) {
         </>
     );
 }
+
+ProfileOnboarding.layout = {
+    variant: 'panel',
+    step: 3,
+    art: 'comemorando',
+    collage: {
+        eyebrow: 'onboarding.profile.collage.eyebrow',
+        strips: [
+            'onboarding.profile.collage.strip1',
+            'onboarding.profile.collage.strip2',
+            'onboarding.profile.collage.strip3',
+        ],
+    },
+} satisfies AuthLayoutProps;

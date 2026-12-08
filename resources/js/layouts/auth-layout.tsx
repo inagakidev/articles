@@ -1,11 +1,14 @@
 import { Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import type { MascotArt } from '@/components/ui/mascot';
 import Mascot from '@/components/ui/mascot';
 import MotionToggle from '@/components/ui/motion-toggle';
 import SkipLink, { MAIN_ID } from '@/components/ui/skip-link';
 import { ThemeToggle } from '@/components/preferences/theme-toggle';
+import SignupSteps, { SIGNUP_STEPS_ID } from '@/layouts/parts/signup-steps';
+import type { SignupStep } from '@/layouts/parts/signup-steps';
 import SiteLogo from '@/layouts/parts/site-logo';
 import type { TranslationKey } from '@/lib/i18n';
 import { useTranslation } from '@/lib/i18n';
@@ -30,8 +33,14 @@ type PanelProps = {
     /** Pose do mascote (DESIGN §5.3). */
     art?: MascotArt;
     collage: Collage;
-    title: TranslationKey;
+    /**
+     * Título do cartão. Sem ele, a página monta o próprio `h1` (quando o
+     * texto leva partes em destaque, como o e-mail em "Confira seu e-mail").
+     */
+    title?: TranslationKey;
     description?: TranslationKey;
+    /** Passo do cadastro (D131): conta, e-mail, perfil. */
+    step?: SignupStep;
 };
 
 /**
@@ -140,9 +149,31 @@ function PanelLayout({
     description,
     art,
     collage,
+    step,
     children,
 }: PanelProps & { children: ReactNode }) {
     const { t } = useTranslation();
+    const card = useRef<HTMLDivElement>(null);
+    const previousStep = useRef(step);
+
+    // Na troca de passo o layout continua montado: o foco vai para o título
+    // novo, que anuncia o passo pelo `aria-describedby` (D131).
+    useEffect(() => {
+        if (step === previousStep.current) {
+            return;
+        }
+
+        previousStep.current = step;
+        const heading = card.current?.querySelector('h1');
+
+        if (heading) {
+            heading.setAttribute('tabindex', '-1');
+            if (step) {
+                heading.setAttribute('aria-describedby', SIGNUP_STEPS_ID);
+            }
+            heading.focus({ preventScroll: false });
+        }
+    }, [step]);
 
     return (
         <main
@@ -174,6 +205,7 @@ function PanelLayout({
                 </div>
                 {art && (
                     <Mascot
+                        key={art}
                         art={art}
                         size={200}
                         className="hidden animate-float lg:block lg:self-center"
@@ -181,6 +213,7 @@ function PanelLayout({
                 )}
                 {art && (
                     <Mascot
+                        key={art}
                         art={art}
                         size={112}
                         className="shrink-0 animate-float lg:hidden"
@@ -189,10 +222,25 @@ function PanelLayout({
             </section>
 
             <TapedCard className="w-full max-w-[540px] px-5 pt-9 pb-7 sm:px-11 sm:pt-10 sm:pb-9 lg:flex-[0_0_540px]">
-                <div className="stagger flex flex-col gap-[18px] sm:gap-5">
-                    <h1 className="font-display text-[2rem]/10 font-extrabold tracking-[-0.02em] sm:text-[2.5rem]/[3rem]">
-                        {t(title)}
-                    </h1>
+                {step && <SignupSteps current={step} />}
+                <div
+                    ref={card}
+                    key={step}
+                    className={cn(
+                        'stagger flex flex-col gap-[18px] sm:gap-5',
+                        step && 'mt-5',
+                    )}
+                >
+                    {title && (
+                        <h1
+                            aria-describedby={
+                                step ? SIGNUP_STEPS_ID : undefined
+                            }
+                            className="font-display text-[2rem]/10 font-extrabold tracking-[-0.02em] sm:text-[2.5rem]/[3rem]"
+                        >
+                            {t(title)}
+                        </h1>
+                    )}
                     {description && (
                         <p className="text-body text-text-secondary">
                             {t(description)}

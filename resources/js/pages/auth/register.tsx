@@ -1,4 +1,4 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import UsernameHint from '@/components/account/username-hint';
 import { useUsernameAvailability } from '@/hooks/use-username-availability';
@@ -10,7 +10,6 @@ import { Input } from '@/components/ui/input';
 import InputError from '@/components/ui/input-error';
 import PasswordInput from '@/components/ui/password-input';
 import { Spinner } from '@/components/ui/spinner';
-import TextLink from '@/components/ui/text-link';
 import { useTranslation } from '@/lib/i18n';
 import { login } from '@/routes';
 import { privacy, terms } from '@/routes/policies';
@@ -165,11 +164,14 @@ export default function Register({ passwordRules }: Props) {
                 )}
             </Form>
 
-            <p className="text-center text-[0.9375rem] text-text-secondary">
-                {t('account.register.has_account')}{' '}
-                <TextLink href={login()} className="font-bold">
+            <p className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[0.9375rem] text-text-secondary">
+                {t('account.register.has_account')}
+                <Link
+                    href={login()}
+                    className="inline-flex h-10 items-center rounded-full border border-border bg-surface px-4 font-bold text-text-primary hover:bg-surface-hover"
+                >
                     {t('account.register.login')}
-                </TextLink>
+                </Link>
             </p>
         </>
     );
@@ -225,7 +227,7 @@ function PoliciesSentence() {
                             href={(isTerms ? terms() : privacy()).url}
                             target="_blank"
                             rel="noopener"
-                            className="font-bold text-primary-text underline underline-offset-4"
+                            className="mark-link"
                         >
                             {t(isTerms ? 'policies.terms' : 'policies.privacy')}
                             <span className="sr-only">
@@ -244,7 +246,8 @@ function PoliciesSentence() {
 
 Register.layout = {
     variant: 'panel',
-    art: 'apresentando',
+    step: 1,
+    art: 'escrevendo',
     collage: {
         eyebrow: 'account.register.headline',
         strips: [
