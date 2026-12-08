@@ -2,6 +2,7 @@
 
 namespace App\Actions\Fortify;
 
+use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Actions\AttemptToAuthenticate;
 
@@ -14,7 +15,7 @@ use Laravel\Fortify\Actions\AttemptToAuthenticate;
 class AttemptToAuthenticateWithCredentialsError extends AttemptToAuthenticate
 {
     /**
-     * @param  \Illuminate\Http\Request  $request
+     * @param  Request  $request
      *
      * @throws ValidationException
      */
