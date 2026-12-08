@@ -1344,3 +1344,25 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
 - **Alternativas descartadas:**
     - Aumentar os botões para 44 px: os comentários ficariam mais altos e o desenho do D118 mudaria, por um ganho que a área invisível já entrega.
     - Marcar o sumário pelo `IntersectionObserver`: troca a conta simples de hoje por outra peça, sem resolver melhor o caso.
+
+### D127 — Busca: folha de filtros, alvos de toque e busca sem resultado
+
+- **Status:** Aprovada (08/12/2026).
+- **Contexto:** a revisão de UX da busca achou oito pontos:
+    - Na folha de filtros do celular, "Limpar tudo" e "Ver N resultados" ficavam no fim da lista. Em 320 px, era preciso rolar para fechar.
+    - O "X" de fechar as folhas e os diálogos tinha 16 px.
+    - Os "X" dos filtros ativos e das tags tinham 24 px; "Limpar tudo" e "+ Tag" também ficavam abaixo de 44 px.
+    - Sem resultado, o aviso de termo curto aparecia mesmo sem termo curto.
+    - Sem resultado e com vários filtros, a saída principal só tirava a categoria.
+    - No celular, o título "Nenhum artigo encontrado" ficava abaixo da metade da tela.
+    - O chip do autor mostrava só o nome, sem dizer que era o filtro de autor.
+- **Decisão:**
+    - Na folha do celular, os dois botões ficam presos embaixo.
+    - O "X" de fechar das folhas e dos diálogos, os "X" dos chips, "Limpar tudo" e "+ Tag" ganham a área de toque de 44 px (`touch-target`, D125), sem mudar o desenho.
+    - Sem resultado, o aviso de termo curto segue a mesma regra dos resultados: só aparece com termo curto.
+    - A saída principal segue os filtros: com dois ou mais, "Limpar os filtros", mantendo o termo; só com a categoria, "Buscar em todas as categorias"; sem filtro, "Ver todos os artigos". Com vários filtros, a dica passa a ser "Tire alguns filtros para ampliar a busca".
+    - No celular, o mascote do estado vazio perde o respiro em volta, e o título sobe 80 px.
+    - O chip do autor diz "por amanda".
+- **Fora desta decisão:** as sugestões durante a digitação continuam para depois do MVP (D59).
+- **Alternativas descartadas:**
+    - Esconder o mascote no celular: ele é o estado "Busca sem resultados" do `DESIGN.md`, já com 120 px no celular (D108).

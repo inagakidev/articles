@@ -95,7 +95,9 @@ export function useFilterBar({
         }
     }
 
-    const filters = (idPrefix: string, onDone: () => void) => (
+    // Na folha do celular, "Limpar tudo" e "Ver N resultados" ficam presos
+    // embaixo, à vista mesmo com os filtros rolando (D127)
+    const filters = (idPrefix: string, onDone: () => void, sheet = false) => (
         <>
             <SearchFilters
                 query={query}
@@ -103,7 +105,13 @@ export function useFilterBar({
                 onChange={apply}
                 idPrefix={idPrefix}
             />
-            <div className="flex justify-end gap-2 border-t border-border pt-5">
+            <div
+                className={cn(
+                    'flex justify-end gap-2 border-t border-border pt-5',
+                    sheet &&
+                        'sticky -bottom-5 -mx-5 -mb-5 bg-surface px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]',
+                )}
+            >
                 <Button
                     type="button"
                     variant="subtle"
@@ -214,7 +222,11 @@ export function useFilterBar({
                         <SheetTitle className="font-display text-h3 font-extrabold">
                             {t('search.filters.title')}
                         </SheetTitle>
-                        {filters(`${page}-folha`, () => setSheetOpen(false))}
+                        {filters(
+                            `${page}-folha`,
+                            () => setSheetOpen(false),
+                            true,
+                        )}
                     </SheetContent>
                 </Sheet>
             </>
@@ -245,7 +257,10 @@ function ActiveFilters({
     }
 
     if (query.autor) {
-        chips.push({ label: query.autor, remove: { autor: null } });
+        chips.push({
+            label: t('search.filters.author_chip', { author: query.autor }),
+            remove: { autor: null },
+        });
     }
 
     if (query.idioma) {
@@ -291,7 +306,7 @@ function ActiveFilters({
                             filter: chip.label,
                         })}
                         onClick={() => onChange(chip.remove)}
-                        className="inline-flex size-6 items-center justify-center rounded-full hover:bg-surface"
+                        className="touch-target relative inline-flex size-6 items-center justify-center rounded-full hover:bg-surface"
                     >
                         <X aria-hidden="true" className="size-3.5" />
                     </button>
@@ -300,7 +315,7 @@ function ActiveFilters({
             <button
                 type="button"
                 onClick={() => onChange(NO_FILTERS)}
-                className="text-meta font-bold text-primary-text hover:underline"
+                className="touch-target relative text-meta font-bold text-primary-text hover:underline"
             >
                 {t('search.filters.clear')}
             </button>
