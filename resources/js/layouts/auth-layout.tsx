@@ -190,7 +190,7 @@ function PanelLayout({
                     <p className="text-meta font-bold text-text-secondary lg:text-body">
                         {t(collage.eyebrow)}
                     </p>
-                    <p className="flex flex-col items-start gap-1.5 text-[1.9375rem]/[1.15] lg:gap-3 lg:text-[3.5rem]/[1.1]">
+                    <p className="flex flex-col items-start gap-1.5 text-[clamp(1.25rem,6.6vw,1.75rem)]/[1.15] lg:gap-3 lg:text-[3.5rem]/[1.1]">
                         {collage.strips.map((strip) => (
                             <span key={strip} className="sticker-strip">
                                 {t(strip)}
