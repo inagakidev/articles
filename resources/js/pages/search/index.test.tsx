@@ -209,4 +209,101 @@ describe('busca', () => {
             expect.anything(),
         );
     });
+
+    it('sem resultado e com vários filtros, a saída principal limpa os filtros e mantém o termo (D127)', () => {
+        const get = vi.spyOn(router, 'get').mockImplementation(() => {});
+        renderPage({
+            query: {
+                ...baseQuery,
+                q: 'kubernetes',
+                categoria: 'devops',
+                autor: 'lia',
+                tags: ['php'],
+            },
+            filterCount: 3,
+            category: 'DevOps',
+            results: { data: [], currentPage: 1, lastPage: 1, total: 0 },
+        });
+
+        expect(
+            screen.getByText('Tire alguns filtros para ampliar a busca.'),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByRole('button', {
+                name: 'Buscar em todas as categorias',
+            }),
+        ).toBeNull();
+        expect(
+            screen.getByRole('link', { name: 'Ver todos os artigos' }),
+        ).toBeInTheDocument();
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Limpar os filtros' }),
+        );
+        expect(get).toHaveBeenCalledWith(
+            '/busca?q=kubernetes',
+            {},
+            expect.anything(),
+        );
+    });
+
+    it('sem resultado, o aviso de termo curto só aparece com termo curto (D127)', () => {
+        const empty = { data: [], currentPage: 1, lastPage: 1, total: 0 };
+        const { unmount } = renderPage({
+            query: { ...baseQuery, q: 'kubernetes' },
+            results: empty,
+        });
+
+        expect(
+            screen.queryByText('Termos curtos ainda são limitados'),
+        ).toBeNull();
+        unmount();
+
+        renderPage({
+            query: { ...baseQuery, q: 'go' },
+            shortTerms: true,
+            results: empty,
+        });
+        expect(
+            screen.getByText('Termos curtos ainda são limitados'),
+        ).toBeInTheDocument();
+    });
+
+    it('o chip do autor diz que é o autor, e os chips têm alvo de toque de 44px (D125)', () => {
+        renderPage({
+            query: { ...baseQuery, autor: 'lia' },
+            filterCount: 1,
+        });
+
+        const remove = screen.getByRole('button', {
+            name: 'Remover filtro por lia',
+        });
+
+        expect(remove.parentElement).toHaveTextContent('por lia');
+        expect(remove).toHaveClass('relative', 'touch-target');
+        expect(screen.getByRole('button', { name: 'Limpar tudo' })).toHaveClass(
+            'relative',
+            'touch-target',
+        );
+    });
+
+    it('na folha do celular, os botões ficam presos embaixo (D127)', () => {
+        Object.defineProperty(window, 'matchMedia', {
+            configurable: true,
+            value: () => ({ matches: false }),
+        });
+        renderPage();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Filtros' }));
+
+        const sheet = screen.getByRole('dialog', { name: 'Filtros' });
+        const done = within(sheet).getByRole('button', {
+            name: 'Ver 2 resultados',
+        });
+
+        expect(done.parentElement).toHaveClass('sticky', '-bottom-5');
+        expect(
+            within(sheet).getByRole('button', { name: 'Fechar' }),
+        ).toHaveClass('touch-target');
+    });
 });

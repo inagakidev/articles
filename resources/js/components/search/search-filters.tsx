@@ -248,7 +248,7 @@ function TagPicker({
                         onClick={() =>
                             onChange(tags.filter((item) => item !== tag))
                         }
-                        className="inline-flex size-6 items-center justify-center rounded-full hover:bg-surface-hover"
+                        className="touch-target relative inline-flex size-6 items-center justify-center rounded-full hover:bg-surface-hover"
                     >
                         <X aria-hidden="true" className="size-3.5" />
                     </button>
@@ -281,7 +281,7 @@ function TagPicker({
                     <button
                         type="button"
                         onClick={() => setAdding(true)}
-                        className="h-8 rounded-full border border-dashed border-border-strong px-3 text-meta font-bold hover:bg-surface-hover"
+                        className="touch-target relative h-8 rounded-full border border-dashed border-border-strong px-3 text-meta font-bold hover:bg-surface-hover"
                     >
                         {t('search.filters.add_tag')}
                     </button>

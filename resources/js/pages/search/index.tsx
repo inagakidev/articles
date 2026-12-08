@@ -4,6 +4,7 @@ import ArticleCard from '@/components/articles/article-card';
 import {
     applyFilters,
     filterUrl,
+    NO_FILTERS,
     useFilterBar,
 } from '@/components/search/filter-bar';
 import type {
@@ -135,9 +136,14 @@ export default function SearchPage({
                     <NoResults
                         query={query}
                         category={category}
+                        filterCount={filterCount}
+                        shortTerms={shortTerms}
                         suggested={suggested}
                         onAllCategories={() =>
                             applyFilters('search', query, { categoria: null })
+                        }
+                        onClearFilters={() =>
+                            applyFilters('search', query, NO_FILTERS)
                         }
                     />
                 )}
@@ -185,32 +191,46 @@ function ShortTermsNotice() {
 
 const ripples = [220, 290, 360];
 
-/** "Nenhum artigo encontrado": dicas, saídas e os mais recentes. */
+/**
+ * "Nenhum artigo encontrado": dicas, saídas e os mais recentes. A saída
+ * principal segue os filtros (D127): com vários, limpar todos; só com a
+ * categoria, buscar em todas; sem filtro, ver todos os artigos.
+ */
 function NoResults({
     query,
     category,
+    filterCount,
+    shortTerms,
     suggested,
     onAllCategories,
+    onClearFilters,
 }: {
     query: SearchQuery;
     category: string | null;
+    filterCount: number;
+    shortTerms: boolean;
     suggested: ArticleSummary[];
     onAllCategories: () => void;
+    onClearFilters: () => void;
 }) {
     const { t } = useTranslation();
+    const manyFilters = filterCount > 1;
+    const onlyCategory = !manyFilters && category !== null;
     const tips = [
         t('search.empty.tip_spelling'),
         t('search.empty.tip_general'),
-        ...(category ? [t('search.empty.tip_category')] : []),
+        ...(manyFilters ? [t('search.empty.tip_filters')] : []),
+        ...(onlyCategory ? [t('search.empty.tip_category')] : []),
     ];
 
     return (
         <>
-            <section className="flex flex-wrap items-center justify-center gap-x-14 gap-y-6 py-6">
+            {/* No celular, menos respiro em volta do mascote: o título e as dicas sobem (D127) */}
+            <section className="flex flex-wrap items-center justify-center gap-x-14 gap-y-4 sm:gap-y-6 sm:py-6">
                 <MascotStage
                     ripples={ripples}
                     hideRipplesOnMobile
-                    className="p-6"
+                    className="sm:p-6"
                 >
                     <Mascot
                         art="pensativo"
@@ -240,7 +260,16 @@ function NoResults({
                         ))}
                     </ul>
                     <ActionRow>
-                        {category && (
+                        {manyFilters && (
+                            <Button
+                                type="button"
+                                size="md"
+                                onClick={onClearFilters}
+                            >
+                                {t('search.empty.clear_filters')}
+                            </Button>
+                        )}
+                        {onlyCategory && (
                             <Button
                                 type="button"
                                 size="md"
@@ -252,14 +281,15 @@ function NoResults({
                         <Button
                             asChild
                             size="md"
-                            variant={category ? 'outline' : 'default'}
+                            variant={filterCount > 0 ? 'outline' : 'default'}
                         >
                             <Link href={articles()}>
                                 {t('search.empty.all_articles')}
                             </Link>
                         </Button>
                     </ActionRow>
-                    <ShortTermsNotice />
+                    {/* Só quando a busca tem termo curto, como nos resultados */}
+                    {shortTerms && <ShortTermsNotice />}
                 </div>
             </section>
 
