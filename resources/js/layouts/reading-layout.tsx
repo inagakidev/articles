@@ -17,7 +17,8 @@ export default function ReadingLayout({ children }: { children: ReactNode }) {
             >
                 {children}
             </main>
-            <SiteFooter />
+            {/* A leitura não repete o caminho da publicação (D137) */}
+            <SiteFooter withTrack={false} />
         </div>
     );
 }

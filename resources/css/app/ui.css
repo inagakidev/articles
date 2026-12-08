@@ -505,6 +505,12 @@
     html:has([data-sticky-top]) {
         scroll-padding-top: 6rem;
     }
+    /* Na leitura, abaixo de lg, a faixa da seção fica sob o cabeçalho (D137) */
+    @media (width < 64rem) {
+        html:has([data-section-bar]) {
+            scroll-padding-top: 9.5rem;
+        }
+    }
 
     /* Barra flutuante de baixo no celular (D97): toasts e o foco do
        teclado ficam acima dela */
