@@ -1501,3 +1501,16 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Rodapé:** a apresentação esconde a linha da publicação (D105) com `withTrack={false}`, porque "Como funciona" já mostra o caminho. As outras páginas continuam com ela. Os links do rodapé passam a ter 44 px de altura para o toque.
     - **Entradas presas à rolagem sem transparência:** o `.reveal` das seções e o "pop" dos passos passam a só subir (e crescer), sem opacidade nem desfoque. Com a página mais curta, o título de "Como funciona" parava cortado na borda de baixo da tela, meio transparente, e o axe media contraste de 1,6:1. Uma entrada presa à rolagem fica parada no ponto em que a pessoa parou de rolar, então o texto tem de ser legível em qualquer ponto dela. As entradas por tempo (`animate-rise`) continuam com o esmaecer.
 - **Resultado:** 6681 px no computador (−16%) e 9015 px no celular (−20%), sem rolagem lateral.
+
+### D136 — Página de artigos com os artigos na primeira tela
+
+- **Status:** Aprovada (08/12/2026), proposta da prancha "Página de artigos — atual × proposta".
+- **Contexto:** na auditoria de UX da listagem (`/artigos`), o primeiro artigo começava em 1172 px no computador e em 1326 px no celular, abaixo da primeira tela. A abertura (D116) tinha título, dois botões, o mascote e um leque com seis categorias, que os chips logo abaixo repetiam. No celular, os chips quebravam em quatro linhas e cada cartão sem capa reservava um bloco de cor de 190 px. O caminho Rascunho → Revisão → Publicado aparecia no bloco "Publicar aqui" e na trilha do rodapé. Sem artigos, o convite para escrever aparecia três vezes, com três mascotes.
+- **Decisão:**
+    - **Abertura curta:** saem o leque, o mascote e o botão "Explorar artigos". Ficam o título (menor), a frase e um botão "Começar a escrever", o mesmo nome da apresentação (D135). O selo "Feito pela comunidade He4rt" deixa de ser link.
+    - **Categorias:** só nos chips. No celular, os chips ficam numa linha que desliza.
+    - **Ordenar:** no celular, o rótulo "Ordenar por" fica só para o leitor de tela (vale também para a busca); a ordem e os filtros cabem numa linha.
+    - **Cartão sem capa (`ArticleCard`):** no celular, uma faixa de 8 px na cor da categoria no lugar do bloco 16:9. No tema escuro, a partir de `sm`, o bloco fica com metade da opacidade para não ofuscar. Vale em todas as listas de cartões.
+    - **Publicar aqui:** sem o mascote e com menos respiro. O `PublicLayout` esconde a trilha do rodapé na listagem (`withTrack`, D135).
+    - **Sem artigos no site:** fica só o convite do estado vazio; saem o bloco "Publicar aqui" e o botão da abertura.
+- **Resultado:** o primeiro artigo começa em 599 px no computador e em 621 px no celular. A página cai de 3680 para 2829 px no computador, de 7550 para 5321 px no celular e, sem artigos, de 2327 para 970 px.

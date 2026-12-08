@@ -12,7 +12,8 @@ import SiteHeader from '@/layouts/parts/site-header';
  * para ela.
  */
 export default function PublicLayout({ children }: { children: ReactNode }) {
-    const withNav = hasBottomNav(usePage().component);
+    const { component } = usePage();
+    const withNav = hasBottomNav(component);
 
     return (
         <div
@@ -31,7 +32,8 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             >
                 {children}
             </main>
-            <SiteFooter />
+            {/* A listagem já mostra o caminho em "Publicar aqui" (D136) */}
+            <SiteFooter withTrack={component !== 'articles/index'} />
             {withNav && <BottomNav />}
         </div>
     );

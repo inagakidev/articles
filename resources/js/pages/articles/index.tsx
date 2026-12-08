@@ -1,13 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import {
-    ArrowDown,
-    ChevronRight,
-    LayoutGrid,
-    PenLine,
-    SlidersHorizontal,
-    Sparkles,
-} from 'lucide-react';
-import type { CSSProperties } from 'react';
+import { LayoutGrid, PenLine, SlidersHorizontal, Sparkles } from 'lucide-react';
 import ArticleCard from '@/components/articles/article-card';
 import {
     filterUrl,
@@ -30,7 +22,6 @@ import { useWriteHref } from '@/hooks/use-write-href';
 import { useTranslation } from '@/lib/i18n';
 import type { TranslationKey } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { home } from '@/routes';
 import type { ArticleSummary, CategorySummary } from '@/types';
 
 type Category = CategorySummary & { slug: string };
@@ -93,6 +84,9 @@ export default function ArticlesIndex({
     const { t, tc } = useTranslation();
     const category = query.categoria;
     const active = categories.find((item) => item.slug === category) ?? null;
+    // Sem nenhum artigo no site, o convite do estado vazio basta (D136)
+    const siteEmpty =
+        articles.total === 0 && filterCount === 0 && active === null;
     const bar = useFilterBar({
         page: 'articles',
         query,
@@ -104,12 +98,15 @@ export default function ArticlesIndex({
     return (
         <>
             <Head title={active ? active.name : t('listing.title')} />
-            <Hero categories={categories} query={query} />
+            <Hero withWrite={!siteEmpty} />
 
             <section
                 id="artigos"
                 aria-labelledby="artigos-title"
-                className="mx-auto mt-18 flex w-full max-w-page scroll-mt-6 flex-col gap-6 px-4 sm:px-8"
+                className={cn(
+                    'mx-auto mt-7 flex w-full max-w-page scroll-mt-6 flex-col gap-6 px-4 sm:mt-10 sm:px-8',
+                    siteEmpty && 'mb-14',
+                )}
             >
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <h2
@@ -129,7 +126,7 @@ export default function ArticlesIndex({
                     <nav
                         id="categorias"
                         aria-label={t('listing.categories')}
-                        className="flex scroll-mt-24 flex-wrap gap-2"
+                        className="flex scroll-mt-24 [scrollbar-width:none] flex-wrap gap-2 max-sm:-mx-4 max-sm:scroll-px-4 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-4"
                     >
                         <CategoryChip
                             href={pageUrl({ ...query, categoria: null })}
@@ -196,49 +193,31 @@ export default function ArticlesIndex({
                 )}
             </section>
 
-            <Steps />
+            {!siteEmpty && <Steps />}
         </>
     );
 }
 
-/** Altura e giro de cada cartão do leque, do centro para as pontas (D116). */
-const FAN_LIFT = [6, 18, 40];
-const FAN_TILT = [-7, 4, -3, 5, -4, 6];
-
-/** Quantos cartões o leque mostra; as outras categorias ficam nos chips. */
-const FAN_SIZE = 6;
-
 /**
- * Abertura da listagem (D116, "Vitrine de categorias"): o que é e a chamada,
- * centralizados, e o mascote lendo em cima de um leque com as categorias,
- * cada uma levando aos artigos dela.
+ * Abertura da listagem (D116, encurtada na D136): o que é e a chamada para
+ * escrever, centralizados, sem o leque de categorias, para os artigos
+ * aparecerem já na primeira tela.
  */
-function Hero({
-    categories,
-    query,
-}: {
-    categories: Category[];
-    query: SearchQuery;
-}) {
+function Hero({ withWrite }: { withWrite: boolean }) {
     const { t } = useTranslation();
     const writeHref = useWriteHref();
-    const fan = categories.slice(0, FAN_SIZE);
-    const middle = (fan.length - 1) / 2;
 
     return (
         <section
             aria-labelledby="listing-hero-title"
-            className="relative mx-auto w-full max-w-page px-4 pt-10 sm:px-8 sm:pt-16"
+            className="relative mx-auto w-full max-w-page px-4 pt-6 sm:px-8 sm:pt-10"
         >
             <div
                 aria-hidden="true"
                 className="dot-grid absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_70%_75%_at_50%_40%,#000_30%,transparent_80%)]"
             />
-            <div className="mx-auto flex max-w-250 flex-col items-center gap-5 text-center">
-                <Link
-                    href={home()}
-                    className="inline-flex h-9 items-center gap-2.5 rounded-full bg-surface pr-3.5 pl-2.5 ring-1 ring-pastel-lavender ring-inset dark:bg-bg dark:ring-border"
-                >
+            <div className="mx-auto flex max-w-250 flex-col items-center gap-3.5 text-center">
+                <span className="inline-flex h-9 items-center gap-2.5 rounded-full bg-surface px-3.5 ring-1 ring-pastel-lavender ring-inset dark:bg-bg dark:ring-border">
                     <Sparkles
                         aria-hidden="true"
                         className="size-[18px] text-primary-text"
@@ -246,14 +225,10 @@ function Hero({
                     <span className="shiny-text text-meta font-extrabold">
                         {t('listing.hero.badge')}
                     </span>
-                    <ChevronRight
-                        aria-hidden="true"
-                        className="size-[15px] text-primary-text"
-                    />
-                </Link>
+                </span>
                 <h1
                     id="listing-hero-title"
-                    className="max-w-215 font-display text-[clamp(2.25rem,5vw,3.625rem)] leading-[1.08] font-extrabold tracking-[-0.03em] text-balance"
+                    className="max-w-215 font-display text-[clamp(1.875rem,4vw,2.75rem)] leading-[1.1] font-extrabold tracking-[-0.03em] text-balance"
                 >
                     {t('listing.hero.title_before')}{' '}
                     <span className="highlight-mark">
@@ -261,94 +236,28 @@ function Hero({
                     </span>{' '}
                     {t('listing.hero.title_after')}
                 </h1>
-                <p className="max-w-140 text-[1.125rem]/7 text-text-secondary">
+                <p className="max-w-140 text-[1.0625rem]/7 text-text-secondary">
                     {t('listing.hero.lead')}
                 </p>
-                <ActionRow align="center" className="mt-2.5">
-                    <Button
-                        asChild
-                        size="xl"
-                        className="shimmer shadow-primary"
-                    >
-                        <a href="#artigos">
-                            {t('listing.hero.explore')}
-                            <ArrowDown
-                                aria-hidden="true"
-                                className="size-[18px]"
-                            />
-                        </a>
-                    </Button>
-                    <Button
-                        asChild
-                        size="xl"
-                        variant="secondary"
-                        className="border border-pastel-lavender dark:border-border"
-                    >
-                        <Link href={writeHref}>
-                            <PenLine
-                                aria-hidden="true"
-                                className="size-[18px]"
-                            />
-                            {t('listing.hero.write')}
-                        </Link>
-                    </Button>
-                </ActionRow>
+                {withWrite && (
+                    <ActionRow align="center" className="mt-1">
+                        <Button
+                            asChild
+                            size="xl"
+                            variant="secondary"
+                            className="border border-pastel-lavender dark:border-border"
+                        >
+                            <Link href={writeHref}>
+                                <PenLine
+                                    aria-hidden="true"
+                                    className="size-[18px]"
+                                />
+                                {t('landing.cta.write')}
+                            </Link>
+                        </Button>
+                    </ActionRow>
+                )}
             </div>
-
-            {fan.length > 0 && (
-                <div className="relative mx-auto mt-32 max-w-295 sm:mt-38">
-                    <Mascot
-                        art="lendo"
-                        size={128}
-                        className="absolute -top-26 left-1/2 z-10 -translate-x-1/2 sm:-top-28"
-                    />
-                    {/* No celular o leque rola de lado; o respiro em cima e
-                        embaixo deixa os cartões girarem sem serem cortados */}
-                    <ul
-                        aria-label={t('listing.categories')}
-                        className="-mx-4 flex snap-x [scrollbar-width:none] gap-3 overflow-x-auto px-4 pt-3 pb-12 sm:gap-4 xl:mx-0 xl:justify-center xl:overflow-visible xl:px-0"
-                    >
-                        {fan.map((item, index) => {
-                            const distance = Math.floor(
-                                Math.abs(index - middle),
-                            );
-
-                            return (
-                                <li key={item.slug} className="snap-center">
-                                    <Link
-                                        href={pageUrl({
-                                            ...query,
-                                            categoria: item.slug,
-                                        })}
-                                        style={
-                                            {
-                                                '--lift': `${FAN_LIFT[distance] ?? 40}px`,
-                                                '--tilt': `${FAN_TILT[index % FAN_TILT.length]}deg`,
-                                            } as CSSProperties
-                                        }
-                                        className={cn(
-                                            'flex h-40 w-36 flex-col rounded-[1.5rem] p-4 font-display text-base leading-[1.15] font-extrabold sm:h-[11.875rem] sm:w-42 sm:p-[1.125rem] sm:text-lg',
-                                            'shadow-[0_14px_28px_-14px_rgb(12_10_20/0.7)] ring-[2.5px] ring-pastel-lavender-fg',
-                                            'translate-y-(--lift) rotate-(--tilt) transition-transform duration-(--duration-slow) ease-spring hover:-translate-y-3.5 hover:rotate-0 focus-visible:-translate-y-3.5 focus-visible:rotate-0 motion-reduce:transition-none',
-                                            pastelTones[item.color],
-                                        )}
-                                    >
-                                        {item.name}
-                                        <span
-                                            aria-hidden="true"
-                                            className="mt-4 block h-2 w-4/5 rounded-full bg-current opacity-20"
-                                        />
-                                        <span
-                                            aria-hidden="true"
-                                            className="mt-2.5 block h-2 w-[55%] rounded-full bg-current opacity-20"
-                                        />
-                                    </Link>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                </div>
-            )}
         </section>
     );
 }
@@ -368,7 +277,7 @@ function CategoryChip({
             preserveScroll
             aria-current={current ? 'true' : undefined}
             className={cn(
-                'inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-meta',
+                'inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-meta',
                 current
                     ? 'bg-surface-selected font-bold text-text-on-selected ring-2 ring-primary ring-inset'
                     : 'bg-surface font-semibold ring-1 ring-border ring-inset hover:bg-surface-hover',
@@ -449,7 +358,10 @@ function Empty({
     );
 }
 
-/** "Publicar aqui leva três passos", com os estados que o autor vai ver. */
+/**
+ * "Publicar aqui leva três passos", com os estados que o autor vai ver. Sem
+ * mascote: ele já aparece no estado vazio e no resto do site (D136).
+ */
 function Steps() {
     const { t } = useTranslation();
     const writeHref = useWriteHref();
@@ -457,13 +369,10 @@ function Steps() {
     return (
         <section
             aria-labelledby="publicar-title"
-            className="mx-auto my-24 w-full max-w-page px-4 sm:px-8"
+            className="mx-auto my-14 w-full max-w-page px-4 sm:px-8"
         >
-            <div className="flex flex-wrap items-center gap-10 rounded-section border border-border bg-surface p-[clamp(24px,4vw,48px)]">
-                <div className="flex flex-none justify-center max-sm:w-full">
-                    <Mascot art="escrevendo" size={220} float grounded />
-                </div>
-                <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
+            <div className="rounded-section border border-border bg-surface p-[clamp(20px,3vw,32px)]">
+                <div className="flex min-w-0 flex-col gap-5">
                     <h2
                         id="publicar-title"
                         className="font-display text-[2rem]/10 font-extrabold tracking-[-0.02em]"

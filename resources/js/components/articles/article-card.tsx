@@ -37,6 +37,10 @@ export default function ArticleCard({
                 className={cn(
                     'aspect-video w-full overflow-hidden rounded-inner',
                     pastelTones[category?.color ?? 'lilac'],
+                    // Sem capa, no celular fica só uma faixa na cor da
+                    // categoria; no escuro, o bloco claro não ofusca (D136)
+                    !article.cover &&
+                        'max-sm:aspect-auto max-sm:h-2 sm:dark:opacity-50',
                 )}
             >
                 {article.cover && (
