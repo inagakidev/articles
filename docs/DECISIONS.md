@@ -1396,3 +1396,22 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
 - **Alternativas descartadas:**
     - Salvar automaticamente: nome de usuário e e-mail têm validação e efeitos que pedem um ato explícito.
     - Abas com rolagem horizontal: escondem a terceira aba e não mostram que há mais.
+
+### D130 — Entrar e telas de conta: papel quadriculado, colagem e cartão com fita
+
+- **Status:** Aprovada (08/12/2026).
+- **Contexto:** a prancha "Login · 4 · Colagem de etiquetas" foi escolhida para entrar e criar conta. No layout antigo, o mascote ocupava metade da tela num painel separado. Não havia caminho visível de volta ao início, e a troca de tema só existia nas configurações. Senha errada aparecia como erro do campo de e-mail, e o login pausado só desativava o botão.
+- **Decisão:**
+    - **Fundo:** todas as telas do `AuthLayout` usam o papel quadriculado (`.grid-paper`), nos dois temas.
+    - **Topo:** o logo leva ao início, e um botão "← Voltar ao início" ("← Início" no celular) fica ao lado. À direita, um grupo "Preferências da tela" com tema e "Pausar animações".
+    - **Entrar e criar conta (`panel`):** a colagem (uma linha pequena, três etiquetas e o mascote) e o cartão formam um grupo centralizado. No celular, a colagem vira uma faixa curta acima do cartão. A colagem repete o que o cartão diz e fica `aria-hidden`.
+    - **Telas curtas (`card`):** só o papel e a fita no cartão, sem colagem.
+    - **Etiquetas:** coladas uma a uma, 90 ms entre elas, com um leve quique. Ficam paradas com "Pausar animações" e com movimento reduzido.
+    - **Links:** sem sublinhado nem tracejado. "Esqueci a senha" usa o marca-texto (`.mark-link`, tokens `--color-mark*`). "Criar conta" e os links dos avisos viram pílulas.
+    - **Credenciais erradas:** o servidor devolve o erro na chave `credentials` (`AttemptToAuthenticateWithCredentialsError`), não no campo de e-mail. A tela mostra um aviso único, "E-mail ou senha não conferem", com "Crie uma nova". Os dois campos ficam inválidos e ligados ao aviso por `aria-describedby`. A resposta é a mesma para e-mail sem conta.
+    - **Login pausado:** o aviso ganha "Redefinir a senha". O botão mostra a contagem ("Entrar em 0:45"), mas o nome acessível continua "Entrar".
+- **Alternativas descartadas:**
+    - Erro só no e-mail: sugere que o endereço está errado e esconde que a senha pode ser o problema.
+    - Mensagens separadas por campo: revelariam se o e-mail tem conta.
+    - Colagem no celular em tela cheia, antes do formulário: empurra o campo de e-mail para baixo da dobra.
+- **Fica para depois:** o cadastro em três passos (conta, e-mail, perfil), com o indicador discreto e a troca animada entre passos, numa decisão própria.

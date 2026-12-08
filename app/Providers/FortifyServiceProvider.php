@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Actions\Fortify\AttemptToAuthenticateWithCredentialsError;
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Domain\Accounts\Actions\DisableTwoFactor;
@@ -18,7 +19,6 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
-use Laravel\Fortify\Actions\AttemptToAuthenticate;
 use Laravel\Fortify\Actions\CanonicalizeUsername;
 use Laravel\Fortify\Actions\DisableTwoFactorAuthentication;
 use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
@@ -83,7 +83,8 @@ class FortifyServiceProvider extends ServiceProvider
             config('fortify.limiters.login') ? null : EnsureLoginIsNotThrottled::class,
             config('fortify.lowercase_usernames') ? CanonicalizeUsername::class : null,
             config('auth.admin_two_factor') ? RedirectsIfTwoFactorAuthenticatable::class : null,
-            AttemptToAuthenticate::class,
+            // Erro de credenciais numa chave própria, para o aviso único (D130)
+            AttemptToAuthenticateWithCredentialsError::class,
             PrepareAuthenticatedSession::class,
         ]);
     }

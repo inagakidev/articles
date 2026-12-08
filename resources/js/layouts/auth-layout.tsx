@@ -1,32 +1,43 @@
+import { Link } from '@inertiajs/react';
+import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { MascotArt } from '@/components/ui/mascot';
 import Mascot from '@/components/ui/mascot';
-import MascotOrbit from '@/components/ui/mascot-orbit';
 import MotionToggle from '@/components/ui/motion-toggle';
 import SkipLink, { MAIN_ID } from '@/components/ui/skip-link';
+import { ThemeToggle } from '@/components/preferences/theme-toggle';
 import SiteLogo from '@/layouts/parts/site-logo';
-import TextLink from '@/components/ui/text-link';
 import type { TranslationKey } from '@/lib/i18n';
 import { useTranslation } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
+import { home } from '@/routes';
 import { privacy, terms } from '@/routes/policies';
 
-/** Mascote ao lado do formulário (entrar, criar conta). Textos por chave de tradução. */
+/**
+ * Colagem ao lado do cartão (D130): uma linha pequena e três etiquetas
+ * coladas, uma palavra em cada. Textos por chave de tradução.
+ */
+export type Collage = {
+    eyebrow: TranslationKey;
+    strips: [TranslationKey, TranslationKey, TranslationKey];
+    /** Texto de apoio abaixo das etiquetas. */
+    support?: TranslationKey;
+};
+
+/** Colagem e mascote ao lado do cartão (entrar, criar conta). */
 type PanelProps = {
     variant: 'panel';
     /** Pose do mascote (DESIGN §5.3). */
     art?: MascotArt;
+    collage: Collage;
     title: TranslationKey;
     description?: TranslationKey;
-    /** Frase grande ao lado do mascote. */
-    headline?: TranslationKey;
-    /** Texto de apoio abaixo da chamada. */
-    support?: TranslationKey;
 };
 
 /**
- * Cartão centralizado (recuperar senha e as telas curtas). O layout é só a
- * moldura: cada página monta o topo com `AuthCardHeader`, porque o mascote e
- * o título mudam com o estado (pedir o link, link enviado).
+ * Cartão centralizado (recuperar senha e as telas curtas): só o papel
+ * quadriculado e a fita. Cada página monta o topo com `AuthCardHeader`,
+ * porque o mascote e o título mudam com o estado (pedir o link, link enviado).
  */
 type CardProps = {
     variant?: 'card';
@@ -38,10 +49,89 @@ export type AuthLayoutProps = PanelProps | CardProps;
 type Props = AuthLayoutProps & { children: ReactNode };
 
 export default function AuthLayout(props: Props) {
-    return props.variant === 'panel' ? (
-        <PanelLayout {...props} />
-    ) : (
-        <CardLayout {...props} />
+    return (
+        <div className="grid-paper flex min-h-svh flex-col text-text-primary">
+            <SkipLink />
+            <AuthHeader />
+            {props.variant === 'panel' ? (
+                <PanelLayout {...props} />
+            ) : (
+                <CardLayout {...props} />
+            )}
+            <AuthFooter />
+        </div>
+    );
+}
+
+/** Logo (vai para o início), o atalho de volta e as preferências da tela. */
+function AuthHeader() {
+    const { t } = useTranslation();
+
+    return (
+        <header className="flex h-16 items-center gap-2 px-3 sm:h-20 sm:gap-3 sm:px-8">
+            <SiteLogo height={31} className="sm:hidden" />
+            <SiteLogo height={36} className="hidden sm:flex" />
+            <Link
+                href={home()}
+                className="ml-1 inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-meta font-bold text-text-primary shadow-sm hover:bg-surface-hover sm:ml-3 sm:px-4"
+            >
+                <ArrowLeft aria-hidden="true" className="size-4" />
+                <span className="sm:hidden">{t('account.layout.home')}</span>
+                <span className="hidden sm:inline">
+                    {t('account.layout.back_home')}
+                </span>
+            </Link>
+            <div
+                role="group"
+                aria-label={t('account.layout.preferences')}
+                className="ml-auto flex items-center gap-1 rounded-full border border-border bg-surface p-1 shadow-sm"
+            >
+                <ThemeToggle className="size-9 rounded-full" />
+                <MotionToggle variant="icon" className="size-9" />
+            </div>
+        </header>
+    );
+}
+
+function AuthFooter() {
+    const { t } = useTranslation();
+
+    return (
+        <footer className="flex justify-center gap-2 px-4 pt-2 pb-8">
+            <Link
+                href={terms()}
+                className="inline-flex h-9 items-center rounded-full bg-surface px-3.5 text-meta font-semibold text-text-secondary shadow-sm hover:text-text-primary"
+            >
+                {t('policies.terms')}
+            </Link>
+            <Link
+                href={privacy()}
+                className="inline-flex h-9 items-center rounded-full bg-surface px-3.5 text-meta font-semibold text-text-secondary shadow-sm hover:text-text-primary"
+            >
+                {t('policies.privacy')}
+            </Link>
+        </footer>
+    );
+}
+
+/** O cartão branco com a fita no topo, comum às duas variantes. */
+function TapedCard({
+    className,
+    children,
+}: {
+    className?: string;
+    children: ReactNode;
+}) {
+    return (
+        <div
+            className={cn(
+                'relative rounded-section border border-border bg-surface shadow-lg',
+                className,
+            )}
+        >
+            <span aria-hidden="true" className="tape" />
+            {children}
+        </div>
     );
 }
 
@@ -49,71 +139,58 @@ function PanelLayout({
     title,
     description,
     art,
-    headline,
-    support,
+    collage,
     children,
 }: PanelProps & { children: ReactNode }) {
     const { t } = useTranslation();
 
     return (
-        <div className="flex min-h-svh flex-col bg-bg text-text-primary lg:flex-row">
-            <SkipLink />
-            <aside className="relative hidden min-h-svh flex-1 flex-col justify-between overflow-hidden bg-surface-muted px-14 pt-10 pb-14 lg:flex">
-                <SiteLogo height={36} className="relative self-start" />
-                <div aria-hidden="true" className="dot-grid absolute inset-0" />
-                <div className="relative flex flex-col items-center gap-3 text-center">
-                    {art && (
-                        <MascotOrbit>
-                            <Mascot art={art} size={220} />
-                        </MascotOrbit>
-                    )}
-                    {headline && (
-                        <p className="max-w-[420px] font-display text-h2 font-extrabold tracking-normal">
-                            {t(headline)}
-                        </p>
-                    )}
-                    {support && (
-                        <p className="max-w-[420px] text-[1.0625rem]/[1.6875rem] text-text-secondary">
-                            {t(support)}
-                        </p>
-                    )}
-                </div>
-                <div className="relative flex flex-wrap items-center gap-4 text-meta font-semibold">
-                    <TextLink href={terms()}>{t('policies.terms')}</TextLink>
-                    <TextLink href={privacy()}>
-                        {t('policies.privacy')}
-                    </TextLink>
-                    <MotionToggle className="ml-auto" />
-                </div>
-            </aside>
-
-            {/* Celular: palco com o mascote e o formulário numa folha por cima */}
-            <div className="flex flex-col bg-surface-muted pb-10 lg:hidden">
-                <header className="flex h-15 items-center justify-between pr-2 pl-4">
-                    <SiteLogo height={31} />
-                    {art && <MotionToggle />}
-                </header>
-                {art && (
-                    <div className="flex flex-col items-center gap-1 text-center">
-                        <MascotOrbit size="sm">
-                            <Mascot art={art} size={120} />
-                        </MascotOrbit>
-                        {headline && (
-                            <p className="px-6 font-display text-[1.1875rem]/[1.625rem] font-bold">
-                                {t(headline)}
-                            </p>
-                        )}
-                    </div>
-                )}
-            </div>
-
-            <main
-                id={MAIN_ID}
-                tabIndex={-1}
-                className="relative -mt-6 flex flex-1 items-start justify-center rounded-t-section bg-bg px-5 pt-7 pb-8 outline-none lg:mt-0 lg:items-center lg:rounded-none lg:px-8 lg:py-12"
+        <main
+            id={MAIN_ID}
+            tabIndex={-1}
+            className="flex flex-1 flex-col items-center justify-center gap-6 px-3 pt-2 pb-6 outline-none lg:flex-row lg:items-center lg:gap-14 lg:px-12 lg:py-12"
+        >
+            {/* A colagem repete o que o cartão diz: fica fora da árvore de leitura */}
+            <section
+                aria-hidden="true"
+                className="flex w-full max-w-[540px] items-center gap-4 px-2 lg:w-auto lg:max-w-[500px] lg:flex-[0_0_500px] lg:flex-col lg:items-start lg:gap-6"
             >
-                <div className="stagger flex w-full max-w-[440px] flex-col gap-[18px] lg:gap-6">
-                    <h1 className="font-display text-[2rem]/10 font-extrabold tracking-[-0.02em]">
+                <div className="flex min-w-0 flex-1 flex-col gap-2 lg:gap-4">
+                    <p className="text-meta font-bold text-text-secondary lg:text-body">
+                        {t(collage.eyebrow)}
+                    </p>
+                    <p className="flex flex-col items-start gap-1.5 text-[1.9375rem]/[1.15] lg:gap-3 lg:text-[3.5rem]/[1.1]">
+                        {collage.strips.map((strip) => (
+                            <span key={strip} className="sticker-strip">
+                                {t(strip)}
+                            </span>
+                        ))}
+                    </p>
+                    {collage.support && (
+                        <p className="hidden max-w-[420px] text-body text-text-secondary lg:block">
+                            {t(collage.support)}
+                        </p>
+                    )}
+                </div>
+                {art && (
+                    <Mascot
+                        art={art}
+                        size={200}
+                        className="hidden animate-float lg:block lg:self-center"
+                    />
+                )}
+                {art && (
+                    <Mascot
+                        art={art}
+                        size={112}
+                        className="shrink-0 animate-float lg:hidden"
+                    />
+                )}
+            </section>
+
+            <TapedCard className="w-full max-w-[540px] px-5 pt-9 pb-7 sm:px-11 sm:pt-10 sm:pb-9 lg:flex-[0_0_540px]">
+                <div className="stagger flex flex-col gap-[18px] sm:gap-5">
+                    <h1 className="font-display text-[2rem]/10 font-extrabold tracking-[-0.02em] sm:text-[2.5rem]/[3rem]">
                         {t(title)}
                     </h1>
                     {description && (
@@ -123,29 +200,24 @@ function PanelLayout({
                     )}
                     {children}
                 </div>
-            </main>
-        </div>
+            </TapedCard>
+        </main>
     );
 }
 
 function CardLayout({ children }: CardProps & { children: ReactNode }) {
     return (
-        <div className="flex min-h-svh flex-col bg-bg text-text-primary">
-            <SkipLink />
-            <header className="flex h-15 items-center px-4 sm:h-18 sm:border-b sm:border-border sm:px-8">
-                <SiteLogo height={31} className="sm:hidden" />
-                <SiteLogo height={36} className="hidden sm:flex" />
-            </header>
-            <main
-                id={MAIN_ID}
-                tabIndex={-1}
-                className="flex flex-1 items-start justify-center px-5 pt-2 pb-8 outline-none sm:px-6 sm:pt-16 sm:pb-24"
-            >
-                <div className="stagger flex w-full max-w-[520px] flex-col items-center gap-[18px] text-center sm:gap-5 sm:rounded-section sm:border sm:border-border sm:bg-surface sm:px-11 sm:py-10 sm:shadow-md">
+        <main
+            id={MAIN_ID}
+            tabIndex={-1}
+            className="flex flex-1 items-start justify-center px-3 pt-4 pb-8 outline-none sm:px-6 sm:pt-12 sm:pb-16"
+        >
+            <TapedCard className="w-full max-w-[520px] px-5 pt-9 pb-8 sm:px-11 sm:pt-11 sm:pb-10">
+                <div className="stagger flex flex-col items-center gap-[18px] text-center sm:gap-5">
                     {children}
                 </div>
-            </main>
-        </div>
+            </TapedCard>
+        </main>
     );
 }
 
@@ -161,7 +233,7 @@ export function AuthCardHeader({
 }) {
     return (
         <>
-            {art && <Mascot art={art} size={170} className="animate-float" />}
+            {art && <Mascot art={art} size={150} className="animate-float" />}
             <h1 className="font-display text-[1.75rem]/9 font-extrabold tracking-[-0.02em] sm:text-[2rem]/10">
                 {title}
             </h1>
