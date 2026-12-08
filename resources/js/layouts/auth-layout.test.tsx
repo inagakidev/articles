@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import type { SignupStep } from '@/layouts/parts/signup-steps';
 import { describe, expect, it, vi } from 'vite-plus/test';
 import { testPage } from '@/test/inertia';
-import AuthLayout from '@/layouts/auth-layout';
+import AuthLayout, { AuthAside } from '@/layouts/auth-layout';
 
 vi.mock('@/hooks/use-appearance', () => ({
     useAppearance: () => ({ appearance: 'light', updateAppearance: vi.fn() }),
@@ -102,6 +102,40 @@ describe('layout de entrar e cadastro (D130)', () => {
         );
 
         expect(mascots()).toEqual(['escrevendo']);
+    });
+
+    it('sem colagem, a página preenche a coluna ao lado do cartão (D134)', () => {
+        Object.assign(testPage.props, { locale: 'pt_BR', name: 'he4rt ink' });
+        const { container } = render(
+            <AuthLayout variant="panel" art="comemorando" step={3}>
+                <h1>Deixe o perfil com a sua cara</h1>
+                <AuthAside>
+                    <p>prévia ao lado</p>
+                </AuthAside>
+            </AuthLayout>,
+        );
+
+        const aside = screen.getByText('prévia ao lado').closest('section');
+        expect(aside).toHaveAttribute('aria-hidden', 'true');
+        expect(aside).toContainElement(
+            container.querySelector('img[data-mascot="comemorando"]'),
+        );
+        expect(
+            container.querySelector('.tape')?.parentElement,
+        ).not.toContainElement(screen.getByText('prévia ao lado'));
+        expect(container.querySelectorAll('.sticker-strip')).toHaveLength(0);
+    });
+
+    it('com colagem, o que a página põe em AuthAside não aparece', () => {
+        renderPanel();
+
+        render(
+            <AuthAside>
+                <p>fora do layout</p>
+            </AuthAside>,
+        );
+
+        expect(screen.queryByText('fora do layout')).not.toBeInTheDocument();
     });
 
     it('o cartão curto também ganha o papel e a fita, sem colagem', () => {
