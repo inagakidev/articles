@@ -58,6 +58,9 @@ describe('configurações', () => {
         expect(screen.getByLabelText('Username')).toHaveAccessibleDescription(
             /o endereço antigo do perfil deixa de funcionar/,
         );
+        expect(
+            screen.getByRole('link', { name: 'Ver meu perfil' }),
+        ).toHaveAttribute('href', '/@lia-martins');
 
         fireEvent.change(screen.getByLabelText('Bio'), {
             target: { value: 'Front-end e a11y.' },
@@ -66,9 +69,6 @@ describe('configurações', () => {
         expect(screen.getByLabelText('Bio')).toHaveAccessibleDescription(
             'Aparece no seu perfil público. 17 de 300 caracteres.',
         );
-        expect(
-            screen.getByRole('link', { name: 'Ver meu perfil' }),
-        ).toHaveAttribute('href', '/@lia-martins');
     });
 
     it('cor do perfil: automática por padrão, e os sete pastéis pelo nome', () => {
@@ -224,6 +224,69 @@ describe('configurações', () => {
             'data-tone',
             'mint',
         );
+        // E a foto do formulário, na mesma cor da prévia (D128)
+        expect(
+            screen
+                .getByRole('button', { name: 'Adicionar foto' })
+                .closest('section')
+                ?.querySelector('[data-tone]'),
+        ).toHaveAttribute('data-tone', 'mint');
+    });
+
+    it('com mudança não salva, o "Salvar" fica preso embaixo e sair pergunta antes (D128)', () => {
+        const confirm = vi.fn(() => false);
+        vi.stubGlobal('confirm', confirm);
+        render(
+            <Profile
+                profile={{
+                    name: 'Lia',
+                    username: 'lia',
+                    bio: null,
+                    avatar: null,
+                }}
+                colors={[...COLORS]}
+                bioMax={300}
+            />,
+        );
+        const save = screen.getByRole('button', { name: 'Salvar alterações' });
+        const leave = (url: string, method = 'get') => {
+            const event = new CustomEvent('inertia:before', {
+                cancelable: true,
+                detail: {
+                    visit: { method, url: new URL(url), prefetch: false },
+                },
+            });
+            document.dispatchEvent(event);
+
+            return event.defaultPrevented;
+        };
+
+        // Sem mudança, nada preso e nada a perguntar
+        expect(save.parentElement).not.toHaveClass('sticky');
+        expect(leave('http://localhost/artigos')).toBe(false);
+        expect(confirm).not.toHaveBeenCalled();
+
+        fireEvent.change(screen.getByLabelText('Nome'), {
+            target: { value: 'Lia Martins' },
+        });
+
+        expect(save.parentElement).toHaveClass('sticky');
+        expect(screen.getByText('Alterações não salvas')).toBeInTheDocument();
+        expect(
+            screen.queryByRole('link', { name: 'Ver meu perfil' }),
+        ).toBeNull();
+        // Ir para outra página pergunta; salvar (PATCH) não
+        expect(leave('http://localhost/artigos')).toBe(true);
+        expect(confirm).toHaveBeenCalledWith(
+            'Você tem alterações não salvas no perfil. Sair mesmo assim?',
+        );
+        confirm.mockClear();
+        expect(leave('http://localhost/settings/profile', 'patch')).toBe(false);
+        expect(confirm).not.toHaveBeenCalled();
+
+        const unload = new Event('beforeunload', { cancelable: true });
+        window.dispatchEvent(unload);
+        expect(unload.defaultPrevented).toBe(true);
     });
 
     it('com foto, oferece trocar e remover', () => {
@@ -281,12 +344,26 @@ describe('configurações', () => {
             }),
         ).toBeNull();
 
-        // A troca de e-mail pede a senha atual (D121)
-        expect(screen.getAllByLabelText('Senha atual')).toHaveLength(1);
+        // A troca de e-mail pede a senha atual (D121), só com um e-mail
+        // novo no campo (D128)
+        const send = screen.getByRole('button', {
+            name: 'Enviar link de confirmação',
+        });
+        expect(screen.queryByLabelText('Senha atual')).toBeNull();
+        expect(send).toBeDisabled();
+
+        fireEvent.change(screen.getByLabelText('Endereço de e-mail'), {
+            target: { value: 'lia.nova@exemplo.dev' },
+        });
+
+        expect(send).toBeEnabled();
         expect(screen.getByLabelText('Senha atual')).toHaveAttribute(
             'name',
             'current_password',
         );
+        expect(
+            screen.getByRole('link', { name: 'Cancelar troca' }),
+        ).toHaveClass('relative', 'touch-target');
 
         fireEvent.click(screen.getByRole('button', { name: 'Alterar senha' }));
 
@@ -302,6 +379,11 @@ describe('configurações', () => {
             screen.getByRole('radiogroup', { name: 'Idioma da interface' }),
         ).toBeInTheDocument();
         expect(screen.getByRole('radio', { name: 'Português' })).toBeChecked();
+        // No celular, as opções ocupam a largura em colunas iguais (D128)
+        expect(screen.getByRole('radiogroup', { name: 'Tema' })).toHaveClass(
+            'max-sm:grid',
+            'max-sm:auto-cols-fr',
+        );
     });
 
     it('segurança: o pedido de exclusão diz a data, o que acontece e pede senha e confirmação', () => {

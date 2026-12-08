@@ -105,6 +105,7 @@ export default function CoverField({
                     type="button"
                     variant="outline"
                     size="sm"
+                    className="touch-target relative"
                     onClick={() => input.current?.click()}
                     disabled={busy}
                     aria-describedby={
@@ -119,6 +120,7 @@ export default function CoverField({
                         type="button"
                         variant="ghost"
                         size="sm"
+                        className="touch-target relative"
                         onClick={remove}
                         disabled={busy}
                     >

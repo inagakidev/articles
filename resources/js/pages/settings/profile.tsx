@@ -12,8 +12,10 @@ import FormField from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import Textarea from '@/components/ui/textarea';
+import { useUnsavedChanges } from '@/hooks/use-unsaved-changes';
 import { useUsernameAvailability } from '@/hooks/use-username-availability';
 import { useTranslation } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import { update } from '@/routes/profile';
 import { show } from '@/routes/profiles';
 import type { PastelTone } from '@/types';
@@ -45,6 +47,15 @@ export default function Profile({ profile, colors, bioMax }: Props) {
     const [color, setColor] = useState<PastelTone | null>(
         profile.color ?? null,
     );
+    // Cor, nome, username e bio só valem ao salvar: com mudança pendente, o
+    // "Salvar" fica preso embaixo e sair pergunta antes (D128)
+    const dirty =
+        name !== profile.name ||
+        username !== profile.username ||
+        bio !== (profile.bio ?? '') ||
+        color !== (profile.color ?? null);
+
+    useUnsavedChanges(dirty, t('settings.profile.leave_confirm'));
 
     return (
         <>
@@ -71,7 +82,11 @@ export default function Profile({ profile, colors, bioMax }: Props) {
                         id="photo"
                         title={t('settings.profile.photo')}
                     >
-                        <AvatarField name={name} avatar={profile.avatar} />
+                        <AvatarField
+                            name={name}
+                            avatar={profile.avatar}
+                            color={color}
+                        />
                     </SettingsSection>
 
                     <Form
@@ -150,7 +165,22 @@ export default function Profile({ profile, colors, bioMax }: Props) {
                                     </FormField>
                                 </SettingsSection>
 
-                                <div className="flex flex-wrap items-center gap-3">
+                                <div
+                                    data-dirty={dirty || undefined}
+                                    className={cn(
+                                        'flex flex-wrap items-center gap-3',
+                                        dirty &&
+                                            'sticky bottom-[var(--bottom-nav-space,1rem)] z-10 rounded-full bg-surface/95 p-2 pl-5 shadow-md ring-1 ring-border backdrop-blur-sm',
+                                    )}
+                                >
+                                    {dirty && (
+                                        <span
+                                            role="status"
+                                            className="mr-auto text-meta font-bold text-text-secondary"
+                                        >
+                                            {t('settings.profile.unsaved')}
+                                        </span>
+                                    )}
                                     <Button
                                         type="submit"
                                         size="md"
@@ -159,16 +189,23 @@ export default function Profile({ profile, colors, bioMax }: Props) {
                                         {processing && <Spinner />}
                                         {t('settings.profile.submit')}
                                     </Button>
-                                    <Button asChild variant="subtle" size="md">
-                                        <Link
-                                            href={show({
-                                                username: profile.username,
-                                            })}
+                                    {/* Com mudança pendente, a barra fica só com o "Salvar" */}
+                                    {!dirty && (
+                                        <Button
+                                            asChild
+                                            variant="subtle"
+                                            size="md"
                                         >
-                                            <ExternalLink aria-hidden="true" />
-                                            {t('settings.profile.view')}
-                                        </Link>
-                                    </Button>
+                                            <Link
+                                                href={show({
+                                                    username: profile.username,
+                                                })}
+                                            >
+                                                <ExternalLink aria-hidden="true" />
+                                                {t('settings.profile.view')}
+                                            </Link>
+                                        </Button>
+                                    )}
                                 </div>
                             </>
                         )}

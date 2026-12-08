@@ -13,6 +13,8 @@ import { edit as security } from '@/routes/security';
 
 type Item = {
     label: TranslationKey;
+    /** Rótulo curto do celular, contido no nome acessível (WCAG 2.5.3). */
+    short: TranslationKey;
     href: NonNullable<InertiaLinkProps['href']>;
     Icon: LucideIcon;
     /** Só para conta confirmada (e-mail e senha). */
@@ -24,17 +26,31 @@ type Item = {
  * a fatia 19 e "Excluir conta" com a 22 (D77).
  */
 const items: Item[] = [
-    { label: 'settings.nav.profile', href: profile(), Icon: UserRound },
-    { label: 'settings.nav.appearance', href: appearance(), Icon: Palette },
+    {
+        label: 'settings.nav.profile',
+        short: 'settings.nav.profile_short',
+        href: profile(),
+        Icon: UserRound,
+    },
+    {
+        label: 'settings.nav.appearance',
+        short: 'settings.nav.appearance_short',
+        href: appearance(),
+        Icon: Palette,
+    },
     {
         label: 'settings.nav.security',
+        short: 'settings.nav.security_short',
         href: security(),
         Icon: ShieldCheck,
         verified: true,
     },
 ];
 
-/** Título, seções à esquerda (faixa rolável no celular) e o conteúdo. */
+/**
+ * Título, seções à esquerda e o conteúdo. No celular, as seções ficam em
+ * colunas iguais, com o ícone sobre o rótulo curto, todas à vista (D128).
+ */
 export default function SettingsLayout({ children }: { children: ReactNode }) {
     const { auth } = usePage().props;
     const { t } = useTranslation();
@@ -49,23 +65,24 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
             <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
                 <nav
                     aria-label={t('settings.nav.label')}
-                    className="-mx-4 px-4 lg:mx-0 lg:w-65 lg:shrink-0 lg:px-0"
+                    className="lg:w-65 lg:shrink-0"
                 >
-                    <ul className="flex [scrollbar-width:none] gap-1 overflow-x-auto lg:flex-col">
+                    <ul className="grid auto-cols-fr grid-flow-col gap-1 lg:flex lg:flex-col">
                         {items
                             .filter((item) => !item.verified || verified)
-                            .map(({ label, href, Icon }) => {
+                            .map(({ label, short, href, Icon }) => {
                                 const current = isCurrentUrl(href);
 
                                 return (
-                                    <li key={label} className="shrink-0">
+                                    <li key={label} className="min-w-0">
                                         <Link
                                             href={href}
+                                            aria-label={t(label)}
                                             aria-current={
                                                 current ? 'page' : undefined
                                             }
                                             className={cn(
-                                                'flex h-11 items-center gap-2.5 rounded-full px-4 text-label whitespace-nowrap',
+                                                'flex min-h-11 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-label whitespace-nowrap lg:h-11 lg:flex-row lg:justify-start lg:gap-2.5 lg:rounded-full lg:px-4 lg:py-0',
                                                 current
                                                     ? 'bg-surface-selected font-bold text-text-on-selected'
                                                     : 'font-semibold text-text-primary hover:bg-surface-hover',
@@ -75,7 +92,12 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
                                                 aria-hidden="true"
                                                 className="size-[18px]"
                                             />
-                                            {t(label)}
+                                            <span className="lg:hidden">
+                                                {t(short)}
+                                            </span>
+                                            <span className="max-lg:hidden">
+                                                {t(label)}
+                                            </span>
                                         </Link>
                                     </li>
                                 );

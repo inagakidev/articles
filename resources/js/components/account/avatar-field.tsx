@@ -8,18 +8,21 @@ import { Spinner } from '@/components/ui/spinner';
 import UserAvatar from '@/components/ui/user-avatar';
 import { useTranslation } from '@/lib/i18n';
 import { destroy, update } from '@/routes/avatar';
+import type { PastelTone } from '@/types';
 
 /**
  * Foto de perfil (RF-026, RF-032, RF-033): escolher já envia, com a prévia
  * enquanto o servidor tira os metadados e recorta (D52). "Remover" volta
- * às iniciais.
+ * às iniciais, na cor escolhida (ainda sem salvar), como na prévia.
  */
 export default function AvatarField({
     name,
     avatar,
+    color,
 }: {
     name: string;
     avatar: string | null;
+    color?: PastelTone | null;
 }) {
     const { t } = useTranslation();
     const input = useRef<HTMLInputElement>(null);
@@ -77,6 +80,7 @@ export default function AvatarField({
                     <UserAvatar
                         name={name}
                         avatar={preview ?? avatar}
+                        color={color}
                         className="size-22 text-[1.875rem]"
                     />
                     {busy && (
@@ -103,6 +107,7 @@ export default function AvatarField({
                             type="button"
                             variant="outline"
                             size="sm"
+                            className="touch-target relative"
                             onClick={() => input.current?.click()}
                             disabled={busy}
                             aria-describedby={
@@ -123,6 +128,7 @@ export default function AvatarField({
                                 type="button"
                                 variant="ghost"
                                 size="sm"
+                                className="touch-target relative"
                                 onClick={remove}
                                 disabled={busy}
                             >
