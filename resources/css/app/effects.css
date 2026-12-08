@@ -220,26 +220,13 @@
         }
     }
 
-    /*
-     * "Como funciona": cada card fica preso abaixo do cabeçalho, um pouco mais
-     * baixo que o anterior, e o próximo sobe por cima, formando uma pilha. Ao
-     * entrar na tela, o card cresce e aparece ("pop"), preso à rolagem.
-     */
-    .stack-card {
-        position: sticky;
-        top: calc(5.5rem + var(--stack-index, 0) * 1.25rem);
-    }
+    /* "Como funciona": ao entrar na tela, o card cresce e aparece ("pop"), preso à rolagem. */
     @supports (animation-timeline: view()) {
         .stack-pop {
             animation: stack-pop linear both;
             animation-timeline: view();
             animation-range: entry 0% entry 70%;
         }
-    }
-    /* O card coberto encolhe um pouco, como se afundasse na pilha */
-    .stack-covered {
-        scale: calc(1 - var(--covered, 0) * 0.05);
-        transform-origin: top center;
     }
     @keyframes stack-pop {
         from {
@@ -290,31 +277,6 @@
     @keyframes caret {
         50% {
             opacity: 0;
-        }
-    }
-
-    /* Linhas de texto com uma varredura de luz, como um carregamento calmo */
-    .skeleton-sweep {
-        position: relative;
-        overflow: hidden;
-    }
-    .skeleton-sweep::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(
-            100deg,
-            transparent 20%,
-            color-mix(in srgb, var(--color-surface) 80%, transparent) 50%,
-            transparent 80%
-        );
-        transform: translateX(-100%);
-        animation: sweep 2.8s ease-in-out infinite;
-    }
-    @keyframes sweep {
-        60%,
-        100% {
-            transform: translateX(100%);
         }
     }
 

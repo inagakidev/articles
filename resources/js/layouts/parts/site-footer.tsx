@@ -37,9 +37,14 @@ const stops: {
  * Rodapé das páginas públicas, da leitura e da apresentação (D105): a marca
  * e os links numa linha e, embaixo, a linha da publicação, com um documento
  * que viaja de Rascunho a Publicado e acende cada parada. Tema e idioma ficam
- * no cabeçalho e em Configurações > Aparência.
+ * no cabeçalho e em Configurações > Aparência. A apresentação já mostra esse
+ * caminho em "Como funciona" e esconde a linha (`withTrack={false}`, D135).
  */
-export default function SiteFooter() {
+export default function SiteFooter({
+    withTrack = true,
+}: {
+    withTrack?: boolean;
+}) {
     const { t } = useTranslation();
     const writeHref = useWriteHref();
 
@@ -62,13 +67,13 @@ export default function SiteFooter() {
                     <SiteLogo withTagline height={56} />
                     <nav
                         aria-label={t('site.footer.links.label')}
-                        className="flex flex-wrap gap-x-6 gap-y-2 text-meta font-bold"
+                        className="flex flex-wrap gap-x-6 text-meta font-bold"
                     >
                         {links.map(({ href, label }) => (
                             <Link
                                 key={label}
                                 href={href}
-                                className="footer-link"
+                                className="footer-link inline-flex min-h-11 items-center"
                             >
                                 {t(label)}
                             </Link>
@@ -76,33 +81,35 @@ export default function SiteFooter() {
                     </nav>
                 </div>
 
-                <div className="publish-track">
-                    <span aria-hidden="true" className="publish-run" />
-                    <span aria-hidden="true" className="publish-doc">
-                        <FileText className="size-3.5" />
-                    </span>
-                    <ol
-                        aria-label={t('site.footer.track.label')}
-                        className="grid grid-cols-3 gap-3"
-                    >
-                        {stops.map(({ Icon, title, text }) => (
-                            <li key={title} className="publish-stop">
-                                <span className="publish-dot">
-                                    <Icon
-                                        aria-hidden="true"
-                                        className="size-4.5"
-                                    />
-                                </span>
-                                <strong className="font-display text-[0.9375rem] font-extrabold">
-                                    {t(title)}
-                                </strong>
-                                <small className="text-caption text-text-secondary">
-                                    {t(text)}
-                                </small>
-                            </li>
-                        ))}
-                    </ol>
-                </div>
+                {withTrack && (
+                    <div className="publish-track">
+                        <span aria-hidden="true" className="publish-run" />
+                        <span aria-hidden="true" className="publish-doc">
+                            <FileText className="size-3.5" />
+                        </span>
+                        <ol
+                            aria-label={t('site.footer.track.label')}
+                            className="grid grid-cols-3 gap-3"
+                        >
+                            {stops.map(({ Icon, title, text }) => (
+                                <li key={title} className="publish-stop">
+                                    <span className="publish-dot">
+                                        <Icon
+                                            aria-hidden="true"
+                                            className="size-4.5"
+                                        />
+                                    </span>
+                                    <strong className="font-display text-[0.9375rem] font-extrabold">
+                                        {t(title)}
+                                    </strong>
+                                    <small className="text-caption text-text-secondary">
+                                        {t(text)}
+                                    </small>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                )}
             </div>
         </footer>
     );
