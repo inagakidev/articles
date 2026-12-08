@@ -25,6 +25,7 @@ return [
         'cover_alt' => 'cover alt text',
         'cover_decorative' => 'decorative cover',
         'cover_image' => 'cover',
+        'credentials' => 'email and password',
         'current_password' => 'current password',
         'days' => 'days',
         'decision' => 'decision',

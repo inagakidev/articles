@@ -168,6 +168,7 @@ return [
         'name' => 'nome',
         'username' => 'username',
         'email' => 'e-mail',
+        'credentials' => 'e-mail e senha',
         'password' => 'senha',
         'password_confirmation' => 'confirmação da senha',
         'current_password' => 'senha atual',
