@@ -106,7 +106,7 @@ function AuthFooter() {
     const { t } = useTranslation();
 
     return (
-        <footer className="flex justify-center gap-2 px-4 pt-2 pb-8">
+        <footer className="flex justify-center gap-2 px-4 pt-2 pb-4 sm:pb-6">
             <Link
                 href={terms()}
                 className="inline-flex h-9 items-center rounded-full bg-surface px-3.5 text-meta font-semibold text-text-secondary shadow-sm hover:text-text-primary"
@@ -179,18 +179,18 @@ function PanelLayout({
         <main
             id={MAIN_ID}
             tabIndex={-1}
-            className="flex flex-1 flex-col items-center justify-center gap-6 px-3 pt-2 pb-6 outline-none lg:flex-row lg:items-center lg:gap-14 lg:px-12 lg:py-12"
+            className="flex flex-1 flex-col items-center justify-center gap-6 px-3 pt-2 pb-6 outline-none lg:flex-row lg:items-center lg:gap-14 lg:px-12 lg:py-6"
         >
             {/* A colagem repete o que o cartão diz: fica fora da árvore de leitura */}
             <section
                 aria-hidden="true"
-                className="flex w-full max-w-[540px] items-center gap-4 px-2 lg:w-auto lg:max-w-[500px] lg:flex-[0_0_500px] lg:flex-col lg:items-start lg:gap-6"
+                className="flex w-full max-w-[540px] items-center gap-4 px-2 lg:w-auto lg:max-w-[500px] lg:flex-[0_0_500px] lg:flex-col lg:items-start lg:gap-4"
             >
                 <div className="flex min-w-0 flex-1 flex-col gap-2 lg:gap-4">
                     <p className="text-meta font-bold text-text-secondary lg:text-body">
                         {t(collage.eyebrow)}
                     </p>
-                    <p className="flex flex-col items-start gap-1.5 text-[clamp(1.25rem,6.6vw,1.75rem)]/[1.15] lg:gap-3 lg:text-[3.5rem]/[1.1]">
+                    <p className="flex flex-col items-start gap-1.5 text-[clamp(1.25rem,6.6vw,1.75rem)]/[1.15] lg:gap-2.5 lg:text-[3.25rem]/[1.1]">
                         {collage.strips.map((strip) => (
                             <span key={strip} className="sticker-strip">
                                 {t(strip)}
@@ -203,31 +203,26 @@ function PanelLayout({
                         </p>
                     )}
                 </div>
+                {/* Um só mascote: o tamanho do celular vem do próprio componente (D108) */}
                 {art && (
                     <Mascot
                         key={art}
                         art={art}
-                        size={200}
-                        className="hidden animate-float lg:block lg:self-center"
-                    />
-                )}
-                {art && (
-                    <Mascot
-                        key={art}
-                        art={art}
-                        size={112}
-                        className="shrink-0 animate-float lg:hidden"
+                        size={160}
+                        className="animate-float sm:max-lg:[--mascot-size:7.5rem] lg:self-center"
                     />
                 )}
             </section>
 
-            <TapedCard className="w-full max-w-[540px] px-5 pt-9 pb-7 sm:px-11 sm:pt-10 sm:pb-9 lg:flex-[0_0_540px]">
+            <TapedCard className="w-full max-w-[540px] px-5 pt-9 pb-7 sm:px-11 sm:pt-9 sm:pb-8 lg:flex-[0_0_540px]">
                 {step && <SignupSteps current={step} />}
                 <div
                     ref={card}
                     key={step}
                     className={cn(
-                        'stagger flex flex-col gap-[18px] sm:gap-5',
+                        // O título recebe o foco na troca de passo: sem anel, porque
+                        // não é um controle (o leitor de tela anuncia o passo).
+                        'stagger flex flex-col gap-4 [&_h1]:outline-none',
                         step && 'mt-5',
                     )}
                 >

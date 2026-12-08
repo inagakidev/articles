@@ -73,6 +73,37 @@ describe('layout de entrar e cadastro (D130)', () => {
         expect(strips[0].closest('[aria-hidden=true]')).not.toBeNull();
     });
 
+    it('mostra um só mascote, e ele troca de pose junto com a página (D133)', () => {
+        const { container, rerender } = renderPanel();
+        const mascots = () =>
+            [...container.querySelectorAll('img[data-mascot]')].map(
+                (image) => (image as HTMLElement).dataset.mascot,
+            );
+
+        expect(mascots()).toEqual(['apresentando']);
+
+        // Entrar → criar conta: o layout continua montado e só as props mudam.
+        rerender(
+            <AuthLayout
+                variant="panel"
+                art="escrevendo"
+                title="account.register.title"
+                collage={{
+                    eyebrow: 'account.register.collage.eyebrow',
+                    strips: [
+                        'account.register.collage.strip1',
+                        'account.register.collage.strip2',
+                        'account.register.collage.strip3',
+                    ],
+                }}
+            >
+                <p>formulário</p>
+            </AuthLayout>,
+        );
+
+        expect(mascots()).toEqual(['escrevendo']);
+    });
+
     it('o cartão curto também ganha o papel e a fita, sem colagem', () => {
         Object.assign(testPage.props, { locale: 'en', name: 'he4rt ink' });
         const { container } = render(

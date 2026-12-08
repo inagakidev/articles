@@ -1458,3 +1458,15 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - Manter o "Mais": esconde a conta sem dizer de quem é, e "Sair" e o tema ficavam fora da barra.
     - Recorte na barra em volta do botão: o vidro (D97) com recorte exige máscara SVG e quebra sem suporte a `backdrop-filter`. O anel na cor do fundo dá o mesmo efeito.
 - **Fica para depois:** sem conta, a barra tem quatro itens, e o Escrever fica em terceiro, não no centro exato.
+
+### D133 — Telas de conta: um só mascote e sem rolagem à toa
+
+- **Status:** Aprovada (08/12/2026).
+- **Contexto:** o layout das telas de conta (D130) desenhava dois mascotes, um para o computador e outro para o celular, com a mesma `key`. Na troca de "Entrar" para "Criar conta" o layout continua montado, e o React deixava o mascote da tela anterior na página: dois mascotes empilhados. A coluna da colagem, com o mascote de 200 px embaixo das etiquetas, ficava mais alta que o cartão de entrar e criava rolagem em telas de 720 px. No celular, a tela de entrar passava 5 px da altura.
+- **Decisão:**
+    - **Um mascote:** um só elemento com `key` pela pose. O tamanho do celular vem do próprio componente (D108), e entre o celular e o computador ele fica com 120 px.
+    - **Coluna mais baixa:** mascote de 160 px no computador, etiquetas de 52 px e espaços menores. O `main` usa `py-6` no computador, e o rodapé tem menos espaço embaixo.
+    - **Cartão:** espaço de 16 px entre os blocos e menos espaço em cima e embaixo.
+    - **Foco no título:** o `h1` que recebe o foco na troca de passo (D131) não mostra o anel, porque não é um controle.
+- **Resultado:** entrar cabe sem rolagem em 1280×720, 1440×900, 1880×946 e 390×844. Criar conta tem cinco campos e dois aceites, e no computador o cartão tem 804 px: em telas mais baixas que cerca de 1000 px, a rolagem é só a do formulário.
+- **Alternativas descartadas:** chaves diferentes nos dois mascotes. Resolve o bug, mas mantém duas imagens na página quando uma basta.
