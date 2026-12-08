@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import {
     afterEach,
     beforeEach,
@@ -33,6 +33,23 @@ describe('tela de entrar', () => {
         const email = screen.getByLabelText('E-mail');
         expect(email).toHaveAttribute('aria-invalid', 'true');
         expect(email).toHaveAccessibleDescription('Credenciais inválidas.');
+    });
+
+    it('credenciais erradas viram um aviso único, ligado aos dois campos (D130)', () => {
+        testForm.errors = { credentials: 'E-mail ou senha não conferem' };
+        renderLogin();
+
+        const alert = screen.getByRole('alert');
+        expect(alert).toHaveTextContent('E-mail ou senha não conferem');
+        expect(
+            within(alert).getByRole('link', { name: 'Crie uma nova' }),
+        ).toBeInTheDocument();
+
+        for (const label of ['E-mail', 'Senha']) {
+            const field = screen.getByLabelText(label);
+            expect(field).toHaveAttribute('aria-invalid', 'true');
+            expect(field.getAttribute('aria-describedby')).toContain(alert.id);
+        }
     });
 
     it('tem os campos com rótulo e o botão de entrar', () => {
@@ -74,6 +91,13 @@ describe('tela de entrar', () => {
             'Muitas tentativas seguidas',
         );
         expect(screen.getByRole('button', { name: 'Entrar' })).toBeDisabled();
+        // A contagem aparece no botão, fora do nome acessível
+        expect(
+            screen.getByRole('button', { name: 'Entrar' }),
+        ).toHaveTextContent('Entrar em 0:02');
+        expect(
+            screen.getByRole('link', { name: 'Redefinir a senha' }),
+        ).toBeInTheDocument();
 
         act(() => {
             vi.advanceTimersByTime(2000);

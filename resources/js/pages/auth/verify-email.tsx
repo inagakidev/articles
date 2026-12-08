@@ -2,16 +2,14 @@ import { Form, Head, Link, router, usePage } from '@inertiajs/react';
 import { Info } from 'lucide-react';
 import { useState } from 'react';
 import { useCountdown } from '@/hooks/use-countdown';
-import { AuthCardHeader } from '@/layouts/auth-layout';
 import type { AuthLayoutProps } from '@/layouts/auth-layout';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import FormField from '@/components/ui/form-field';
 import EmailInput from '@/components/ui/email-input';
 import { Spinner } from '@/components/ui/spinner';
-import TextLink from '@/components/ui/text-link';
 import { useTranslation } from '@/lib/i18n';
-import { home, logout } from '@/routes';
+import { logout } from '@/routes';
 import { send } from '@/routes/verification';
 import { update } from '@/routes/verification/email';
 
@@ -41,19 +39,16 @@ export default function VerifyEmail({ email, resendAfter }: Props) {
         <>
             <Head title={t('account.verify.title')} />
 
-            <AuthCardHeader
-                art="esperando"
-                title={t('account.verify.title')}
-                description={
-                    <>
-                        {before}
-                        <strong className="text-text-primary">{email}</strong>
-                        {after}
-                    </>
-                }
-            />
+            <h1 className="font-display text-[2rem]/10 font-extrabold tracking-[-0.02em] sm:text-[2.5rem]/[3rem]">
+                {t('account.verify.title')}
+            </h1>
+            <p className="text-body text-text-secondary">
+                {before}
+                <strong className="break-all text-text-primary">{email}</strong>
+                {after}
+            </p>
 
-            <Alert variant="info" role="status" className="text-left">
+            <Alert variant="info" role="status">
                 <Info aria-hidden="true" />
                 <AlertTitle>{t('account.verify.meanwhile.title')}</AlertTitle>
                 <AlertDescription>
@@ -66,7 +61,7 @@ export default function VerifyEmail({ email, resendAfter }: Props) {
             {changing ? (
                 <Form
                     {...update.form()}
-                    className="flex w-full flex-col gap-4 text-left"
+                    className="flex w-full flex-col gap-4"
                     onSuccess={() => setChanging(false)}
                 >
                     {({ processing, errors }) => (
@@ -144,20 +139,32 @@ export default function VerifyEmail({ email, resendAfter }: Props) {
                 {t('account.verify.spam')}
             </p>
 
-            {/* Sem confirmar, dá para ler; e quem entrou na conta errada sai daqui. */}
-            <div className="flex w-full flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-border pt-4 text-meta font-bold">
-                <TextLink href={home()}>{t('account.verify.home')}</TextLink>
+            {/* Sem confirmar, dá para ler (o topo leva ao início); e quem
+                entrou na conta errada sai daqui. */}
+            <p className="text-center">
                 <Link
                     href={logout()}
                     as="button"
                     onClick={() => router.flushAll()}
-                    className="cursor-pointer rounded-full text-primary-text underline underline-offset-4 hover:text-text-primary"
+                    className="mark-link cursor-pointer text-meta"
                 >
                     {t('account.verify.logout')}
                 </Link>
-            </div>
+            </p>
         </>
     );
 }
 
-VerifyEmail.layout = { variant: 'card' } satisfies AuthLayoutProps;
+VerifyEmail.layout = {
+    variant: 'panel',
+    step: 2,
+    art: 'esperando',
+    collage: {
+        eyebrow: 'account.verify.collage.eyebrow',
+        strips: [
+            'account.verify.collage.strip1',
+            'account.verify.collage.strip2',
+            'account.verify.collage.strip3',
+        ],
+    },
+} satisfies AuthLayoutProps;

@@ -61,6 +61,24 @@ test('não entra com senha inválida', function () {
     $this->assertGuest();
 });
 
+test('credenciais erradas voltam num erro único, sem dizer qual campo falhou (D130)', function () {
+    $user = User::factory()->create();
+
+    $this->from(route('login'))
+        ->post(route('login.store'), ['email' => $user->email, 'password' => 'wrong-password'])
+        ->assertRedirect(route('login'))
+        ->assertSessionHasErrors(['credentials' => __('account.login.failed.title')])
+        ->assertSessionDoesntHaveErrors(['email', 'password']);
+
+    // E-mail sem conta recebe a mesma resposta
+    $this->from(route('login'))
+        ->post(route('login.store'), ['email' => 'ninguem@exemplo.dev', 'password' => 'password'])
+        ->assertSessionHasErrors('credentials')
+        ->assertSessionDoesntHaveErrors('email');
+
+    $this->assertGuest();
+});
+
 test('usuários saem da conta', function () {
     $user = User::factory()->create();
 

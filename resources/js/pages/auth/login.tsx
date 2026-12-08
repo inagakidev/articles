@@ -1,5 +1,5 @@
-import { Form, Head, usePage } from '@inertiajs/react';
-import { CircleAlert } from 'lucide-react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
+import { CircleAlert, Clock } from 'lucide-react';
 import { useCountdown } from '@/hooks/use-countdown';
 import type { AuthLayoutProps } from '@/layouts/auth-layout';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -8,7 +8,6 @@ import FormField from '@/components/ui/form-field';
 import EmailInput from '@/components/ui/email-input';
 import PasswordInput from '@/components/ui/password-input';
 import { Spinner } from '@/components/ui/spinner';
-import TextLink from '@/components/ui/text-link';
 import { useTranslation } from '@/lib/i18n';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
@@ -34,7 +33,11 @@ export default function Login({ status, canResetPassword, retryAfter }: Props) {
             <Head title={t('account.login.title')} />
 
             {locked && retryAfter && (
-                <LockedAlert announced={retryAfter} seconds={secondsLeft} />
+                <LockedAlert
+                    announced={retryAfter}
+                    seconds={secondsLeft}
+                    canResetPassword={canResetPassword}
+                />
             )}
 
             {status && (
@@ -53,10 +56,19 @@ export default function Login({ status, canResetPassword, retryAfter }: Props) {
             >
                 {({ processing, errors }) => (
                     <>
+                        {errors.credentials && !locked && (
+                            <CredentialsAlert
+                                canResetPassword={canResetPassword}
+                            />
+                        )}
+
                         <FormField
                             id="email"
                             label={t('account.email')}
                             error={errors.email}
+                            invalidBy={
+                                errors.credentials ? CREDENTIALS_ID : undefined
+                            }
                         >
                             {(field) => (
                                 <EmailInput
@@ -73,6 +85,9 @@ export default function Login({ status, canResetPassword, retryAfter }: Props) {
                             id="password"
                             label={t('account.password')}
                             error={errors.password}
+                            invalidBy={
+                                errors.credentials ? CREDENTIALS_ID : undefined
+                            }
                         >
                             {(field) => (
                                 <PasswordInput
@@ -85,12 +100,12 @@ export default function Login({ status, canResetPassword, retryAfter }: Props) {
                         </FormField>
 
                         {canResetPassword && (
-                            <TextLink
+                            <Link
                                 href={request()}
-                                className="-mt-1.5 self-end text-meta font-bold"
+                                className="mark-link -mt-1 self-end text-meta"
                             >
                                 {t('account.login.forgot')}
-                            </TextLink>
+                            </Link>
                         )}
 
                         <Button
@@ -101,19 +116,73 @@ export default function Login({ status, canResetPassword, retryAfter }: Props) {
                             data-test="login-button"
                         >
                             {processing && <Spinner />}
-                            {t('account.login.submit')}
+                            {locked ? (
+                                <>
+                                    <span className="sr-only">
+                                        {t('account.login.submit')}
+                                    </span>
+                                    <span aria-hidden="true">
+                                        {t('account.login.locked.submit', {
+                                            time: clock(secondsLeft),
+                                        })}
+                                    </span>
+                                </>
+                            ) : (
+                                t('account.login.submit')
+                            )}
                         </Button>
                     </>
                 )}
             </Form>
 
-            <p className="text-center text-[0.9375rem] text-text-secondary">
-                {t('account.login.no_account')}{' '}
-                <TextLink href={register()} className="font-bold">
+            <p className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[0.9375rem] text-text-secondary">
+                {t('account.login.no_account')}
+                <Link
+                    href={register()}
+                    className="inline-flex h-10 items-center rounded-full border border-border bg-surface px-4 font-bold text-text-primary hover:bg-surface-hover"
+                >
                     {t('account.login.create_account')}
-                </TextLink>
+                </Link>
             </p>
         </>
+    );
+}
+
+/** Id do aviso de credenciais, ao qual os dois campos se ligam. */
+const CREDENTIALS_ID = 'login-credentials';
+
+/** "45" vira "0:45"; "75" vira "1:15". */
+function clock(seconds: number): string {
+    const minutes = Math.floor(seconds / 60);
+
+    return `${minutes}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+/**
+ * E-mail ou senha errados (D130). Um aviso só, ligado aos dois campos: não
+ * dizer qual falhou evita revelar se o endereço tem conta.
+ */
+function CredentialsAlert({ canResetPassword }: { canResetPassword: boolean }) {
+    const { t } = useTranslation();
+
+    return (
+        <Alert variant="danger" id={CREDENTIALS_ID}>
+            <CircleAlert aria-hidden="true" />
+            <AlertTitle>{t('account.login.failed.title')}</AlertTitle>
+            <AlertDescription className="block">
+                {t('account.login.failed.body')}
+                {canResetPassword && (
+                    <div>
+                        <Link
+                            href={request()}
+                            className="mt-2 inline-flex h-8 items-center rounded-full bg-surface px-3 font-bold text-text-primary shadow-sm hover:bg-surface-hover"
+                        >
+                            {t('account.login.failed.reset')}
+                        </Link>
+                    </div>
+                )}
+            </AlertDescription>
+        </Alert>
     );
 }
 
@@ -124,9 +193,11 @@ export default function Login({ status, canResetPassword, retryAfter }: Props) {
 function LockedAlert({
     announced,
     seconds,
+    canResetPassword,
 }: {
     announced: number;
     seconds: number;
+    canResetPassword: boolean;
 }) {
     const { t, tc } = useTranslation();
     const message = (value: number) =>
@@ -134,11 +205,21 @@ function LockedAlert({
 
     return (
         <Alert variant="danger">
-            <CircleAlert aria-hidden="true" />
+            <Clock aria-hidden="true" />
             <AlertTitle>{t('account.login.locked.title')}</AlertTitle>
-            <AlertDescription>
+            <AlertDescription className="block">
                 <span className="sr-only">{message(announced)}</span>
                 <span aria-hidden="true">{message(seconds)}</span>
+                {canResetPassword && (
+                    <div>
+                        <Link
+                            href={request()}
+                            className="mt-2 inline-flex h-8 items-center rounded-full bg-surface px-3 font-bold text-text-primary shadow-sm hover:bg-surface-hover"
+                        >
+                            {t('account.login.locked.reset')}
+                        </Link>
+                    </div>
+                )}
             </AlertDescription>
         </Alert>
     );
@@ -147,8 +228,15 @@ function LockedAlert({
 Login.layout = {
     variant: 'panel',
     art: 'apresentando',
-    headline: 'account.login.headline',
-    support: 'account.login.support',
+    collage: {
+        eyebrow: 'account.login.collage.eyebrow',
+        strips: [
+            'account.login.collage.strip1',
+            'account.login.collage.strip2',
+            'account.login.collage.strip3',
+        ],
+        support: 'account.login.support',
+    },
     title: 'account.login.title',
     description: 'account.login.description',
 } satisfies AuthLayoutProps;

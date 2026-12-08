@@ -28,3 +28,96 @@
         background-size: 22px 22px;
     }
 }
+
+/* Telas de entrar e de cadastro (D130): papel quadriculado, etiquetas
+   coladas e fita no cartão. */
+@layer components {
+    .grid-paper {
+        --grid-paper-line: rgb(135 92 203 / 0.13);
+        background-color: var(--color-bg);
+        background-image:
+            linear-gradient(var(--grid-paper-line) 1px, transparent 1px),
+            linear-gradient(90deg, var(--grid-paper-line) 1px, transparent 1px);
+        background-size: 28px 28px;
+        background-position: -1px -1px;
+    }
+    .dark .grid-paper {
+        --grid-paper-line: rgb(198 172 250 / 0.09);
+    }
+
+    /* Pedaço de fita no topo do cartão. Os pastéis são os mesmos nos dois temas. */
+    .tape {
+        position: absolute;
+        top: -14px;
+        left: 50%;
+        width: 128px;
+        height: 28px;
+        translate: -50% 0;
+        rotate: -2deg;
+        border-radius: 3px;
+        background: var(--color-pastel-mint);
+        box-shadow: 0 2px 6px rgb(41 38 56 / 0.12);
+    }
+
+    /* Etiqueta da colagem: uma palavra por faixa, levemente torta */
+    .sticker-strip {
+        display: inline-block;
+        padding: 0.12em 0.4em 0.16em;
+        white-space: nowrap;
+        border-radius: 6px;
+        font-family: var(--font-display);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        rotate: var(--strip-rotate, -1.5deg);
+        box-shadow: 0 6px 16px rgb(41 38 56 / 0.14);
+        animation: strip-stick 550ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        animation-delay: calc(var(--strip-index, 0) * 90ms + 120ms);
+    }
+    .sticker-strip:nth-child(1) {
+        --strip-rotate: -2deg;
+        --strip-index: 0;
+        background: var(--color-pastel-pink);
+        color: var(--color-pastel-pink-fg);
+    }
+    .sticker-strip:nth-child(2) {
+        --strip-rotate: 1.5deg;
+        --strip-index: 1;
+        background: var(--color-pastel-lavender);
+        color: var(--color-pastel-lavender-fg);
+    }
+    .sticker-strip:nth-child(3) {
+        --strip-rotate: -1deg;
+        --strip-index: 2;
+        background: var(--color-pastel-yellow);
+        color: var(--color-pastel-yellow-fg);
+    }
+    @keyframes strip-stick {
+        from {
+            opacity: 0;
+            scale: 1.12;
+            rotate: calc(var(--strip-rotate) * -3);
+        }
+    }
+
+    /* Link em destaque de marca-texto, sem sublinhado (D130) */
+    .mark-link {
+        border-radius: 6px;
+        padding: 0.1em 0.35em;
+        background: var(--color-mark);
+        color: var(--color-mark-fg);
+        font-weight: 700;
+        transition: background-color 150ms;
+    }
+    .mark-link:hover {
+        background: var(--color-mark-hover);
+    }
+
+    .motion-paused .sticker-strip {
+        animation: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .sticker-strip {
+            animation: none;
+        }
+    }
+}
