@@ -54,7 +54,7 @@ export default function Community({
     return (
         <section
             aria-labelledby="comunidade-title"
-            className="overflow-hidden py-[clamp(72px,10vw,128px)]"
+            className="overflow-hidden py-[clamp(48px,6vw,80px)]"
         >
             <LandingContainer>
                 <SectionHeading
@@ -71,12 +71,12 @@ export default function Community({
                     <Invitation />
                 </LandingContainer>
             ) : articles.length < MARQUEE_MIN ? (
-                <LandingContainer className="mt-12 flex flex-wrap justify-center gap-5">
+                <LandingContainer className="mt-12 flex flex-wrap justify-center gap-5 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-4 max-sm:flex-nowrap max-sm:justify-start max-sm:overflow-x-auto max-sm:pb-1">
                     {articles.map((article) => (
                         <ArticleCard
                             key={article.url}
                             article={article}
-                            className="w-[min(330px,100%)]"
+                            className="w-[min(330px,100%)] max-sm:w-70 max-sm:shrink-0 max-sm:snap-start"
                         />
                     ))}
                 </LandingContainer>

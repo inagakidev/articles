@@ -16,7 +16,7 @@ export default function LandingLayout({ children }: { children: ReactNode }) {
             >
                 {children}
             </main>
-            <SiteFooter />
+            <SiteFooter withTrack={false} />
         </div>
     );
 }

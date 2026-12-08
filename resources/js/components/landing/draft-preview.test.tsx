@@ -34,7 +34,7 @@ describe('artigo de exemplo da chamada final', () => {
         const { container } = render(<DraftPreview />);
 
         expect(title(container)).toBe('Filas no Laravel sem dor de cabeça');
-        expect(screen.getAllByText('Publicado')).toHaveLength(2);
+        expect(screen.getAllByText('Publicado')).toHaveLength(1);
         expect(container.firstElementChild).toHaveAttribute(
             'aria-hidden',
             'true',
@@ -60,7 +60,7 @@ describe('artigo de exemplo da chamada final', () => {
         act(() => {
             vi.advanceTimersByTime(1400);
         });
-        expect(screen.getAllByText('Publicado')).toHaveLength(2);
+        expect(screen.getAllByText('Publicado')).toHaveLength(1);
     });
 
     it('com "reduzir movimento", não se mexe', () => {

@@ -45,7 +45,8 @@ function reducedMotion(): boolean {
 
 /**
  * Um artigo que se escreve sozinho e passa por Rascunho, Aguardando revisão
- * e Publicado, com o carimbo no fim: o "começa como rascunho" da chamada
+ * e Publicado; no fim, o carimbo toma o lugar do selo (D135): o "começa
+ * como rascunho" da chamada
  * final, mostrado. É decoração; com movimento reduzido ou pausado, fica
  * parado no artigo publicado.
  */
@@ -120,7 +121,7 @@ export default function DraftPreview({ className }: { className?: string }) {
                         />
                     ))}
                 </span>
-                <StatusBadge status={frame.status} size="sm" />
+                {!published && <StatusBadge status={frame.status} size="sm" />}
             </div>
             <p className="mt-3.5 min-h-14 font-display text-[1.375rem] leading-[1.25] font-extrabold tracking-[-0.02em]">
                 {title.slice(0, frame.typed)}
@@ -143,7 +144,7 @@ export default function DraftPreview({ className }: { className?: string }) {
             </span>
             <span
                 className={cn(
-                    'draft-stamp absolute bottom-14 left-[30%] rounded-xl border-2 border-current px-3 py-2 font-display text-caption font-extrabold tracking-[0.12em] text-pastel-mint uppercase',
+                    'draft-stamp absolute -top-4.5 right-5 rounded-xl border-2 border-current px-3 py-2 font-display text-caption font-extrabold tracking-[0.12em] text-pastel-mint uppercase',
                     published && 'is-on',
                 )}
             >

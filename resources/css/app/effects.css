@@ -211,24 +211,31 @@
         outline-offset: 3px;
     }
 
-    /* Entra ao rolar até a seção */
+    /*
+     * Entra ao rolar até a seção: sobe um pouco, sem transparência. Presa à
+     * rolagem, a entrada fica parada no meio quando a seção para cortada na
+     * borda da tela, e o texto tem de continuar legível ali (D135).
+     */
     @supports (animation-timeline: view()) {
         .reveal {
-            animation: rise linear both;
+            animation: scroll-rise linear both;
             animation-timeline: view();
             animation-range: entry 5% entry 45%;
         }
     }
+    @keyframes scroll-rise {
+        from {
+            transform: translateY(24px);
+        }
+        to {
+            transform: none;
+        }
+    }
 
     /*
-     * "Como funciona": cada card fica preso abaixo do cabeçalho, um pouco mais
-     * baixo que o anterior, e o próximo sobe por cima, formando uma pilha. Ao
-     * entrar na tela, o card cresce e aparece ("pop"), preso à rolagem.
+     * "Como funciona": ao entrar na tela, o card cresce ("pop"), preso à
+     * rolagem e sem transparência, como o .reveal.
      */
-    .stack-card {
-        position: sticky;
-        top: calc(5.5rem + var(--stack-index, 0) * 1.25rem);
-    }
     @supports (animation-timeline: view()) {
         .stack-pop {
             animation: stack-pop linear both;
@@ -236,18 +243,11 @@
             animation-range: entry 0% entry 70%;
         }
     }
-    /* O card coberto encolhe um pouco, como se afundasse na pilha */
-    .stack-covered {
-        scale: calc(1 - var(--covered, 0) * 0.05);
-        transform-origin: top center;
-    }
     @keyframes stack-pop {
         from {
-            opacity: 0;
             transform: translateY(48px) scale(0.92);
         }
         to {
-            opacity: 1;
             transform: none;
         }
     }
@@ -290,31 +290,6 @@
     @keyframes caret {
         50% {
             opacity: 0;
-        }
-    }
-
-    /* Linhas de texto com uma varredura de luz, como um carregamento calmo */
-    .skeleton-sweep {
-        position: relative;
-        overflow: hidden;
-    }
-    .skeleton-sweep::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(
-            100deg,
-            transparent 20%,
-            color-mix(in srgb, var(--color-surface) 80%, transparent) 50%,
-            transparent 80%
-        );
-        transform: translateX(-100%);
-        animation: sweep 2.8s ease-in-out infinite;
-    }
-    @keyframes sweep {
-        60%,
-        100% {
-            transform: translateX(100%);
         }
     }
 

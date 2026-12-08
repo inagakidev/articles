@@ -118,7 +118,7 @@ export default function Audience() {
         <section
             id="para-quem"
             aria-labelledby="para-quem-title"
-            className="scroll-mt-17 py-[clamp(72px,10vw,128px)]"
+            className="scroll-mt-17 py-[clamp(48px,6vw,80px)]"
         >
             <LandingContainer className="flex flex-col gap-9">
                 <SectionHeading
@@ -152,7 +152,7 @@ export default function Audience() {
                             aria-selected={index === active}
                             tabIndex={index === active ? 0 : -1}
                             onClick={() => setActive(index)}
-                            className="relative z-1 inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-5 text-body font-extrabold"
+                            className="relative z-1 inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-3.5 text-body font-extrabold whitespace-nowrap max-sm:text-[0.9375rem] sm:px-5"
                         >
                             <TabIcon
                                 aria-hidden="true"

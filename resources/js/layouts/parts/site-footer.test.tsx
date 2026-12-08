@@ -3,14 +3,16 @@ import { describe, expect, it } from 'vite-plus/test';
 import { testPage } from '@/test/inertia';
 import SiteFooter from '@/layouts/parts/site-footer';
 
-function renderFooter(user: object | null = null) {
+function renderFooter(user: object | null = null, withTrack = true) {
     Object.assign(testPage.props, {
         locale: 'pt_BR',
         auth: { user },
         name: 'he4rt ink',
     });
 
-    return render(<SiteFooter />).container.querySelector('footer')!;
+    return render(<SiteFooter withTrack={withTrack} />).container.querySelector(
+        'footer',
+    )!;
 }
 
 describe('rodapé com a linha da publicação', () => {
@@ -63,5 +65,17 @@ describe('rodapé com a linha da publicação', () => {
             'true',
         );
         expect(footer.querySelector('select')).toBeNull();
+    });
+
+    it('sem a linha (apresentação), ficam a marca e os links', () => {
+        const footer = renderFooter(null, false);
+
+        expect(
+            screen.queryByRole('list', { name: 'Como um artigo vai ao ar' }),
+        ).not.toBeInTheDocument();
+        expect(footer.querySelector('.publish-doc')).toBeNull();
+        expect(
+            screen.getByRole('navigation', { name: 'Rodapé' }),
+        ).toBeInTheDocument();
     });
 });

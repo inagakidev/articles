@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { PenLine } from 'lucide-react';
 import DraftPreview from '@/components/landing/draft-preview';
 import ActionRow from '@/components/ui/action-row';
@@ -15,12 +15,11 @@ import { index as articles } from '@/routes/articles';
 export default function FinalCta() {
     const { t } = useTranslation();
     const writeHref = useWriteHref();
-    const { auth } = usePage().props;
 
     return (
         <section
             aria-labelledby="cta-title"
-            className="px-[clamp(16px,4vw,32px)] pb-[clamp(72px,10vw,120px)]"
+            className="px-[clamp(16px,4vw,32px)] pb-[clamp(48px,6vw,80px)]"
         >
             <div className="dark reveal relative mx-auto flex max-w-300 flex-wrap items-center gap-10 overflow-hidden rounded-section border border-border bg-bg p-[clamp(40px,6vw,72px)] text-text-primary">
                 <div
@@ -47,9 +46,7 @@ export default function FinalCta() {
                                     aria-hidden="true"
                                     className="size-[18px]"
                                 />
-                                {auth.user
-                                    ? t('landing.cta.write')
-                                    : t('landing.final.cta')}
+                                {t('landing.cta.write')}
                             </Link>
                         </Button>
                         <Button asChild size="xl" variant="outline">

@@ -102,6 +102,29 @@ describe('página de apresentação', () => {
         ).toBeNull();
     });
 
+    it('chama para escrever com um só nome e mostra o mascote só três vezes (D135)', () => {
+        const { container } = render(
+            <Home
+                {...empty}
+                recentArticles={[article(1)]}
+                authors={{ count: 1, people: [] }}
+            />,
+        );
+
+        // Abertura e chamada final usam o mesmo texto e levam ao cadastro
+        const write = screen.getAllByRole('link', {
+            name: 'Começar a escrever',
+        });
+        expect(write.length).toBeGreaterThanOrEqual(2);
+        for (const link of write) {
+            expect(link).toHaveAttribute('href', '/register');
+        }
+        expect(screen.queryByText('Criar conta grátis')).toBeNull();
+
+        // Abertura, jornada da aba e chamada final
+        expect(container.querySelectorAll('[data-mascot]')).toHaveLength(3);
+    });
+
     it('mostra categorias, artigos recentes e quem publicou', () => {
         render(
             <Home

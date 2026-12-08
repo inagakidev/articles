@@ -1484,3 +1484,20 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Cartão:** título e uma frase de apoio ("Tudo aqui é opcional…", só a partir de `sm`), cores sem a explicação visível (fica para o leitor de tela), grupos sem número e bio em duas linhas.
 - **Resultado:** cabe sem rolagem em 1440×900 e 1880×946. No celular (390×844), o cartão termina em 824 px; só os links de termos e privacidade ficam abaixo. Em 1280×720, a página rola 140 px.
 - **Alternativas descartadas:** manter a colagem e pôr uma prévia mini no cartão (ideia B da prancha). Também cabia, mas a prévia ficava pequena e a capa só aparecia na miniatura.
+
+### D135 — Apresentação mais curta
+
+- **Status:** Aprovada (08/12/2026), proposta da prancha "Landing mais curta — atual × proposta".
+- **Contexto:** a auditoria de UX da apresentação (D74) mediu 7958 px no computador e 11310 px no celular. As seções tinham até 128 px de respiro em cima e embaixo, os passos de "Como funciona" se empilhavam um abaixo do outro com um mascote em cada, e o mascote aparecia oito vezes. No celular, a ilustração da abertura ocupava uma tela, o comando de exemplo era cortado, a aba "Para quem escreve" quebrava linha e os três artigos recentes ficavam empilhados. O convite para escrever tinha três nomes, e o caminho Rascunho → Revisão → Publicado aparecia três vezes.
+- **Decisão:**
+    - **Respiro:** as seções passam de `clamp(72px, 10vw, 128px)` para `clamp(48px, 6vw, 80px)`.
+    - **Como funciona:** os três passos ficam lado a lado a partir de `lg` e em coluna antes disso. Saem os mascotes dos passos e a pilha presa à rolagem (`.stack-card`, `--covered`) da D74. Fica o "pop" de entrada.
+    - **Mascote:** só na abertura, na jornada de "Para quem" e na chamada final. Sai do cartão de revisão e das perguntas.
+    - **Abertura no celular:** a ilustração usa `clamp(8.5px, 2.2vw, 16px)` como base e cai de cerca de 550 px para cerca de 320 px.
+    - **Recursos:** o comando quebra linha em vez de rolar. "Ler não pede conta" mostra um trecho de artigo no lugar das linhas com varredura de luz, que pareciam carregamento (sai o `.skeleton-sweep`).
+    - **Para quem:** as abas não quebram linha e usam letra um pouco menor no celular.
+    - **Artigos recentes no celular:** com menos artigos que o marquee pede, viram uma faixa de deslizar com cartões de 280 px.
+    - **Chamada final:** o botão diz "Começar a escrever", como na abertura e no cabeçalho (sai `landing.final.cta`). No exemplo, o selo de status fica só em Rascunho e Revisão; ao publicar, o carimbo toma o lugar dele, no canto do cartão, sem cobrir as linhas.
+    - **Rodapé:** a apresentação esconde a linha da publicação (D105) com `withTrack={false}`, porque "Como funciona" já mostra o caminho. As outras páginas continuam com ela. Os links do rodapé passam a ter 44 px de altura para o toque.
+    - **Entradas presas à rolagem sem transparência:** o `.reveal` das seções e o "pop" dos passos passam a só subir (e crescer), sem opacidade nem desfoque. Com a página mais curta, o título de "Como funciona" parava cortado na borda de baixo da tela, meio transparente, e o axe media contraste de 1,6:1. Uma entrada presa à rolagem fica parada no ponto em que a pessoa parou de rolar, então o texto tem de ser legível em qualquer ponto dela. As entradas por tempo (`animate-rise`) continuam com o esmaecer.
+- **Resultado:** 6681 px no computador (−16%) e 9015 px no celular (−20%), sem rolagem lateral.

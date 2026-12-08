@@ -3,7 +3,6 @@ import { useState } from 'react';
 import SectionHeading, {
     LandingContainer,
 } from '@/components/landing/section-heading';
-import Mascot from '@/components/ui/mascot';
 import TextLink from '@/components/ui/text-link';
 import { useTranslation } from '@/lib/i18n';
 import type { TranslationKey } from '@/lib/i18n';
@@ -25,7 +24,7 @@ export default function Faq() {
         <section
             id="faq"
             aria-labelledby="faq-title"
-            className="scroll-mt-17 py-[clamp(72px,10vw,128px)]"
+            className="scroll-mt-17 py-[clamp(48px,6vw,80px)]"
         >
             <LandingContainer className="flex flex-wrap items-start gap-[clamp(32px,6vw,72px)]">
                 <div className="flex flex-[1_1_300px] flex-col gap-4.5">
@@ -47,9 +46,6 @@ export default function Faq() {
                             </>
                         }
                     />
-                    <div className="reveal">
-                        <Mascot art="pensativo" size={170} float grounded />
-                    </div>
                 </div>
 
                 <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-3">

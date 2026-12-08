@@ -18,7 +18,6 @@ import type { ReactNode } from 'react';
 import SectionHeading, {
     LandingContainer,
 } from '@/components/landing/section-heading';
-import Mascot from '@/components/ui/mascot';
 import StatusBadge from '@/components/articles/status-badge';
 import { localeNames, useTranslation } from '@/lib/i18n';
 import { followPointer } from '@/lib/spotlight';
@@ -34,7 +33,7 @@ export default function Features() {
         <section
             id="recursos"
             aria-labelledby="recursos-title"
-            className="scroll-mt-17 bg-linear-to-b from-bg via-surface-muted to-bg py-[clamp(72px,10vw,128px)]"
+            className="scroll-mt-17 bg-linear-to-b from-bg via-surface-muted to-bg py-[clamp(48px,6vw,80px)]"
         >
             <LandingContainer className="flex flex-col gap-[clamp(40px,6vw,56px)]">
                 <SectionHeading
@@ -84,7 +83,7 @@ export default function Features() {
                                 {t('landing.features.preview.sample_after')}
                                 <span className="caret" />
                             </div>
-                            <div className="dark overflow-x-auto rounded-full bg-bg px-3.5 py-3 font-mono text-caption whitespace-pre text-text-primary">
+                            <div className="dark rounded-inner bg-bg px-3.5 py-3 font-mono text-caption break-all whitespace-pre-wrap text-text-primary">
                                 <span className="text-primary-text">
                                     php
                                 </span>{' '}
@@ -100,17 +99,18 @@ export default function Features() {
                     >
                         <div
                             aria-hidden="true"
-                            className="skeleton-sweep mt-auto flex flex-col gap-2"
+                            className="mt-auto flex flex-col gap-1.5 rounded-inner border border-border bg-bg p-3.5"
                         >
-                            {['92%', '100%', '84%', '96%', '60%'].map(
-                                (width) => (
-                                    <span
-                                        key={width}
-                                        className="h-2 rounded-xs bg-border"
-                                        style={{ width }}
-                                    />
-                                ),
-                            )}
+                            <span className="text-badge font-bold text-text-secondary">
+                                {t('landing.features.reading.sample_category')}{' '}
+                                · {t('article.reading_time', { minutes: 6 })}
+                            </span>
+                            <strong className="font-display text-[1.0625rem] leading-[1.3]">
+                                {t('landing.features.reading.sample_title')}
+                            </strong>
+                            <span className="text-meta text-text-secondary">
+                                {t('landing.features.reading.sample_note')}
+                            </span>
                         </div>
                     </FeatureCard>
 
@@ -122,20 +122,17 @@ export default function Features() {
                     >
                         <div
                             aria-hidden="true"
-                            className="mt-auto flex items-end gap-2.5"
+                            className="mt-auto flex flex-col gap-1 rounded-inner bg-surface-muted p-3.5"
                         >
-                            <Mascot art="rosto" size={44} />
-                            <div className="relative flex flex-1 flex-col gap-1 rounded-inner rounded-bl-sm bg-surface-muted p-3.5">
-                                <span className="text-badge font-bold text-text-secondary">
-                                    {t('landing.features.review.label')}
-                                </span>
-                                <span className="text-meta leading-[1.3125rem]">
-                                    {t('landing.features.review.quote')}
-                                </span>
-                                <span className="text-caption font-bold text-primary-text">
-                                    {t('landing.features.review.next')}
-                                </span>
-                            </div>
+                            <span className="text-badge font-bold text-text-secondary">
+                                {t('landing.features.review.label')}
+                            </span>
+                            <span className="text-meta leading-[1.3125rem]">
+                                {t('landing.features.review.quote')}
+                            </span>
+                            <span className="text-caption font-bold text-primary-text">
+                                {t('landing.features.review.next')}
+                            </span>
                         </div>
                     </FeatureCard>
 

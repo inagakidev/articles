@@ -63,7 +63,6 @@
     .motion-paused .marquee-track,
     .motion-paused .ripple,
     .motion-paused .caret,
-    .motion-paused .skeleton-sweep::after,
     .motion-paused .lang-swap::before,
     .motion-paused .swatch-wave > *,
     .motion-paused .mascot-shadow-float,
@@ -113,10 +112,13 @@
         }
     }
 
-    /* Links do rodapé: o sublinhado cresce da esquerda */
+    /*
+     * Links do rodapé: o sublinhado cresce da esquerda, logo abaixo do texto
+     * (o link tem 44 px de altura para o toque, D135).
+     */
     .footer-link {
-        background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px
-            no-repeat;
+        background: linear-gradient(currentColor, currentColor) 0
+            calc(50% + 0.75em) / 0 2px no-repeat;
         transition: background-size 0.3s var(--ease-emphasized);
     }
     .footer-link:hover,
