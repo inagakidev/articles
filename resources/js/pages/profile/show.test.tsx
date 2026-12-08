@@ -122,6 +122,76 @@ describe('perfil público', () => {
         expect(
             screen.getByText('Seus artigos aparecem aqui depois da revisão.'),
         ).toBeInTheDocument();
+        // Sem artigos, o próprio perfil leva a escrever o primeiro (D125)
+        expect(
+            screen.getByRole('link', { name: 'Escrever um artigo' }),
+        ).toHaveAttribute('href', '/write');
+    });
+
+    it('para quem visita, o perfil vazio não leva a escrever', () => {
+        render(
+            <ProfileShow
+                profile={profile}
+                articles={none}
+                order="recentes"
+                report={noReport}
+            />,
+        );
+
+        expect(
+            screen.queryByRole('link', { name: 'Escrever um artigo' }),
+        ).toBeNull();
+    });
+
+    it('denunciar fica no "Mais ações" do perfil (D125)', () => {
+        render(
+            <ProfileShow
+                profile={profile}
+                articles={none}
+                order="recentes"
+                report={{ id: 7, canReport: true, reported: false }}
+            />,
+        );
+
+        expect(
+            screen.queryByRole('button', { name: 'Denunciar perfil' }),
+        ).toBeNull();
+
+        fireEvent.pointerDown(
+            screen.getByRole('button', { name: 'Mais ações do perfil' }),
+            { button: 0, ctrlKey: false },
+        );
+        fireEvent.click(
+            screen.getByRole('menuitem', { name: 'Denunciar perfil' }),
+        );
+
+        expect(
+            screen.getByRole('dialog', { name: 'Denunciar perfil' }),
+        ).toHaveTextContent('Perfil @rafa-moreira');
+    });
+
+    it('as ações quebram de linha e têm alvo de toque de 44px (D125)', () => {
+        Object.assign(testPage.props, {
+            auth: { user: { name: 'Rafa Moreira', username: 'rafa-moreira' } },
+        });
+        render(
+            <ProfileShow
+                profile={profile}
+                articles={none}
+                order="recentes"
+                report={noReport}
+            />,
+        );
+
+        const share = screen.getByRole('button', {
+            name: 'Compartilhar perfil',
+        });
+        const edit = screen.getByRole('link', { name: 'Editar perfil' });
+
+        expect(share.parentElement).toHaveClass('flex-wrap');
+        [share, edit].forEach((action) =>
+            expect(action).toHaveClass('relative', 'touch-target'),
+        );
     });
 
     it('lista os artigos, com ordem e páginas', () => {

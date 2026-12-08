@@ -2,13 +2,14 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { CalendarDays, FileText, PenLine } from 'lucide-react';
 import ProfileCover from '@/components/account/profile-cover';
 import ArticleCard from '@/components/articles/article-card';
-import ReportButton from '@/components/reports/report-button';
+import ReportMenu from '@/components/reports/report-menu';
 import ShareButton from '@/components/share/share-button';
 import { Button } from '@/components/ui/button';
 import Mascot from '@/components/ui/mascot';
 import Pagination from '@/components/ui/pagination';
 import UserAvatar from '@/components/ui/user-avatar';
 import { useTranslation } from '@/lib/i18n';
+import { create } from '@/routes/articles';
 import { edit } from '@/routes/profile';
 import { show } from '@/routes/profiles';
 import type { ArticleSummary, PastelTone } from '@/types';
@@ -74,24 +75,28 @@ export default function ProfileShow({
         <>
             <Head title={`${profile.name} (@${profile.username})`} />
 
-            <div className="mx-auto flex w-full max-w-page flex-col gap-10 px-4 pt-8 pb-24 sm:px-8">
+            <div className="mx-auto flex w-full max-w-page flex-col gap-8 px-4 pt-4 pb-24 sm:gap-10 sm:px-8 sm:pt-8">
                 <section className="relative animate-rise overflow-hidden rounded-section bg-surface-muted">
                     <ProfileCover
                         name={profile.name}
                         cover={profile.cover}
                         color={profile.color}
-                        className="aspect-[3/1] max-h-75 min-h-35"
+                        className="aspect-[3/1] max-h-75 min-h-28 sm:min-h-35"
                     />
-                    <div className="relative flex flex-wrap items-start gap-x-8 gap-y-4 px-6 pb-8 sm:px-12 sm:pb-10">
+                    {/*
+                     * Celular: foto, texto e ações empilhados. Tablet: as ações
+                     * descem alinhadas ao texto. Desktop: ficam à direita (D125).
+                     */}
+                    <div className="relative grid items-start gap-x-8 gap-y-4 px-6 pb-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:px-12 sm:pb-10 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
                         <UserAvatar
                             name={profile.name}
                             avatar={profile.avatar}
                             color={profile.color}
                             ring
-                            className="-mt-16 size-32 text-[2.625rem] ring-[5px] ring-offset-[6px] ring-offset-surface-muted"
+                            className="-mt-12 size-24 text-[2rem] ring-4 ring-offset-4 ring-offset-surface-muted sm:row-span-2 sm:-mt-16 sm:size-32 sm:text-[2.625rem] sm:ring-[5px] sm:ring-offset-[6px] lg:row-span-1"
                         />
-                        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 pt-5">
-                            <h1 className="font-display text-[2.25rem]/11 font-extrabold tracking-[-0.02em] break-words">
+                        <div className="flex min-w-0 flex-col gap-2 sm:pt-5">
+                            <h1 className="font-display text-[1.875rem]/9 font-extrabold tracking-[-0.02em] break-words sm:text-[2.25rem]/11">
                                 {profile.name}
                             </h1>
                             <span className="font-bold text-text-secondary">
@@ -119,7 +124,7 @@ export default function ProfileShow({
                                 </span>
                             </div>
                         </div>
-                        <div className="flex gap-2 self-start pt-5">
+                        <div className="flex flex-wrap gap-2 sm:col-start-2 lg:col-start-3 lg:row-start-1 lg:pt-5">
                             <ShareButton
                                 label={t('share.profile_action')}
                                 title={t('share.profile_title')}
@@ -127,22 +132,14 @@ export default function ProfileShow({
                                 text={profile.name}
                                 path={show({ username: profile.username }).url}
                                 size="sm"
-                            />
-                            <ReportButton
-                                target="profile"
-                                id={report.id}
-                                subject={t('reports.subject.profile', {
-                                    username: profile.username,
-                                })}
-                                canReport={report.canReport}
-                                reported={report.reported}
+                                className="touch-target relative"
                             />
                             {own && (
                                 <Button
                                     asChild
                                     variant="outline"
                                     size="sm"
-                                    className="self-start"
+                                    className="touch-target relative"
                                 >
                                     <Link href={edit()}>
                                         <PenLine aria-hidden="true" />
@@ -150,6 +147,17 @@ export default function ProfileShow({
                                     </Link>
                                 </Button>
                             )}
+                            {/* Denunciar é raro: fica no "Mais ações", como na leitura */}
+                            <ReportMenu
+                                target="profile"
+                                id={report.id}
+                                subject={t('reports.subject.profile', {
+                                    username: profile.username,
+                                })}
+                                label={t('profile.more_actions')}
+                                canReport={report.canReport}
+                                reported={report.reported}
+                            />
                         </div>
                     </div>
                 </section>
@@ -247,6 +255,14 @@ export default function ProfileShow({
                                           name: profile.name.split(' ')[0],
                                       })}
                             </p>
+                            {own && (
+                                <Button asChild size="md" className="mt-2">
+                                    <Link href={create()}>
+                                        <PenLine aria-hidden="true" />
+                                        {t('profile.empty.write')}
+                                    </Link>
+                                </Button>
+                            )}
                         </div>
                     )}
                 </section>
