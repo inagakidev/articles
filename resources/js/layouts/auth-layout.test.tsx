@@ -89,7 +89,7 @@ describe('layout de entrar e cadastro (D130)', () => {
                 art="escrevendo"
                 title="account.register.title"
                 collage={{
-                    eyebrow: 'account.register.collage.eyebrow',
+                    eyebrow: 'account.register.headline',
                     strips: [
                         'account.register.collage.strip1',
                         'account.register.collage.strip2',
