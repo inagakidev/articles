@@ -104,6 +104,10 @@ test('a página recebe os filtros de volta, as opções e quantos estão ligados
         ->where('filterCount', 3)
         ->where('shortTerms', false)
         ->where('options.languages', ['pt_BR', 'en'])
+        // A cor da categoria pinta os atalhos da busca sem termo (D138)
+        ->where('options.categories', fn ($categories) => collect($categories)->contains(
+            fn (array $item) => $item['slug'] === $category->slug && $item['color'] === $category->color->value,
+        ))
         // Só as tags dos artigos visíveis
         ->where('options.tags', ['laravel'])
         ->where('category', $category->name()),

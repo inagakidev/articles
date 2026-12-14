@@ -14,12 +14,15 @@ export default function SearchForm({
     initial = '',
     hints,
     size = 'md',
+    autoFocus = false,
     className,
 }: {
     id: string;
     initial?: string;
     hints?: string[];
     size?: 'md' | 'lg';
+    /** A busca sem termo já abre com o campo pronto para digitar (D138). */
+    autoFocus?: boolean;
     className?: string;
 }) {
     const { t } = useTranslation();
@@ -45,6 +48,7 @@ export default function SearchForm({
                 placeholder={hints ? undefined : t('search.placeholder')}
                 hints={hints}
                 enterKeyHint="search"
+                autoFocus={autoFocus}
                 maxLength={100}
                 className={
                     size === 'lg'

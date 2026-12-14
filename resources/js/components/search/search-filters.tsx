@@ -4,6 +4,7 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import ChoiceChips from '@/components/ui/choice-chips';
 import { useTranslation } from '@/lib/i18n';
 import type { Locale } from '@/lib/i18n';
+import type { PastelTone } from '@/types';
 import NativeSelect from '@/components/ui/native-select';
 
 /** Os parâmetros da busca, como estão no endereço. */
@@ -21,7 +22,7 @@ export type SearchQuery = {
 };
 
 export type SearchOptions = {
-    categories: { slug: string; name: string }[];
+    categories: { slug: string; name: string; color: PastelTone }[];
     languages: Locale[];
     tags: string[];
 };
@@ -134,22 +135,25 @@ export default function SearchFilters({
                 />
             </Field>
 
-            <Field legend={t('search.filters.popularity')}>
-                <ChoiceChips
-                    name={`${idPrefix}-popularidade`}
-                    value={query.popularidade}
-                    onChange={(value) => onChange({ popularidade: value })}
-                    options={(['7', '30', '90'] as const)
-                        .map((days) => ({
-                            value: days as SearchQuery['popularidade'],
-                            label: t('search.filters.days', { days }),
-                        }))
-                        .concat({
-                            value: 'sempre',
-                            label: t('search.filters.always'),
-                        })}
-                />
-            </Field>
+            {/* As curtidas só contam na ordem "Mais curtidos" (D138) */}
+            {query.ordem === 'curtidos' && (
+                <Field legend={t('search.filters.popularity')}>
+                    <ChoiceChips
+                        name={`${idPrefix}-popularidade`}
+                        value={query.popularidade}
+                        onChange={(value) => onChange({ popularidade: value })}
+                        options={(['7', '30', '90'] as const)
+                            .map((days) => ({
+                                value: days as SearchQuery['popularidade'],
+                                label: t('search.filters.days', { days }),
+                            }))
+                            .concat({
+                                value: 'sempre',
+                                label: t('search.filters.always'),
+                            })}
+                    />
+                </Field>
+            )}
 
             <Field legend={t('search.filters.period')}>
                 <ChoiceChips
@@ -198,7 +202,13 @@ function Field({
     );
 }
 
-/** As tags escolhidas, cada uma com "Remover", e o "+ Tag" com sugestões. */
+/** Tags mais usadas que aparecem prontas para escolher, antes do "+ Tag". */
+const QUICK_TAGS = 6;
+
+/**
+ * As tags escolhidas, cada uma com "Remover", as mais usadas prontas para
+ * escolher (D138) e o "+ Tag", com as outras como sugestão.
+ */
 function TagPicker({
     id,
     tags,
@@ -254,6 +264,20 @@ function TagPicker({
                     </button>
                 </span>
             ))}
+            {tags.length < MAX_TAGS &&
+                suggestions
+                    .filter((tag) => !tags.includes(tag))
+                    .slice(0, QUICK_TAGS)
+                    .map((tag) => (
+                        <button
+                            key={tag}
+                            type="button"
+                            onClick={() => onChange([...tags, tag])}
+                            className="touch-target relative h-8 rounded-full px-3 text-meta font-bold ring-1 ring-border-strong ring-inset hover:bg-surface-hover"
+                        >
+                            #{tag}
+                        </button>
+                    ))}
             {adding ? (
                 <>
                     <input

@@ -135,7 +135,7 @@ export function useFilterBar({
             aria-controls={`${page}-painel-filtros`}
             onClick={toggle}
             className={cn(
-                'inline-flex h-11 items-center gap-2 rounded-xl px-4 text-[0.9375rem] font-bold',
+                'inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-[0.9375rem] font-bold',
                 panelOpen || filterCount > 0
                     ? 'bg-surface-selected text-text-on-selected ring-2 ring-primary ring-inset'
                     : 'bg-surface ring-1 ring-border-strong ring-inset hover:bg-surface-hover',
@@ -234,7 +234,10 @@ export function useFilterBar({
     };
 }
 
-/** "Filtros ativos": cada filtro ligado, com o próprio "Remover". */
+/**
+ * "Filtros ativos": cada filtro ligado, com o próprio "Remover". No
+ * celular, numa linha que desliza, para não empurrar os resultados (D138).
+ */
 function ActiveFilters({
     query,
     options,
@@ -290,7 +293,8 @@ function ActiveFilters({
     }
 
     return (
-        <div className="flex flex-wrap items-center gap-2">
+        // A folga em cima e embaixo deixa a área de toque dos "X" fora do corte
+        <div className="flex [scrollbar-width:none] flex-wrap items-center gap-2 max-sm:-mx-4 max-sm:-my-1.5 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-4 max-sm:py-1.5 max-sm:*:shrink-0">
             <span className="text-meta font-bold text-text-secondary">
                 {t('search.filters.active')}
             </span>

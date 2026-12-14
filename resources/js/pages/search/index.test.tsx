@@ -37,8 +37,8 @@ const baseQuery: SearchQuery = {
 
 const options = {
     categories: [
-        { slug: 'back-end', name: 'Back-end' },
-        { slug: 'devops', name: 'DevOps' },
+        { slug: 'back-end', name: 'Back-end', color: 'mint' as const },
+        { slug: 'devops', name: 'DevOps', color: 'blue' as const },
     ],
     languages: ['pt_BR' as const, 'en' as const],
     tags: ['laravel', 'php'],
@@ -96,6 +96,66 @@ describe('busca', () => {
         );
     });
 
+    it('marca o termo nos resultados, que viram linhas compactas no celular (D138)', () => {
+        const { container } = renderPage({
+            results: {
+                data: [{ ...article(1), title: 'Filas no Laravel' }],
+                currentPage: 1,
+                lastPage: 1,
+                total: 1,
+            },
+        });
+
+        const link = screen.getByRole('link', { name: 'Filas no Laravel' });
+        expect(link.querySelector('mark')).toHaveTextContent('Filas');
+        expect(link.closest('article')).toHaveAttribute('data-compact');
+        // Sem o mascote nem a frase fixa no topo
+        expect(container.querySelector('[data-mascot]')).toBeNull();
+        expect(
+            screen.queryByText(/Busca em título, conteúdo/),
+        ).not.toBeInTheDocument();
+    });
+
+    it('sem termo nem filtro, abre com o campo pronto e atalhos por categoria e tag (D138)', () => {
+        renderPage({
+            query: { ...baseQuery, q: '' },
+            results: {
+                data: [article(1)],
+                currentPage: 1,
+                lastPage: 1,
+                total: 1,
+            },
+        });
+
+        expect(
+            screen.getByRole('heading', { level: 1, name: 'Buscar artigos' }),
+        ).toBeInTheDocument();
+        expect(screen.getByRole('searchbox')).toHaveFocus();
+
+        const categories = screen.getByRole('navigation', {
+            name: 'Explore por categoria',
+        });
+        expect(
+            within(categories).getByRole('link', { name: 'DevOps' }),
+        ).toHaveAttribute('href', '/busca?categoria=devops');
+
+        const tags = screen.getByRole('navigation', {
+            name: 'Tags mais usadas',
+        });
+        expect(
+            within(tags).getByRole('link', { name: '#laravel' }),
+        ).toHaveAttribute('href', '/busca?tags%5B%5D=laravel');
+        expect(
+            screen.getByRole('heading', { level: 2, name: '1 artigo' }),
+        ).toBeInTheDocument();
+    });
+
+    it('com termo, o campo não rouba o foco', () => {
+        renderPage();
+
+        expect(screen.getByRole('searchbox')).not.toHaveFocus();
+    });
+
     it('os filtros abrem no painel e já buscam ao mudar', () => {
         const get = vi.spyOn(router, 'get').mockImplementation(() => {});
         renderPage();
@@ -144,6 +204,34 @@ describe('busca', () => {
             {},
             expect.anything(),
         );
+    });
+
+    it('o painel oferece as tags mais usadas, e a popularidade só com "Mais curtidos" (D138)', () => {
+        const get = vi.spyOn(router, 'get').mockImplementation(() => {});
+        const { unmount } = renderPage();
+        fireEvent.click(screen.getByRole('button', { name: 'Filtros' }));
+        const panel = screen.getByRole('region', { name: 'Filtros' });
+
+        expect(
+            within(panel).getByRole('group', {
+                name: 'Popularidade (curtidas contadas em)',
+            }),
+        ).toBeInTheDocument();
+        fireEvent.click(within(panel).getByRole('button', { name: '#php' }));
+        expect(get).toHaveBeenCalledWith(
+            '/busca?q=filas&tags%5B%5D=php',
+            {},
+            expect.anything(),
+        );
+        unmount();
+
+        renderPage({ query: { ...baseQuery, ordem: 'recentes' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Filtros' }));
+        expect(
+            screen.queryByRole('group', {
+                name: 'Popularidade (curtidas contadas em)',
+            }),
+        ).toBeNull();
     });
 
     it('cada filtro ativo tem o próprio "Remover"', () => {
@@ -210,6 +298,17 @@ describe('busca', () => {
         );
     });
 
+    it('sem resultado, os filtros ficam junto das saídas, sem repetir o termo numa faixa (D138)', () => {
+        renderPage({
+            query: { ...baseQuery, q: 'kubernetes' },
+            results: { data: [], currentPage: 1, lastPage: 1, total: 0 },
+        });
+
+        expect(screen.queryByText(/Buscando/)).toBeNull();
+        const toggle = screen.getByRole('button', { name: 'Filtros' });
+        expect(toggle.closest('[data-action-row]')).not.toBeNull();
+    });
+
     it('sem resultado e com vários filtros, a saída principal limpa os filtros e mantém o termo (D127)', () => {
         const get = vi.spyOn(router, 'get').mockImplementation(() => {});
         renderPage({
@@ -255,7 +354,7 @@ describe('busca', () => {
         });
 
         expect(
-            screen.queryByText('Termos curtos ainda são limitados'),
+            screen.queryByText(/Termos curtos ainda são limitados/),
         ).toBeNull();
         unmount();
 
@@ -265,7 +364,7 @@ describe('busca', () => {
             results: empty,
         });
         expect(
-            screen.getByText('Termos curtos ainda são limitados'),
+            screen.getByText(/Termos curtos ainda são limitados/),
         ).toBeInTheDocument();
     });
 

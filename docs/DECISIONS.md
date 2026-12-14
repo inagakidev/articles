@@ -1529,3 +1529,25 @@ As convenções de modelagem (chaves estrangeiras, estados, índices e anonimiza
     - **Rodapé da leitura:** sem a trilha da publicação (`withTrack={false}`, D135).
 - **Fica para depois:** alvos de 40 px nos botões dos comentários e levar tema e idioma do cabeçalho para o menu no celular.
 - **Resultado:** no computador (1440 × 900 e 1280 × 720), o título começa em 496 px e o texto em 719 px, dentro da primeira tela. Em 1024 px, o sumário já fica ao lado do texto.
+
+### D138 — Busca com mais resultados por tela e um começo sem termo
+
+- **Status:** Aprovada (14/12/2026), proposta da prancha "Busca — atual × proposta".
+- **Contexto:** a segunda auditoria de UX da busca (a primeira foi a D127) olhou a primeira tela e quem chega sem termo:
+    - No celular, cada resultado era um cartão de cerca de 530 px, com a capa 16:9: cabia um por tela, e nove somavam 4760 px.
+    - O termo buscado não aparecia marcado nos resultados.
+    - Quem tocava em "Buscar" na barra do celular caía em `/busca` sem termo, que repetia a listagem ("42 artigos"), com o campo sem foco.
+    - Os filtros ativos quebravam em várias linhas e o aviso de termo curto ocupava 140 px antes do primeiro resultado.
+    - Sem resultado, a faixa "Buscando 'filas'" repetia o campo logo acima.
+    - O mascote e a frase "Busca em título, conteúdo…" apareciam no topo de toda busca, e o rodapé repetia a trilha da publicação, que a listagem e a leitura já tinham tirado (D136, D137).
+- **Decisão:**
+    - **Linha compacta no celular (`ArticleCard` com `compact`):** categoria, título, resumo de duas linhas e quem escreveu com a data numa linha só, com a capa numa miniatura de 72 px à direita. Sem capa, a miniatura fica na cor da categoria. A partir de `sm`, os cartões continuam. Vale para os resultados e para os mais recentes do "sem resultado".
+    - **Termo marcado (`Highlight`):** as palavras da busca, com duas letras ou mais, ficam marcadas no título e no resumo, em amarelo pastel com o texto na cor própria do tom.
+    - **Busca sem termo nem filtro:** título "Buscar artigos", campo com o foco no celular e atalhos "Explore por categoria" (com a cor de cada uma, que `SearchOptions` passa a mandar) e "Tags mais usadas" (as 8 primeiras). Os chips deslizam numa linha no celular. Abaixo, a contagem com a ordem e os filtros, e os artigos.
+    - **Topo dos resultados:** saem o mascote e a frase fixa. O mascote fica só no "sem resultado", como no `DESIGN.md`.
+    - **Filtros ativos:** numa linha que desliza no celular, com folga para a área de toque dos "X" (vale também na listagem). O aviso de termo curto vira uma linha, sem caixa.
+    - **Sem resultado:** sai a faixa "Buscando…" (saem `search.searching`, `search.searching_in` e `search.scope`). O botão dos filtros fica junto das saídas, e o painel abre logo abaixo.
+    - **Painel de filtros:** as 6 tags mais usadas aparecem como chips antes do "+ Tag". "Popularidade" só aparece na ordem "Mais curtidos", a única em que as curtidas contam.
+    - **Rodapé:** o `PublicLayout` também esconde a trilha da publicação na busca (`withTrack`, D135).
+- **Fica para depois:** as sugestões durante a digitação (D59) e o trecho do texto em que o termo aparece, que dependem do servidor.
+- **Resultado:** no celular, a página com 9 resultados cai de 4760 para 2458 px, com dois resultados inteiros e o começo do terceiro na primeira tela (antes, um). Sem resultado, o título sobe de 411 para 315 px e a página cai de 2510 para 1595 px.

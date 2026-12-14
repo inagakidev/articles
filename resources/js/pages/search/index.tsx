@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { Info, Lightbulb } from 'lucide-react';
+import type { ReactNode } from 'react';
 import ArticleCard from '@/components/articles/article-card';
 import {
     applyFilters,
@@ -11,13 +12,16 @@ import type {
     SearchOptions,
     SearchQuery,
 } from '@/components/search/search-filters';
+import { highlightTerms } from '@/components/search/highlight';
 import SearchForm from '@/components/search/search-form';
 import ActionRow from '@/components/ui/action-row';
 import { Button } from '@/components/ui/button';
 import Mascot from '@/components/ui/mascot';
 import MascotStage from '@/components/ui/mascot-stage';
 import Pagination from '@/components/ui/pagination';
+import { pastelTones } from '@/components/ui/pill';
 import { useTranslation } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import { index as articles } from '@/routes/articles';
 import type { ArticleSummary } from '@/types';
 
@@ -39,10 +43,15 @@ type Props = {
     category: string | null;
 };
 
+/** Tags mais usadas oferecidas como atalho na busca sem termo. */
+const SHORTCUT_TAGS = 8;
+
 /**
  * Busca (pranchas "Busca com filtros" e "Busca sem resultados", RF-130 a
  * RF-136): termo, filtros que já buscam ao mudar, filtros ativos que se
- * removem um a um e, sem resultado, dicas e sugestões.
+ * removem um a um e, sem resultado, dicas e sugestões. Sem termo nem
+ * filtro, a busca abre com o campo pronto e atalhos por categoria e tag; os
+ * resultados viram linhas compactas no celular, com o termo marcado (D138).
  */
 export default function SearchPage({
     query,
@@ -62,6 +71,21 @@ export default function SearchPage({
         total: results.total,
     });
 
+    const blank = query.q === '' && filterCount === 0;
+    const terms = highlightTerms(query.q);
+    const list = (
+        <>
+            {shortTerms && <ShortTermsNotice />}
+            <h2 className="sr-only">{t('search.results')}</h2>
+            <ResultGrid items={results.data} terms={terms} />
+            <Pagination
+                current={results.currentPage}
+                last={results.lastPage}
+                href={(page) => filterUrl('search', query, page)}
+            />
+        </>
+    );
+
     return (
         <>
             <Head
@@ -72,65 +96,44 @@ export default function SearchPage({
                 }
             />
 
-            <div className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 pt-6 pb-24 sm:px-8 md:pt-8">
+            <div className="mx-auto flex w-full max-w-page flex-col gap-5 px-4 pt-6 pb-24 sm:px-8 md:pt-8">
                 <SearchForm
                     id="busca-pagina"
                     initial={query.q}
                     size="lg"
+                    autoFocus={blank}
                     className="lg:hidden"
                 />
 
-                {results.total > 0 ? (
-                    <div className="flex flex-wrap items-center gap-4">
-                        <Mascot
-                            art="procurando"
-                            size={96}
-                            float
-                            className="hidden sm:block"
-                        />
-                        <div className="min-w-70 flex-1">
-                            <h1 className="font-display text-[1.875rem]/[2.375rem] font-extrabold tracking-[-0.02em]">
+                {blank ? (
+                    <>
+                        <h1 className="font-display text-[1.875rem]/[2.375rem] font-extrabold tracking-[-0.02em]">
+                            {t('search.title')}
+                        </h1>
+                        <Shortcuts query={query} options={options} />
+                        {results.total > 0 && (
+                            <>
+                                <div className="mt-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+                                    <h2 className="font-display text-h3 font-extrabold">
+                                        {tc('search.count', results.total)}
+                                    </h2>
+                                    {bar.controls}
+                                </div>
+                                {bar.panel}
+                                {list}
+                            </>
+                        )}
+                    </>
+                ) : results.total > 0 ? (
+                    <>
+                        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+                            <h1 className="font-display text-[1.75rem]/9 font-extrabold tracking-[-0.02em] sm:text-[1.875rem]/[2.375rem]">
                                 {heading(query.q, results.total, tc)}
                             </h1>
-                            <p className="mt-1.5 text-label text-text-secondary">
-                                {t('search.scope')}
-                            </p>
+                            {bar.controls}
                         </div>
-                        {bar.controls}
-                    </div>
-                ) : (
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface-muted px-5 py-3">
-                        <p className="text-label">
-                            {category
-                                ? t('search.searching_in', {
-                                      q: query.q,
-                                      category,
-                                  })
-                                : t('search.searching', { q: query.q })}
-                        </p>
-                        {bar.toggle}
-                    </div>
-                )}
-
-                {bar.panel}
-
-                {results.total > 0 ? (
-                    <>
-                        {shortTerms && <ShortTermsNotice />}
-                        <h2 className="sr-only">{t('search.results')}</h2>
-                        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-6">
-                            {results.data.map((article) => (
-                                <ArticleCard
-                                    key={article.url}
-                                    article={article}
-                                />
-                            ))}
-                        </div>
-                        <Pagination
-                            current={results.currentPage}
-                            last={results.lastPage}
-                            href={(page) => filterUrl('search', query, page)}
-                        />
+                        {bar.panel}
+                        {list}
                     </>
                 ) : (
                     <NoResults
@@ -139,6 +142,8 @@ export default function SearchPage({
                         filterCount={filterCount}
                         shortTerms={shortTerms}
                         suggested={suggested}
+                        filtersToggle={bar.toggle}
+                        filtersPanel={bar.panel}
                         onAllCategories={() =>
                             applyFilters('search', query, { categoria: null })
                         }
@@ -149,6 +154,120 @@ export default function SearchPage({
                 )}
             </div>
         </>
+    );
+}
+
+/** Os resultados: cartões, que viram linhas compactas no celular (D138). */
+function ResultGrid({
+    items,
+    terms = [],
+}: {
+    items: ArticleSummary[];
+    terms?: string[];
+}) {
+    return (
+        <div className="grid gap-x-6 sm:grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] sm:gap-y-6">
+            {items.map((article) => (
+                <ArticleCard
+                    key={article.url}
+                    article={article}
+                    highlight={terms}
+                    compact
+                />
+            ))}
+        </div>
+    );
+}
+
+/**
+ * Por onde começar quando ainda não há termo (D138): as categorias e as tags
+ * mais usadas, cada uma levando à busca já filtrada.
+ */
+function Shortcuts({
+    query,
+    options,
+}: {
+    query: SearchQuery;
+    options: SearchOptions;
+}) {
+    const { t } = useTranslation();
+    const tags = options.tags.slice(0, SHORTCUT_TAGS);
+
+    return (
+        <>
+            {options.categories.length > 0 && (
+                <ShortcutGroup title={t('search.shortcuts.categories')}>
+                    {options.categories.map((item) => (
+                        <ShortcutChip
+                            key={item.slug}
+                            href={filterUrl('search', {
+                                ...query,
+                                categoria: item.slug,
+                            })}
+                        >
+                            <span
+                                aria-hidden="true"
+                                className={cn(
+                                    'size-2.5 rounded-full ring-1 ring-text-primary/15 ring-inset',
+                                    pastelTones[item.color],
+                                )}
+                            />
+                            {item.name}
+                        </ShortcutChip>
+                    ))}
+                </ShortcutGroup>
+            )}
+            {tags.length > 0 && (
+                <ShortcutGroup title={t('search.shortcuts.tags')}>
+                    {tags.map((tag) => (
+                        <ShortcutChip
+                            key={tag}
+                            href={filterUrl('search', {
+                                ...query,
+                                tags: [tag],
+                            })}
+                        >
+                            #{tag}
+                        </ShortcutChip>
+                    ))}
+                </ShortcutGroup>
+            )}
+        </>
+    );
+}
+
+function ShortcutGroup({
+    title,
+    children,
+}: {
+    title: string;
+    children: ReactNode;
+}) {
+    return (
+        <nav aria-label={title} className="flex flex-col gap-2.5">
+            <h2 className="text-meta font-bold text-text-secondary">{title}</h2>
+            {/* No celular, numa linha que desliza, como os chips da listagem (D136) */}
+            <div className="flex [scrollbar-width:none] flex-wrap gap-2 max-sm:-mx-4 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-4">
+                {children}
+            </div>
+        </nav>
+    );
+}
+
+function ShortcutChip({
+    href,
+    children,
+}: {
+    href: string;
+    children: ReactNode;
+}) {
+    return (
+        <Link
+            href={href}
+            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-surface px-4 text-label font-semibold ring-1 ring-border ring-inset hover:bg-surface-hover"
+        >
+            {children}
+        </Link>
     );
 }
 
@@ -164,28 +283,29 @@ function heading(
     return tc('search.results_for', total, { q });
 }
 
-/** Termos com menos de 3 letras só acham título, categoria e tag (D85). */
+/**
+ * Termos com menos de 3 letras só acham título, categoria e tag (D85). Uma
+ * linha, sem caixa, para não empurrar os resultados (D138).
+ */
 function ShortTermsNotice() {
     const { t } = useTranslation();
 
     return (
-        <div
+        <p
             role="status"
-            className="flex items-start gap-3 rounded-2xl border border-border bg-surface-muted p-4"
+            className="flex items-start gap-2 text-meta text-text-secondary"
         >
             <Info
                 aria-hidden="true"
-                className="mt-0.5 size-5 shrink-0 text-primary-text"
+                className="mt-0.5 size-4 shrink-0 text-primary-text"
             />
-            <div className="flex flex-col gap-0.5">
-                <strong className="text-label">
-                    {t('search.short_terms.title')}
-                </strong>
-                <span className="text-meta text-text-secondary">
-                    {t('search.short_terms.text')}
-                </span>
-            </div>
-        </div>
+            <span>
+                <strong className="font-bold text-text-primary">
+                    {t('search.short_terms.title')}:
+                </strong>{' '}
+                {t('search.short_terms.text')}
+            </span>
+        </p>
     );
 }
 
@@ -194,7 +314,9 @@ const ripples = [220, 290, 360];
 /**
  * "Nenhum artigo encontrado": dicas, saídas e os mais recentes. A saída
  * principal segue os filtros (D127): com vários, limpar todos; só com a
- * categoria, buscar em todas; sem filtro, ver todos os artigos.
+ * categoria, buscar em todas; sem filtro, ver todos os artigos. O botão dos
+ * filtros fica junto das saídas, sem a faixa "Buscando…", que repetia o
+ * campo (D138).
  */
 function NoResults({
     query,
@@ -202,6 +324,8 @@ function NoResults({
     filterCount,
     shortTerms,
     suggested,
+    filtersToggle,
+    filtersPanel,
     onAllCategories,
     onClearFilters,
 }: {
@@ -210,6 +334,8 @@ function NoResults({
     filterCount: number;
     shortTerms: boolean;
     suggested: ArticleSummary[];
+    filtersToggle: ReactNode;
+    filtersPanel: ReactNode;
     onAllCategories: () => void;
     onClearFilters: () => void;
 }) {
@@ -287,16 +413,19 @@ function NoResults({
                                 {t('search.empty.all_articles')}
                             </Link>
                         </Button>
+                        {filtersToggle}
                     </ActionRow>
                     {/* Só quando a busca tem termo curto, como nos resultados */}
                     {shortTerms && <ShortTermsNotice />}
                 </div>
             </section>
 
+            {filtersPanel}
+
             {suggested.length > 0 && (
                 <section
                     aria-labelledby="sugestoes"
-                    className="flex flex-col gap-5"
+                    className="flex flex-col gap-2 sm:gap-5"
                 >
                     <h2
                         id="sugestoes"
@@ -306,11 +435,7 @@ function NoResults({
                             ? t('search.empty.recent_in', { category })
                             : t('search.empty.recent')}
                     </h2>
-                    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-6">
-                        {suggested.map((article) => (
-                            <ArticleCard key={article.url} article={article} />
-                        ))}
-                    </div>
+                    <ResultGrid items={suggested} />
                 </section>
             )}
         </>
