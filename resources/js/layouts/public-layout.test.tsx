@@ -34,8 +34,14 @@ describe('layout das páginas públicas', () => {
         expect(track()).toBeNull();
     });
 
-    it('nas outras páginas públicas, o rodapé mantém a linha', () => {
+    it('a busca também fica sem a linha (D138)', () => {
         renderOn('search/index');
+
+        expect(track()).toBeNull();
+    });
+
+    it('nas outras páginas públicas, o rodapé mantém a linha', () => {
+        renderOn('profile/show');
 
         expect(track()).toBeInTheDocument();
     });

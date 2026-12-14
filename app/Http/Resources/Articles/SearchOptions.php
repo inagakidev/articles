@@ -10,6 +10,7 @@ use App\Models\Tag;
 /**
  * O que os filtros oferecem, na listagem e na busca (D85): as categorias,
  * os idiomas e as tags dos artigos visíveis, das mais usadas para as menos.
+ * A cor da categoria pinta os atalhos da busca sem termo (D138).
  */
 class SearchOptions
 {
@@ -18,7 +19,7 @@ class SearchOptions
 
     public function __construct(private readonly PublicArticles $articles) {}
 
-    /** @return array{categories: list<array{slug: string, name: string}>, languages: list<string>, tags: list<string>} */
+    /** @return array{categories: list<array{slug: string, name: string, color: string}>, languages: list<string>, tags: list<string>} */
     public function toArray(): array
     {
         $visibleVersions = ArticleVersion::query()
@@ -27,7 +28,7 @@ class SearchOptions
 
         return [
             'categories' => array_values(Category::query()->orderBy('id')->get()
-                ->map(fn (Category $category) => ['slug' => $category->slug, 'name' => $category->name()])
+                ->map(fn (Category $category) => ['slug' => $category->slug, 'name' => $category->name(), 'color' => $category->color->value])
                 ->all()),
             'languages' => array_values(config('app.locales')),
             'tags' => array_values(Tag::query()

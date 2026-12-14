@@ -6,6 +6,9 @@ import BottomNav, { hasBottomNav } from '@/layouts/parts/bottom-nav';
 import SiteFooter from '@/layouts/parts/site-footer';
 import SiteHeader from '@/layouts/parts/site-header';
 
+/** Páginas em que o rodapé fica sem a linha da publicação. */
+const WITHOUT_TRACK = ['articles/index', 'search/index'];
+
 /**
  * Páginas públicas: cabeçalho, conteúdo e rodapé. No celular, a maioria tem
  * a barra de navegação flutuando embaixo, e o fim da página ganha espaço
@@ -32,8 +35,9 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             >
                 {children}
             </main>
-            {/* A listagem já mostra o caminho em "Publicar aqui" (D136) */}
-            <SiteFooter withTrack={component !== 'articles/index'} />
+            {/* A listagem já mostra o caminho em "Publicar aqui" (D136); a
+                busca não precisa dele (D138) */}
+            <SiteFooter withTrack={!WITHOUT_TRACK.includes(component)} />
             {withNav && <BottomNav />}
         </div>
     );
